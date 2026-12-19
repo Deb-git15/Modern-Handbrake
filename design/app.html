@@ -52,7 +52,7 @@ main{flex:1;min-height:0;overflow:auto;padding:16px}
 .split{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start;max-width:1400px;margin:0 auto}
 .panel{background:var(--raised);border:1px solid var(--line);border-radius:var(--r-panel)}
 .panel-h{padding:14px 16px 10px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
-.panel-h span{font-weight:400;color:var(--muted);font-size:13px;margin-left:auto}
+.panel-h span:not(.info-i){font-weight:400;color:var(--muted);font-size:13px;margin-left:auto}
 .list{display:flex;flex-direction:column;padding:0 6px 6px}
 .row{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 10px;border-radius:var(--r-ctl);gap:1px;position:relative}
 .row:hover{background:var(--panel)}
@@ -161,7 +161,24 @@ input[type=range]:disabled{opacity:.4}
 .empty{padding:18px 16px;color:var(--muted);font-size:13px}
 
 /* status bar */
-.status{background:var(--ink);color:#E8ECF0;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:12px 16px}
+.barwrap{position:fixed;left:0;right:0;bottom:0;z-index:15;padding-top:12px}
+.status{background:var(--ink);color:#E8ECF0;display:grid;grid-template-columns:auto 1fr auto auto;gap:20px;align-items:center;padding:12px 16px;max-height:260px;overflow:hidden;transition:max-height .28s ease,padding .28s ease}
+.status>*{transition:opacity .2s .08s}
+.barwrap.collapsed .status{max-height:5px;padding-top:0;padding-bottom:0}
+.barwrap.collapsed .status>*{opacity:0;transition:opacity .1s}
+.barwrap.collapsed:hover .status,.barwrap.collapsed:focus-within .status{max-height:260px;padding-top:12px;padding-bottom:12px}
+.barwrap.collapsed:hover .status>*,.barwrap.collapsed:focus-within .status>*{opacity:1}
+main{padding-bottom:32px}
+body.bar-open main{padding-bottom:100px}
+.pin{display:inline-flex;align-items:center;gap:6px}
+.pin svg{width:14px;height:14px}
+.pin[aria-pressed=true]{background:#E8ECF0;color:var(--ink);border-color:#E8ECF0}
+.info-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--faint);color:var(--muted);font-size:10px;font-weight:700;font-style:normal;line-height:1;margin-left:6px;vertical-align:1px;cursor:help;flex:none;font-stretch:100%}
+.info-i:hover,.info-i:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
+.status .info-i{border-color:#4A5664;color:#9AA6B3}
+.status .info-i:hover{background:#E8ECF0;color:var(--ink);border-color:#E8ECF0}
+#tip{position:fixed;z-index:50;max-width:280px;background:var(--ink);color:#F1F3F5;font-size:13px;line-height:1.45;padding:8px 12px;border-radius:var(--r-ctl);box-shadow:0 8px 24px rgba(24,33,44,.2);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.show{opacity:1;transform:none}
 .st-left{display:flex;flex-direction:column;min-width:150px}
 .st-left b{font-weight:600}
 .st-left span{font-size:12px;color:#9AA6B3}
@@ -211,6 +228,7 @@ input[type=range]:disabled{opacity:.4}
 @media (max-width:900px){
   .split{grid-template-columns:1fr}
   .status{grid-template-columns:1fr}
+  body.bar-open main{padding-bottom:200px}
   .stats{justify-content:space-between}
   .srcname{display:none}
   .tb .lbl{display:none}
@@ -255,11 +273,13 @@ input[type=range]:disabled{opacity:.4}
 
 <main id="view"></main>
 
-<footer class="status" aria-live="polite">
+<div class="barwrap collapsed" id="barwrap"><footer class="status" aria-live="polite">
   <div class="st-left"><b id="stTitle">Připraveno</b><span id="stSub"></span></div>
   <div class="strip" id="strip"><div class="head" id="head"></div><div class="pct" id="pct"></div></div>
   <div class="stats" id="stats"></div>
-</footer>
+  <button class="st-btn pin" id="pin" aria-pressed="false" title="Nechat řádek pořád otevřený"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6z"/><path d="M8 8.5V14"/></svg><span id="pinLbl">Připnout</span></button>
+</footer></div>
+<div id="tip" role="tooltip"></div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Fronta">
@@ -368,7 +388,7 @@ const S={tab:'basic',src:0,sel:{video:'codec',dims:'resize',filters:'denoise',au
   fmt:'mp4',meta:true,web:true,chap:true,
   d:{crop:'auto',cropv:[0,0,0,0],mode:'down',limit:1080,method:'lanczos',ana:'auto',keep:true},
   f:{}, v:{codec:'x265',fps:0,fpsMode:'Proměnná',qmode:'rf',rf:24,br:4000,twopass:false,speed:4,profile:'Auto',level:'Auto',tune:'Žádné'},
-  a:[], q:[], enc:null, scrubT:0};
+  a:[], q:[], enc:null, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
 FILTERS.forEach(f=>S.f[f.id]={model:'off',level:1,tune:0});
 S.f.denoise={model:'nlmeans',level:1,tune:0};
 
@@ -388,6 +408,65 @@ const tc=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s/60|0)%60,x=s%60;r
 const dur=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.round(s/60);return m<60?m+' min':(m/60|0)+' h '+(m%60)+' min'};
 const size=kb=>kb>1e6?cz(kb/1e6,1)+' GB':cz(Math.max(1,kb/1e3))+' MB';
 const pctVar=(v,min,max)=>`--p:${(v-min)/(max-min)*100}%`;
+const TIPS={
+ 'O videu':'Co HandBrake zjistil o zdrojovém souboru. Jen pro čtení.',
+ 'Výstup':'Do jakého souboru se video uloží a co se do něj přenese.',
+ 'Kontejner':'Obal souboru, ve kterém je uložené video, zvuk a titulky. Například MP4 nebo MKV.',
+ 'Délka':'Celková délka videa.',
+ 'Rozlišení':'Počet pixelů na šířku a na výšku.',
+ 'Snímky':'Snímková frekvence zdroje, tedy kolik snímků za sekundu video má.',
+ 'Video':'Kodek, kterým je zdrojové video zakódované.',
+ 'Rozsah':'SDR je běžný obraz. HDR má víc jasu a barev a pro zachování potřebuje 10-bit kodek.',
+ 'Zvuk':'Kolik zvukových stop zdroj obsahuje, třeba různé jazyky nebo komentář.',
+ 'Titulky':'Počet stop s titulky ve zdroji.',
+ 'Kapitoly':'Značky v časové ose, mezi kterými jde v přehrávači přeskakovat.',
+ 'Velikost':'Velikost zdrojového souboru na disku.',
+ 'Přenést metadata':'Zkopíruje do výstupu informace jako datum natočení, název, model kamery nebo GPS polohu.',
+ 'Rychlý start na webu':'Přesune hlavičku MP4 na začátek souboru, takže video v prohlížeči začne hrát dřív.',
+ 'Zachovat kapitoly':'Kapitoly ze zdroje zůstanou i ve výstupu.',
+ 'Uložit jako':'Cesta a název výstupního souboru. Přípona se mění podle formátu.',
+ 'Pixely':'Kolik pixelů se ořízne z každé strany. Musí být sudé číslo.',
+ 'Poměr pixelů':'Poměr šířky a výšky jednoho pixelu. 1 : 1 znamená čtvercové pixely.',
+ 'Zachovat poměr stran':'Při změně jednoho rozměru se druhý dopočítá, aby obraz nebyl natažený.',
+ 'Model':'Algoritmus odšumění. Liší se kvalitou výsledku a rychlostí.',
+ 'Režim':'Způsob, jakým se filtr nebo nastavení použije.',
+ 'Síla':'Jak výrazně filtr zasáhne. Silnější nastavení může smazat i jemné detaily.',
+ 'Ladění podle obsahu':'Přizpůsobí filtr typu videa, aby nepoškodil to, co má zůstat, třeba filmové zrno.',
+ 'Zrcadlení':'Převrátí obraz zleva doprava.',
+ 'Dva průchody':'Video se projde dvakrát: poprvé se analyzuje, podruhé kóduje. Velikost pak přesněji sedí.',
+ 'Profil':'Sada funkcí kodeku. Starší zařízení podporují jen jednodušší profily.',
+ 'Úroveň':'Omezení rozlišení a datového toku, aby video šlo přehrát na konkrétním zařízení.',
+ 'Ladění':'Doladí kodek pro konkrétní typ obsahu, například animaci nebo zrnitý film.',
+ 'Formát':'Kodek zvuku. Originál bez úprav stopu jen zkopíruje, ostatní ji překódují.',
+ 'Kanály':'Počet zvukových kanálů. Mono je jeden, stereo dva, 5.1 je prostorový zvuk.',
+ 'Vzorkovací frekvence':'Kolikrát za sekundu se zvuk měří. 48 kHz je standard pro video.',
+ 'Bitrate':'Kolik dat za sekundu zvuk zabere. Vyšší číslo zní lépe a zabere víc místa.',
+ 'Zesílení':'Zesílí nebo ztiší celou stopu. Příliš velké zesílení může zkreslovat.',
+ 'Komprese dynamiky (DRC)':'Zmenší rozdíl mezi tichými a hlasitými místy.',
+ 'Bitrate videa':'Průměrné množství dat za sekundu pro obraz. Určuje výslednou velikost souboru.',
+ 'RF':'Constant Rate Factor. Nižší číslo je lepší obraz a větší soubor. Změna o 6 zhruba zdvojnásobí nebo zpolovičí velikost.',
+ 'Rychlost':'Pomalejší preset najde úspornější kompresi. Rychlejší je hotový dřív, ale soubor je větší.',
+ 'Zvukové stopy':'Zaškrtni stopy, které chceš ve výstupu. Kliknutím na stopu ji nastavíš.',
+ 'Rozměry':'Ořez a změna rozlišení výstupního videa.',
+ 'Filtry':'Úpravy obrazu, které se použijí před kódováním.',
+ 'odhad velikosti':'Přibližná velikost výstupu podle aktuálního nastavení. Skutečná se může lišit podle obsahu videa.',
+ 'odhad času':'Jak dlouho bude kódování přibližně trvat na tomhle počítači.',
+ 'odhad fps':'Kolik snímků za sekundu by měl kodek zpracovat.',
+ 'zbývá':'Odhad času do konce kódování podle průměrné rychlosti.',
+ 'fps teď':'Kolik snímků za sekundu se kóduje právě teď.',
+ 'fps průměr':'Průměrná rychlost od začátku kódování.',
+ crop:'Odřízne černé pruhy kolem obrazu, aby se zbytečně nekódovaly.',
+ resize:'Jestli se má rozlišení zmenšit, zvětšit, nebo zůstat stejné.',
+ limit:'Maximální rozlišení výstupu při zmenšování, nebo cílové při zvětšování.',
+ method:'Algoritmus, který přepočítá pixely při změně velikosti.',
+ aspect:'Poměr šířky a výšky obrazu a tvar pixelů.',
+ codec:'Formát komprese videa. Určuje velikost, kvalitu, rychlost a na čem se video přehraje.',
+ fps:'Počet snímků za sekundu ve výstupu.',
+ quality:'Jak moc se video zkomprimuje.',
+ speed:'Kolik času kodek stráví hledáním úspornější komprese.',
+ adv:'Technické parametry kodeku. Většinou je nech na automatice.',
+};
+const I=(k,focus=true)=>{const t=TIPS[k]||k;return t?`<span class="info-i" data-tip="${esc(t)}" ${focus?'tabindex="0"':''} aria-label="Nápověda: ${esc(t)}">i</span>`:''};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chName=c=>c===1?'Mono':c===2?'Stereo':c===6?'5.1':c===8?'7.1':c+' kanálů';
 
@@ -422,14 +501,14 @@ function filterSummary(f){
   const m=f.models.find(x=>x[0]===st.model)[1];
   return f.levels?`${m}, ${f.levels[st.level].toLowerCase()}`:m;
 }
-function slider({id,min,max,step=1,val,label,value,ends,ticks,disabled}){
-  return `<div class="slider"><div class="slider-top"><span>${label}</span><b>${value}</b></div>
+function slider({id,min,max,step=1,val,label,value,ends,ticks,disabled,tip}){
+  return `<div class="slider"><div class="slider-top"><span>${label}${I(tip||label)}</span><b>${value}</b></div>
   <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="${pctVar(val,min,max)}" ${disabled?'disabled':''} aria-label="${esc(label)}">
   ${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}
   ${ticks?`<div class="ticks">${ticks.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div>`;
 }
 const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(o=>{const [v,l,dis]=Array.isArray(o)?o:[o,o];return `<button data-set="${name}" data-val="${esc(v)}" aria-pressed="${String(v)===String(cur)}" ${dis?'disabled':''}>${l}</button>`}).join('')}</div>`;
-const rowsHTML=(rows,cur,key)=>rows.map(r=>`<button class="row ${r.off?'off':''}" data-sel="${key}" data-val="${r.id}" aria-current="${String(r.id)===String(cur)}"><b>${r.label}</b><span>${r.value}</span></button>`).join('');
+const rowsHTML=(rows,cur,key)=>rows.map(r=>`<button class="row ${r.off?'off':''}" data-sel="${key}" data-val="${r.id}" aria-current="${String(r.id)===String(cur)}"><b>${r.label}${I(r.tip||r.id,false)}</b><span>${r.value}</span></button>`).join('');
 
 /* ---------- tabs ---------- */
 const TABS=[['basic','Základ'],['dims','Rozměry'],['filters','Filtry'],['video','Video'],['audio','Audio']];
@@ -447,29 +526,29 @@ function viewBasic(){
   const ext=S.fmt;
   return `<div class="split">
   <div style="display:flex;flex-direction:column;gap:16px">
-    <section class="panel"><div class="panel-h">O videu</div>
+    <section class="panel"><div class="panel-h">O videu${I('O videu')}</div>
       <dl class="info">
-        <dt>Kontejner</dt><dd>${s.container}</dd>
-        <dt>Délka</dt><dd>${tc(s.dur)}</dd>
-        <dt>Rozlišení</dt><dd>${s.w} × ${s.h}</dd>
-        <dt>Snímky</dt><dd>${cz(s.fps,s.fps%1?2:0)} fps</dd>
-        <dt>Video</dt><dd>${s.vcodec}</dd>
-        <dt>Rozsah</dt><dd>${s.hdr}</dd>
-        <dt>Zvuk</dt><dd>${s.audio.length} ${s.audio.length===1?'stopa':s.audio.length<5?'stopy':'stop'}</dd>
-        <dt>Titulky</dt><dd>${s.subs||'žádné'}</dd>
-        <dt>Kapitoly</dt><dd>${s.chapters.length||'žádné'}</dd>
-        <dt>Velikost</dt><dd>${s.size}</dd>
+        <dt>Kontejner${I('Kontejner')}</dt><dd>${s.container}</dd>
+        <dt>Délka${I('Délka')}</dt><dd>${tc(s.dur)}</dd>
+        <dt>Rozlišení${I('Rozlišení')}</dt><dd>${s.w} × ${s.h}</dd>
+        <dt>Snímky${I('Snímky')}</dt><dd>${cz(s.fps,s.fps%1?2:0)} fps</dd>
+        <dt>Video${I('Video')}</dt><dd>${s.vcodec}</dd>
+        <dt>Rozsah${I('Rozsah')}</dt><dd>${s.hdr}</dd>
+        <dt>Zvuk${I('Zvuk')}</dt><dd>${s.audio.length} ${s.audio.length===1?'stopa':s.audio.length<5?'stopy':'stop'}</dd>
+        <dt>Titulky${I('Titulky')}</dt><dd>${s.subs||'žádné'}</dd>
+        <dt>Kapitoly${I('Kapitoly')}</dt><dd>${s.chapters.length||'žádné'}</dd>
+        <dt>Velikost${I('Velikost')}</dt><dd>${s.size}</dd>
       </dl></section>
-    <section class="panel"><div class="panel-h">Výstup</div>
+    <section class="panel"><div class="panel-h">Výstup${I('Výstup')}</div>
       <div style="padding:0 16px 16px">
         ${seg('fmt',[['mp4','MP4'],['mkv','MKV'],['webm','WebM']],S.fmt)}
         <p class="hint">${fmtNote[S.fmt]}</p>
         ${bad?`<div class="warn">WebM neumí ${c.name}. Přepni kodek na AV1 nebo VP9 v záložce Video.</div>`:''}
         <div class="sep" style="margin:14px 0 6px"></div>
-        <label class="check"><input type="checkbox" data-chk="meta" ${S.meta?'checked':''}><div><b>Přenést metadata</b><span>Datum natočení, název, zařízení a poloha zůstanou ve videu.</span></div></label>
-        <label class="check ${S.fmt!=='mp4'?'dis':''}"><input type="checkbox" data-chk="web" ${S.web&&S.fmt==='mp4'?'checked':''} ${S.fmt!=='mp4'?'disabled':''}><div><b>Rychlý start na webu</b><span>Video začne hrát dřív, než se celé stáhne.</span></div></label>
-        <label class="check ${!s.chapters.length?'dis':''}"><input type="checkbox" data-chk="chap" ${S.chap&&s.chapters.length?'checked':''} ${!s.chapters.length?'disabled':''}><div><b>Zachovat kapitoly</b><span>${s.chapters.length?s.chapters.length+' kapitoly ze zdroje.':'Zdroj žádné kapitoly nemá.'}</span></div></label>
-        <div class="block" style="margin-top:14px"><label for="outpath">Uložit jako</label>
+        <label class="check"><input type="checkbox" data-chk="meta" ${S.meta?'checked':''}><div><b>Přenést metadata${I('Přenést metadata')}</b><span>Datum natočení, název, zařízení a poloha zůstanou ve videu.</span></div></label>
+        <label class="check ${S.fmt!=='mp4'?'dis':''}"><input type="checkbox" data-chk="web" ${S.web&&S.fmt==='mp4'?'checked':''} ${S.fmt!=='mp4'?'disabled':''}><div><b>Rychlý start na webu${I('Rychlý start na webu')}</b><span>Video začne hrát dřív, než se celé stáhne.</span></div></label>
+        <label class="check ${!s.chapters.length?'dis':''}"><input type="checkbox" data-chk="chap" ${S.chap&&s.chapters.length?'checked':''} ${!s.chapters.length?'disabled':''}><div><b>Zachovat kapitoly${I('Zachovat kapitoly')}</b><span>${s.chapters.length?s.chapters.length+' kapitoly ze zdroje.':'Zdroj žádné kapitoly nemá.'}</span></div></label>
+        <div class="block" style="margin-top:14px"><label for="outpath">Uložit jako${I('Uložit jako')}</label>
           <input class="input" id="outpath" style="width:100%" value="~/Videa/Export/${esc(s.name.replace(/\.[^.]+$/,''))}.${ext}"></div>
       </div></section>
   </div>
@@ -512,7 +591,7 @@ function viewDims(){
     det=`<h2>Ořez</h2><p class="lede">Odstraní černé pruhy nahoře, dole nebo po stranách, aby se zbytečně nekódovaly.</p>
     <div class="block">${seg('crop',[['auto','Automaticky'],['cons','Opatrně'],['none','Bez ořezu'],['custom','Vlastní']],d.crop)}
     <p class="hint">${d.crop==='auto'?'Pruhy najde sám ze 10 snímků.':d.crop==='cons'?'Ořízne jen to, kde si je jistý. Bezpečnější u tmavých scén.':d.crop==='none'?'Obraz zůstane celý včetně pruhů.':'Zadej pixely ručně.'}</p></div>
-    ${d.crop!=='none'?`<div class="block"><span class="lbl">Pixely</span><div class="cropgrid">${['Nahoře','Dole','Vlevo','Vpravo'].map((l,i)=>`<label for="cr${i}">${l}</label><input class="input num" type="number" min="0" step="2" id="cr${i}" data-crop="${i}" value="${d.cropv[i]}" ${d.crop!=='custom'?'disabled':''}>`).join('')}</div></div>`:''}`;
+    ${d.crop!=='none'?`<div class="block"><span class="lbl">Pixely${I('Pixely')}</span><div class="cropgrid">${['Nahoře','Dole','Vlevo','Vpravo'].map((l,i)=>`<label for="cr${i}">${l}</label><input class="input num" type="number" min="0" step="2" id="cr${i}" data-crop="${i}" value="${d.cropv[i]}" ${d.crop!=='custom'?'disabled':''}>`).join('')}</div></div>`:''}`;
   }
   if(S.sel.dims==='resize'){
     det=`<h2>Změna velikosti</h2><p class="lede">Zmenšení ušetří místo a zrychlí kódování. Zvětšení se hodí pro starší videa, která chceš pouštět na velké TV.</p>
@@ -536,16 +615,16 @@ function viewDims(){
     det=`<h2>Poměr stran</h2><p class="lede">Většinou nech Automaticky. Ruční nastavení je pro DVD a staré záznamy s natahovaným obrazem.</p>
     <div class="block">${seg('ana',[['auto','Automaticky'],['none','Čtvercové pixely'],['custom','Vlastní']],d.ana)}
     <p class="hint">${d.ana==='auto'?'Převezme poměr ze zdroje, obraz nebude natažený.':d.ana==='none'?'Každý pixel bude čtvercový. Nejbezpečnější pro web a telefony.':'Nastav poměr pixelů ručně.'}</p></div>
-    ${d.ana==='custom'?`<div class="block"><span class="lbl">Poměr pixelů</span><div class="field"><input class="input num" value="1" aria-label="Šířka pixelu"> : <input class="input num" value="1" aria-label="Výška pixelu"></div></div>`:''}
-    <label class="check" style="margin-top:12px"><input type="checkbox" data-chk="keep" ${d.keep?'checked':''}><div><b>Zachovat poměr stran</b><span>Při změně šířky se výška dopočítá sama.</span></div></label>`;
+    ${d.ana==='custom'?`<div class="block"><span class="lbl">Poměr pixelů${I('Poměr pixelů')}</span><div class="field"><input class="input num" value="1" aria-label="Šířka pixelu"> : <input class="input num" value="1" aria-label="Výška pixelu"></div></div>`:''}
+    <label class="check" style="margin-top:12px"><input type="checkbox" data-chk="keep" ${d.keep?'checked':''}><div><b>Zachovat poměr stran${I('Zachovat poměr stran')}</b><span>Při změně šířky se výška dopočítá sama.</span></div></label>`;
   }
-  return `<div class="split"><section class="panel"><div class="panel-h">Rozměry</div><div class="list">${rowsHTML(rows,S.sel.dims,'dims')}</div></section>
+  return `<div class="split"><section class="panel"><div class="panel-h">Rozměry${I('Rozměry')}</div><div class="list">${rowsHTML(rows,S.sel.dims,'dims')}</div></section>
   <section class="panel detail dims-detail"><div>${det}</div>${diagram}</section></div>`;
 }
 
 /* ---------- filters ---------- */
 function viewFilters(){
-  const rows=FILTERS.map(f=>({id:f.id,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'}));
+  const rows=FILTERS.map(f=>({id:f.id,tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'}));
   const f=FILTERS.find(x=>x.id===S.sel.filters),st=S.f[f.id],s=src();
   const tunes=f.tunes&&f.tunes[st.model];
   let css='';
@@ -557,11 +636,11 @@ function viewFilters(){
   } else if(f.fx==='rot'&&st.tune)css='transform:scaleX(-1)';
   const cmp=f.fx?`<div class="compare" style="margin-top:20px"><img src="https://picsum.photos/seed/${s.seed}/960/540" alt="Snímek před filtrem"><img class="after" src="https://picsum.photos/seed/${s.seed}/960/540" style="${css}" alt="Snímek po filtru"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2><p class="lede">${f.help}</p>
-  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}</b>${n?`<span>${n}</span>`:''}</button>`).join('')}</div></div>
+  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}${I(f.id==='denoise'?'Model':'Režim')}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}</b>${n?`<span>${n}</span>`:''}</button>`).join('')}</div></div>
   ${f.levels&&st.model!=='off'?`<div class="block">${slider({id:'flevel',min:0,max:f.levels.length-1,val:st.level,label:'Síla',value:f.levels[st.level],ends:['Šetrněji','Výrazněji']})}</div>`:''}
-  ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
+  ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}${I(f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu')}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
   ${cmp}`;
-  return `<div class="split"><section class="panel"><div class="panel-h">Filtry<span>${rows.filter(r=>!r.off).length} zapnuto</span></div><div class="list">${rowsHTML(rows,f.id,'filters')}</div></section>
+  return `<div class="split"><section class="panel"><div class="panel-h">Filtry${I('Filtry')}<span>${rows.filter(r=>!r.off).length} zapnuto</span></div><div class="list">${rowsHTML(rows,f.id,'filters')}</div></section>
   <section class="panel detail">${det}</section></div>`;
 }
 
@@ -584,34 +663,34 @@ function viewVideo(){
   if(S.sel.video==='fps'){
     det=`<h2>Snímková frekvence</h2><p class="lede">Kolik snímků za sekundu bude mít výstup. Pro většinu videí nech stejnou jako zdroj.</p>
     <div class="block"><div class="tiles">${FPS.map((f,i)=>`<button class="tile" data-set="fps" data-val="${i}" aria-pressed="${v.fps===i}"><b>${i===0?'Jako zdroj':f}</b><span>${i===0?cz(src().fps,src().fps%1?2:0)+' fps':['','Film (NTSC)','Kino','PAL, Evropa','NTSC, USA','Web','PAL plynulé','NTSC plynulé','Hry, sport','Zpomalené záběry'][i]}</span></button>`).join('')}</div></div>
-    <div class="block"><span class="lbl">Režim</span>${seg('fpsMode',[['Proměnná','Proměnná'],['Konstantní','Konstantní'],['Špičková','Špičková',v.fps===0]],v.fpsMode)}
+    <div class="block"><span class="lbl">Režim${I('Režim')}</span>${seg('fpsMode',[['Proměnná','Proměnná'],['Konstantní','Konstantní'],['Špičková','Špičková',v.fps===0]],v.fpsMode)}
     <p class="hint">${v.fpsMode==='Proměnná'?'Zachová časování ze zdroje. Nejmenší soubor.':v.fpsMode==='Konstantní'?'Každá sekunda má přesně stejný počet snímků. Pro střih a starší přehrávače.':'Nepřekročí zvolenou hodnotu, nižší snímkování nechá.'}</p></div>`;
   }
   if(S.sel.video==='quality'){
     const [mn,mx]=c.rf, inv=mx+mn-v.rf;
     det=`<h2>Kvalita</h2><p class="lede">Konstantní kvalita drží stejný vzhled celého videa a velikost dopočítá. Průměrný bitrate drží velikost a kvalita se mění podle scény.</p>
     <div class="block">${seg('qmode',[['rf','Konstantní kvalita'],['br','Průměrný bitrate']],v.qmode)}</div>
-    ${v.qmode==='rf'?`<div class="block">${slider({id:'rf',min:mn,max:mx,val:inv,label:`${c.q} (nižší číslo = lepší obraz)`,value:`${c.q} ${v.rf}`,ends:['Menší soubor','Lepší obraz']})}
+    ${v.qmode==='rf'?`<div class="block">${slider({id:'rf',min:mn,max:mx,val:inv,label:`${c.q} (nižší číslo = lepší obraz)`,tip:'RF',value:`${c.q} ${v.rf}`,ends:['Menší soubor','Lepší obraz']})}
       <p class="hint">Doporučeno pro ${c.name}: ${c.q} ${c.rf[2]-3} až ${c.rf[2]+3}. Odhad výsledku ${size(e.kb)}, průměrně ${cz(e.vk)} kb/s.</p></div>`
     :`<div class="block">${slider({id:'br',min:500,max:40000,step:100,val:v.br,label:'Bitrate videa',value:cz(v.br)+' kb/s',ends:['500 kb/s','40 000 kb/s']})}
       <div class="field" style="margin-top:10px"><input class="input num" type="number" id="brn" value="${v.br}" step="100" min="100" aria-label="Bitrate v kb/s"><span class="hint" style="margin:0">kb/s, odhad ${size(e.kb)}</span></div>
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-chk="twopass" ${v.twopass?'checked':''}><div><b>Dva průchody</b><span>Přesnější velikost a rozložení kvality. Kódování trvá dvakrát déle.</span></div></label></div>`}`;
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-chk="twopass" ${v.twopass?'checked':''}><div><b>Dva průchody${I('Dva průchody')}</b><span>Přesnější velikost a rozložení kvality. Kódování trvá dvakrát déle.</span></div></label></div>`}`;
   }
   if(S.sel.video==='speed'){
     det=`<h2>Rychlost kódování</h2><p class="lede">Pomalejší nastavení najde úspornější kompresi: stejná kvalita v menším souboru. Rychlejší je hotové dřív, ale soubor vyjde větší.</p>
-    <div class="block">${slider({id:'speed',min:0,max:sp.labels.length-1,val:v.speed,label:`${c.enc}`,value:sp.labels[v.speed],ends:['Pomalé, menší soubor','Rychlé, větší soubor']})}
+    <div class="block">${slider({id:'speed',min:0,max:sp.labels.length-1,val:v.speed,label:`${c.enc}`,tip:'Rychlost',value:sp.labels[v.speed],ends:['Pomalé, menší soubor','Rychlé, větší soubor']})}
     <p class="hint">Odhadovaná rychlost ${cz(e.fps)} fps, celé video asi ${dur(e.secs)}. Výchozí: ${sp.labels[sp.def]}.</p></div>`;
   }
   if(S.sel.video==='adv'){
     const sel=(id,opts,cur)=>`<select class="input" data-sel-v="${id}" style="min-width:200px">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
     det=`<h2>Profil, úroveň, ladění</h2><p class="lede">Tohle většina lidí nikdy nemění a je to tak správně. Automatika vybere hodnoty podle rozlišení a snímkování.</p>
-    <div class="block"><label>Profil</label>${sel('profile',PROFILES[c.fam],v.profile)}<p class="hint">Sada funkcí kodeku. Měň jen pro hodně staré přehrávače (u H.264 třeba Baseline).</p></div>
-    <div class="block"><label>Úroveň</label>${sel('level',LEVELS,v.level)}<p class="hint">Strop pro rozlišení a bitrate, který zařízení zvládne přehrát.</p></div>
-    <div class="block"><label>Ladění</label>${sel('tune',TUNES[c.sp],v.tune)}<p class="hint">Přizpůsobí kodek obsahu, například animaci nebo zrnitému filmu.</p></div>
+    <div class="block"><label>Profil${I('Profil')}</label>${sel('profile',PROFILES[c.fam],v.profile)}<p class="hint">Sada funkcí kodeku. Měň jen pro hodně staré přehrávače (u H.264 třeba Baseline).</p></div>
+    <div class="block"><label>Úroveň${I('Úroveň')}</label>${sel('level',LEVELS,v.level)}<p class="hint">Strop pro rozlišení a bitrate, který zařízení zvládne přehrát.</p></div>
+    <div class="block"><label>Ladění${I('Ladění')}</label>${sel('tune',TUNES[c.sp],v.tune)}<p class="hint">Přizpůsobí kodek obsahu, například animaci nebo zrnitému filmu.</p></div>
     <button class="tb" data-reset-adv style="margin-top:20px">Vrátit na automatiku</button>`;
   }
   const bad=S.fmt==='webm'&&!['av1','vp9'].includes(c.fam);
-  return `<div class="split"><section class="panel"><div class="panel-h">Video</div><div class="list">${rowsHTML(rows,S.sel.video,'video')}</div></section>
+  return `<div class="split"><section class="panel"><div class="panel-h">Video${I('Video')}</div><div class="list">${rowsHTML(rows,S.sel.video,'video')}</div></section>
   <section class="panel detail">${det}${bad?`<div class="warn">Formát WebM s ${c.name} nefunguje. Vyber AV1 nebo VP9, nebo v záložce Základ přepni na MP4 či MKV.</div>`:''}</section></div>`;
 }
 
@@ -625,16 +704,16 @@ function viewAudio(){
   const i=S.sel.audio,t=s.audio[i],a=S.a[i],e=AENC.find(x=>x[0]===a.enc),copy=e[0]==='copy',lossless=e[0]==='flac';
   const det=`<h2>Stopa ${i+1}: ${t.lang}</h2><p class="lede">Ve zdroji ${t.codec}, ${chName(t.ch)}, ${cz(t.br)} kb/s.</p>
   ${!a.on?`<div class="warn">Stopa není zahrnutá ve výstupu. Zaškrtni ji vlevo.</div>`:''}
-  <div class="block"><span class="lbl">Formát</span><div class="tiles">${AENC.map(([v,l,n])=>`<button class="tile" data-aud="enc" data-val="${v}" aria-pressed="${a.enc===v}" ${S.fmt==='webm'&&!['opus','copy'].includes(v)?'disabled':''}><b>${l}</b><span>${n}</span></button>`).join('')}</div>
+  <div class="block"><span class="lbl">Formát${I('Formát')}</span><div class="tiles">${AENC.map(([v,l,n])=>`<button class="tile" data-aud="enc" data-val="${v}" aria-pressed="${a.enc===v}" ${S.fmt==='webm'&&!['opus','copy'].includes(v)?'disabled':''}><b>${l}</b><span>${n}</span></button>`).join('')}</div>
   ${copy?`<p class="hint">Zvuk se jen zkopíruje, nastavení níže se nepoužije.${S.fmt==='mp4'&&t.codec==='FLAC'?' Pozor: MP4 FLAC nepřehraje na všech zařízeních.':''}</p>`:''}</div>
   <div class="block">${slider({id:'abr',min:e[3]?e[3][0]:0,max:e[3]?e[3][1]:1,step:e[3]&&e[3][1]>700?32:16,val:e[3]?a.br:0,label:'Bitrate',value:copy?cz(t.br)+' kb/s':lossless?'Bezztrátově':a.br+' kb/s',ends:e[3]?[e[3][0]+' kb/s',e[3][1]+' kb/s']:null,disabled:copy||lossless})}</div>
-  <div class="block"><span class="lbl">Kanály</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>t.ch&&!(l==='Dolby Pro Logic II'&&t.ch>=6)&&n>t.ch||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
+  <div class="block"><span class="lbl">Kanály${I('Kanály')}</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>t.ch&&!(l==='Dolby Pro Logic II'&&t.ch>=6)&&n>t.ch||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
     <p class="hint">Nabídne jen to, co zdroj má (${chName(t.ch)}). Stereo je nejbezpečnější volba.</p></div>
-  <div class="block"><span class="lbl">Vzorkovací frekvence</span>${seg('rate',RATES.map(r=>[r,r,copy]),a.rate)}<p class="hint">Auto ponechá frekvenci zdroje.</p></div>
+  <div class="block"><span class="lbl">Vzorkovací frekvence${I('Vzorkovací frekvence')}</span>${seg('rate',RATES.map(r=>[r,r,copy]),a.rate)}<p class="hint">Auto ponechá frekvenci zdroje.</p></div>
   <div class="block">${slider({id:'gain',min:-20,max:20,val:a.gain,label:'Zesílení',value:(a.gain>0?'+':'')+a.gain+' dB',ends:['Tišeji','Hlasitěji'],disabled:copy})}</div>
   <div class="block">${slider({id:'drc',min:0,max:4,step:.5,val:a.drc,label:'Komprese dynamiky (DRC)',value:a.drc?cz(a.drc,1):'Vypnuto',ends:['Původní dynamika','Vyrovnaná hlasitost'],disabled:copy})}
     <p class="hint">Ztiší výbuchy a zesílí šepot. Hodí se na noční sledování.</p></div>`;
-  return `<div class="split"><section class="panel"><div class="panel-h">Zvukové stopy<span>${S.a.filter(x=>x.on).length} z ${s.audio.length}</span></div>
+  return `<div class="split"><section class="panel"><div class="panel-h">Zvukové stopy${I('Zvukové stopy')}<span>${S.a.filter(x=>x.on).length} z ${s.audio.length}</span></div>
     <div class="list">${rows}</div>${s.audio.length===1?'<p class="empty">Zdroj má jen jednu zvukovou stopu.</p>':''}</section>
   <section class="panel detail">${det}</section></div>`;
 }
@@ -659,13 +738,16 @@ function buildStrip(){
 }
 function renderStatus(){
   const e=estimate(),enc=S.enc;
+  const open=!!enc||S.pinned;
+  $('#barwrap').classList.toggle('collapsed',!open);document.body.classList.toggle('bar-open',open);
+  $('#pin').setAttribute('aria-pressed',S.pinned);$('#pinLbl').textContent=S.pinned?'Připnuto':'Připnout';
   const imgs=[...$('#strip').querySelectorAll('img')];
   if(!enc){
     $('#stTitle').textContent='Připraveno';
     $('#stSub').textContent=S.q.length?`${S.q.filter(j=>j.status==='wait').length} úloh ve frontě`:'Nastav a spusť kódování';
     $('#head').style.left='0';$('#head').style.opacity=0;$('#pct').textContent='';
     imgs.forEach(i=>i.classList.remove('lit'));
-    $('#stats').innerHTML=`<div class="stat"><b>${size(e.kb)}</b><span>odhad velikosti</span></div><div class="stat"><b>${dur(e.secs)}</b><span>odhad času</span></div><div class="stat"><b>${cz(e.fps)}</b><span>odhad fps</span></div>`;
+    $('#stats').innerHTML=`<div class="stat"><b>${size(e.kb)}</b><span>odhad velikosti${I('odhad velikosti')}</span></div><div class="stat"><b>${dur(e.secs)}</b><span>odhad času${I('odhad času')}</span></div><div class="stat"><b>${cz(e.fps)}</b><span>odhad fps${I('odhad fps')}</span></div>`;
     $('#btnGo').classList.remove('stop');$('#goLbl').textContent='Začít kódovat';$('#goIco').innerHTML='<path d="M4 2.5v11l9-5.5z"/>';
     return;
   }
@@ -675,7 +757,7 @@ function renderStatus(){
   $('#head').style.opacity=1;$('#head').style.left=`calc(${p}% - 1px)`;
   $('#pct').textContent=Math.floor(p)+' %';
   imgs.forEach((im,i)=>im.classList.toggle('lit',(i+.5)/imgs.length*100<=p));
-  $('#stats').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá</span></div><div class="stat"><b>${cz(enc.cur,1)}</b><span>fps teď</span></div><div class="stat"><b>${cz(enc.avg,1)}</b><span>fps průměr</span></div>
+  $('#stats').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá${I('zbývá')}</span></div><div class="stat"><b>${cz(enc.cur,1)}</b><span>fps teď${I('fps teď')}</span></div><div class="stat"><b>${cz(enc.avg,1)}</b><span>fps průměr${I('fps průměr')}</span></div>
     <button class="st-btn" id="pause">${enc.paused?'Pokračovat':'Pozastavit'}</button>`;
   $('#btnGo').classList.add('stop');$('#goLbl').textContent='Zastavit';$('#goIco').innerHTML='<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>';
 }
@@ -784,6 +866,18 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('#pop,#btnSrc'))clo
 $('#btnAdd').onclick=()=>{S.q.push(jobFromCurrent());renderQueue();toast('Přidáno do fronty: '+src().name)};
 $('#btnGo').onclick=()=>S.enc?stopEncode():startEncode();
 $('#btnQueue').onclick=()=>openQ(true);
+$('#pin').onclick=()=>{S.pinned=!S.pinned;localStorage.setItem('hbm-pin',S.pinned?'1':'0');renderStatus()};
+/* tooltips */
+const tip=$('#tip');
+function showTip(el){tip.textContent=el.dataset.tip;tip.classList.add('show');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.classList.remove('show')}
+document.addEventListener('pointerover',e=>{const i=e.target.closest('.info-i');if(i)showTip(i)});
+document.addEventListener('pointerout',e=>{if(e.target.closest('.info-i'))hideTip()});
+document.addEventListener('focusin',e=>{if(e.target.matches('.info-i'))showTip(e.target)});
+document.addEventListener('focusout',e=>{if(e.target.matches('.info-i'))hideTip()});
+document.addEventListener('click',e=>{if(e.target.closest('.info-i')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('scroll',hideTip,true);
 $('#closeQ').onclick=()=>openQ(false);
 $('#scrim').onclick=()=>openQ(false);
 document.addEventListener('dragover',e=>e.preventDefault());
