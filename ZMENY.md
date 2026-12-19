@@ -5,6 +5,20 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-19 – Pryč legenda zátěže
+Commit `be6dad7`
+
+**Co se změnilo**
+- Řádek „Zátěž: 1 nízká, 2 střední, 3 vysoká…“ zmizel ze záložek Video a Filtry (v Rozměrech už nebyl). Čárky v dlaždicích zůstaly.
+
+**Jak**
+- Z `design/app.html` se odstranila konstanta `LEGEND`, její použití a styly `.legend`.
+
+**Výsledek**
+- Otestováno v prohlížeči na obou profilech hardwaru, bez chyb v konzoli.
+
+---
+
 ## 2026-12-19 – Kodeky podle hardwaru, pryč samozřejmé texty
 Commit `35cba6e`
 
