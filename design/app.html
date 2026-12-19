@@ -350,12 +350,12 @@ const LEVELS=['Auto','3.1','4.0','4.1','5.0','5.1','5.2','6.0'];
 const TUNES={x26x:['Žádné','Film','Animace','Zrno','Statický obraz','Rychlé dekódování'],svt:['Žádné','Vizuální kvalita','PSNR','Rychlé dekódování'],vpx:['Žádné'],nvenc:['Žádné','Vysoká kvalita','Nízké zpoždění'],amf:['Žádné','Vysoká kvalita','Nízké zpoždění'],qsv:['Žádné']};
 
 const LIMITS=[[4320,'8K'],[2160,'4K'],[1440,'1440p'],[1080,'1080p'],[720,'720p'],[576,'576p'],[480,'480p']];
-const SCALE_DOWN=[['lanczos','Lanczos','Ostrý obraz, výchozí'],['area','Area','Nejlepší pro velké zmenšení'],['spline','Spline36','Hladší hrany'],['bicubic','Bicubic','Vyvážený'],['bilinear','Bilinear','Nejrychlejší, měkčí']];
-const SCALE_UP=[['lanczos','Lanczos','Ostřejší, může zvýraznit šum'],['spline','Spline36','Hladší, méně artefaktů'],['bicubic','Bicubic','Měkčí, rychlejší']];
+const SCALE_DOWN=[['lanczos','Lanczos','Ostrý obraz, výchozí'],['area','Area','Nejlepší pro velké zmenšení'],['spline','Spline36','Hladší hrany'],['bicubic','Bicubic','Vyvážený'],['pl_lanczos','Lanczos','Vulkan, jakákoli grafika','gpu'],['cuda','CUDA Lanczos','Jen grafiky NVIDIA','gpu'],['bilinear','Bilinear','Nejrychlejší, měkčí']];
+const SCALE_UP=[['lanczos','Lanczos','Ostřejší, může zvýraznit šum'],['spline','Spline36','Hladší, méně artefaktů'],['bicubic','Bicubic','Měkčí, rychlejší'],['pl_ewa','EWA Lanczos','Nejlepší zvětšení, Vulkan','gpu'],['cuda','CUDA Lanczos','Jen grafiky NVIDIA','gpu']];
 
 const FILTERS=[
   {id:'denoise',label:'Odšumění',help:'Odstraní šum a zrno, hlavně z videí natočených v šeru. Menší šum se líp komprimuje.',
-   models:[['off','Vypnuto',''],['nlmeans','NLMeans','Nejlepší výsledek, pomalé'],['hqdn3d','HQDN3D','Rychlé, jemnější'],['chroma','Jen barevný šum','Šetrné k detailům']],
+   models:[['off','Vypnuto',''],['nlmeans','NLMeans','Nejlepší výsledek, pomalé'],['hqdn3d','HQDN3D','Rychlé, jemnější'],['nlmeans_gpu','NLMeans na grafice','Stejný výsledek, ulehčí procesoru'],['chroma','Jen barevný šum','Šetrné k detailům']],
    levels:['Velmi slabé','Slabé','Střední','Silné','Velmi silné'],
    tunes:{nlmeans:['Žádné','Film','Zrno','Rychlý pohyb','Animace','Stará kazeta','Pixel art']}, fx:'blur'},
   {id:'sharpen',label:'Doostření',help:'Zvýrazní hrany. Hodí se po zmenšení nebo u měkkého záznamu.',
@@ -480,6 +480,10 @@ const HOW={
  'scale:area':['Zprůměruje všechny zdrojové pixely, které spadnou do jednoho výstupního. Při velkém zmenšení nevzniká moaré ani třepení, při zvětšení se nehodí.',[1,0,1]],
  'scale:spline':['Proloží pixely hladkou křivkou přes okolí 6 × 6. Ostrost skoro jako Lanczos, ale s menším halo.',[2,0,1]],
  'scale:bicubic':['Počítá kubickou křivkou z okolí 4 × 4 pixelů. Rozumný kompromis mezi ostrostí a rychlostí.',[1,0,1]],
+ 'scale:pl_lanczos':['Stejný výpočet jako Lanczos, ale běží na grafice přes knihovnu libplacebo (Vulkan). Funguje na NVIDIA, AMD i Intel. Procesor zůstane volný pro kódování.',[1,2,1]],
+ 'scale:cuda':['Lanczos na jádrech CUDA grafiky NVIDIA. Nejrychlejší, když kódujete přes NVENC, protože snímky vůbec neopustí grafiku.',[1,2,1]],
+ 'scale:pl_ewa':['Eliptický Lanczos (EWA) na grafice přes libplacebo. Počítá z kruhového okolí místo čtverce, takže při zvětšení dává nejhladší hrany bez schodů.',[1,2,2]],
+ 'f:denoise:nlmeans_gpu':['Stejný algoritmus NLMeans, ale porovnávání kousků obrazu běží paralelně na grafice (OpenCL nebo Vulkan). Na slabším procesoru několikrát rychlejší.',[1,3,2]],
  'scale:bilinear':['Lineárně zprůměruje jen 2 × 2 nejbližší pixely. Nejrychlejší, obraz je ale znatelně měkčí.',[1,0,1]],
  'f:denoise:nlmeans':['Non-Local Means: ke každému pixelu hledá v okolí podobně vypadající kousky obrazu a zprůměruje je. Šum zmizí a hrany zůstanou, ale je to nejnáročnější filtr.',[3,0,2]],
  'f:denoise:hqdn3d':['Prostorově-časový filtr: vyhlazuje sousední pixely a zároveň stejné místo v po sobě jdoucích snímcích. Rychlý, při silném nastavení rozmazává pohyb.',[1,0,1]],
@@ -668,8 +672,10 @@ function viewDims(){
   }
   if(S.sel.dims==='method'){
     const list=d.mode==='up'?SCALE_UP:SCALE_DOWN;
+    const tiles=arr=>`<div class="tiles">${arr.map(([v,l,n])=>`<button class="tile" data-set="method" data-val="${v}" aria-pressed="${meth[0]===v}" ${d.mode==='keep'?'disabled':''}><b>${l}${tileX('scale:'+v).i}</b><span>${n}</span>${tileX('scale:'+v).l}</button>`).join('')}</div>`;
     det=`<h2>Metoda škálování</h2><p class="lede">Jak se přepočítají pixely. Rozdíl je vidět hlavně na jemných detailech a textu.</p>
-    <div class="block"><div class="tiles">${list.map(([v,l,n])=>`<button class="tile" data-set="method" data-val="${v}" aria-pressed="${meth[0]===v}" ${d.mode==='keep'?'disabled':''}><b>${l}${tileX('scale:'+v).i}</b><span>${n}</span>${tileX('scale:'+v).l}</button>`).join('')}</div>${LEGEND}
+    <div><div class="group"><div class="group-h"><b>Procesor</b></div>${tiles(list.filter(m=>m[3]!=='gpu'))}</div>
+    <div class="group"><div class="group-h"><b>Grafika</b><span>Ulehčí procesoru. Hodí se hlavně při kódování přes NVENC nebo AMF.</span></div>${tiles(list.filter(m=>m[3]==='gpu'))}</div>
     ${d.mode==='keep'?'<p class="hint">Velikost se nemění, metoda se nepoužije.</p>':''}</div>`;
   }
   if(S.sel.dims==='aspect'){
