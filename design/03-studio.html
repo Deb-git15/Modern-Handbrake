@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HandBrake Modern — Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#161615;--panel:#1D1D1C;--raise:#242423;--line:rgba(255,255,255,.07);--ink:#D9D7D2;--strong:#F4F3EF;--muted:#8A8984;
+    --blue:#1E3442;--blue-t:#8CC4EA;--green:#22301F;--green-t:#9CC99A;--yellow:#3A3019;--yellow-t:#E2C27A;--red:#3D2222;--red-t:#E7A09E;
+    --sans:'Geist','Helvetica Neue',sans-serif;--serif:'Instrument Serif',serif;--mono:'Geist Mono',monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:#0F0F0E;color:var(--ink);font-size:13px;line-height:1.5;padding:32px 20px;min-height:100vh}
+  .win{max-width:1320px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .top{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+  .top i{width:11px;height:11px;border-radius:50%;background:#3A3A38}
+  .top .title{margin-left:16px;font-family:var(--serif);font-size:18px;color:var(--strong)}
+  .top .path{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:12px}
+  .top .sp{flex:1}
+  .btn{border:1px solid var(--line);background:var(--raise);color:var(--ink);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer;transition:transform .15s,background .15s}
+  .btn:hover{background:#2C2C2A}.btn:active{transform:scale(.98)}
+  .btn.p{background:var(--strong);color:#111;border-color:var(--strong);font-weight:500}
+  .btn.p:hover{background:#fff}
+  kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:1fr 320px;grid-template-rows:1fr auto;height:780px}
+  .viewer{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}
+  .screen{flex:1;position:relative;display:grid;place-items:center;background:#0B0B0A;overflow:hidden}
+  .compare{position:relative;width:86%;aspect-ratio:16/9}
+  .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) sepia(.08)}
+  .compare .after{clip-path:inset(0 0 0 50%);filter:saturate(.7) sepia(.08) blur(.6px) contrast(.97)}
+  .compare .handle{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--strong);cursor:ew-resize}
+  .compare .handle::after{content:"";position:absolute;top:50%;left:-9px;width:18px;height:18px;border-radius:4px;background:var(--strong);transform:translateY(-50%)}
+  .lbl{position:absolute;top:12px;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:4px;color:var(--strong)}
+  .hud{position:absolute;bottom:14px;left:14px;display:flex;gap:6px}
+  .tag{font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-radius:9999px;padding:2px 9px;font-weight:500}
+  .tb{background:var(--blue);color:var(--blue-t)}.tg{background:var(--green);color:var(--green-t)}.ty{background:var(--yellow);color:var(--yellow-t)}.tr{background:var(--red);color:var(--red-t)}
+
+  .timeline{border-top:1px solid var(--line);padding:14px 18px;background:var(--panel)}
+  .tl-row{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .track{position:relative;flex:1;height:44px;border-radius:6px;overflow:hidden;background:#111;display:flex}
+  .track div{flex:1;background-size:cover;background-position:center;filter:saturate(.4) brightness(.7);border-right:1px solid #000}
+  .range{position:absolute;top:0;bottom:0;left:12%;right:30%;border:2px solid var(--strong);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.5)}
+  .chap{display:flex;margin-top:8px;font-size:11px;color:var(--muted);padding-left:76px;padding-right:76px}
+  .chap span{flex:1;border-left:1px solid var(--line);padding-left:6px}
+
+  .insp{background:var(--panel);overflow:auto;grid-row:span 2}
+  .tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+  .tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;padding:12px 0;cursor:pointer;border-bottom:1px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--strong);border-color:var(--strong)}
+  .sec{padding:18px;border-bottom:1px solid var(--line)}
+  .sec h4{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;margin-bottom:12px}
+  .f{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+  .f span{color:var(--muted)}
+  .f b{font-family:var(--mono);font-weight:400;color:var(--strong);font-size:12px}
+  select{background:var(--raise);color:var(--strong);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:12px}
+  input[type=range]{width:100%;accent-color:#F4F3EF;margin:6px 0}
+  .graph{height:54px;display:flex;align-items:flex-end;gap:2px;margin-top:8px}
+  .graph i{flex:1;background:#3A3A38;border-radius:1px}
+  .toggle{width:28px;height:16px;border-radius:9999px;background:#3A3A38;position:relative;cursor:pointer;border:0}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .2s}
+  .toggle.on{background:var(--strong)}.toggle.on::after{transform:translateX(12px);background:#111}
+
+  .queue{grid-column:1;border-top:1px solid var(--line);border-right:1px solid var(--line);background:var(--bg)}
+  .q{display:grid;grid-template-columns:20px 1.6fr 1fr 1fr 2fr 70px;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:12px}
+  .q:last-child{border:0}
+  .q.h{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:12px}
+  .q .m{font-family:var(--mono);color:var(--muted);font-size:11px}
+  .q .nm{color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pb{height:4px;background:#2C2C2A;border-radius:2px;overflow:hidden}
+  .pb div{height:100%;background:var(--strong);transition:width .3s}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3A3A38}
+  .dot.run{background:var(--green-t);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .note{max-width:1320px;margin:18px auto 0;font-size:12px;color:var(--muted);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="top"><i></i><i></i><i></i>
+    <span class="title">HandBrake Studio</span><span class="path">~/Natáčení/prednaska_ffmpeg.mkv</span>
+    <span class="sp"></span>
+    <button class="btn">Přidat zdroj<kbd>⌘O</kbd></button>
+    <button class="btn">Do fronty<kbd>⌘B</kbd></button>
+    <button class="btn p" id="run">Spustit frontu</button>
+  </div>
+
+  <div class="grid">
+    <div class="viewer">
+      <div class="screen">
+        <div class="compare" id="cmp">
+          <img src="https://picsum.photos/seed/lecture-hall/1280/720" alt="Zdrojový snímek">
+          <img class="after" id="after" src="https://picsum.photos/seed/lecture-hall/1280/720" alt="Snímek po zakódování">
+          <span class="lbl" style="left:12px">Zdroj</span><span class="lbl" style="right:12px">Výstup · RF 24</span>
+          <div class="handle" id="hdl"></div>
+        </div>
+        <div class="hud"><span class="tag tb">1080p</span><span class="tag ty">AV1 · SVT</span><span class="tag tg">VMAF 95,2</span></div>
+      </div>
+      <div class="timeline">
+        <div class="tl-row"><span>00:12:40</span>
+          <div class="track">
+            <div style="background-image:url(https://picsum.photos/seed/l1/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l2/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l3/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l4/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l5/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l6/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l7/200/120)"></div><div style="background-image:url(https://picsum.photos/seed/l8/200/120)"></div>
+            <div class="range"></div>
+          </div><span>01:04:18</span></div>
+        <div class="chap"><span>Úvod</span><span>Kontejnery</span><span>Kodeky</span><span>Filtry</span><span>Dotazy</span></div>
+      </div>
+    </div>
+
+    <aside class="insp">
+      <div class="tabs"><button class="on">Video</button><button>Zvuk</button><button>Titulky</button><button>Filtry</button></div>
+      <div class="sec"><h4>Enkodér</h4>
+        <div class="f"><span>Kodek</span><select><option>AV1 (SVT)</option><option>H.265 (x265)</option><option>H.264 (x264)</option><option>H.265 NVENC</option></select></div>
+        <div class="f"><span>Preset</span><select><option>6 · vyvážený</option><option>4 · pomalý</option><option>8 · rychlý</option></select></div>
+        <div class="f"><span>10-bit</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+      <div class="sec"><h4>Kvalita</h4>
+        <div class="f"><span>Constant quality</span><b id="rfv">RF 24</b></div>
+        <input type="range" min="16" max="40" value="24" id="rf">
+        <div class="f"><span>Odhad velikosti</span><b id="est">412 MB</b></div>
+        <div class="f"><span>Bitrate (průměr)</span><b id="br">860 kb/s</b></div>
+        <div class="graph" id="graph"></div>
+      </div>
+      <div class="sec"><h4>Rozměry</h4>
+        <div class="f"><span>Rozlišení</span><b>1920 × 1080</b></div>
+        <div class="f"><span>Ořez</span><b>auto · 0 0 0 0</b></div>
+        <div class="f"><span>Snímková frekvence</span><b>stejná jako zdroj</b></div>
+      </div>
+      <div class="sec"><h4>Filtry</h4>
+        <div class="f"><span>Odšumění (NLMeans)</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        <div class="f"><span>Prokládání</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        <div class="f"><span>Doostření</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+    </aside>
+
+    <div class="queue">
+      <div class="q h"><span></span><span>Soubor</span><span>Profil</span><span>Výstup</span><span>Průběh</span><span>ETA</span></div>
+      <div class="q"><span class="dot" id="d1"></span><span class="nm">prednaska_ffmpeg.mkv</span><span class="m">AV1 RF24</span><span class="m">412 MB</span><div class="pb"><div id="b1" style="width:0"></div></div><span class="m" id="e1">—</span></div>
+      <div class="q"><span class="dot"></span><span class="nm">vylet_tatry_2026.mov</span><span class="m">HEVC 4K</span><span class="m">1,9 GB</span><div class="pb"><div style="width:0"></div></div><span class="m">—</span></div>
+      <div class="q"><span class="dot"></span><span class="nm">narozeniny_babi.mp4</span><span class="m">Discord</span><span class="m">9,6 MB</span><div class="pb"><div style="width:0"></div></div><span class="m">—</span></div>
+    </div>
+  </div>
+</div>
+<p class="note">Návrh 03 · Studio — tmavý pro režim: porovnání před/po posuvníkem, časová osa s ořezem, inspektor vpravo, fronta dole.</p>
+<script>
+  const cmp=document.getElementById('cmp');let drag=false;
+  const set=x=>{const r=cmp.getBoundingClientRect();const p=Math.max(0,Math.min(100,(x-r.left)/r.width*100));after.style.clipPath=`inset(0 0 0 ${p}%)`;hdl.style.left=p+'%'};
+  hdl.onpointerdown=()=>drag=true;onpointerup=()=>drag=false;onpointermove=e=>drag&&set(e.clientX);cmp.onclick=e=>set(e.clientX);
+  const g=document.getElementById('graph');
+  const draw=q=>{g.innerHTML='';for(let i=0;i<48;i++){const h=20+Math.abs(Math.sin(i*.7)+Math.sin(i*.23))*30*(40-q)/16;g.insertAdjacentHTML('beforeend',`<i style="height:${Math.min(100,h)}%"></i>`)}};
+  rf.oninput=()=>{const q=+rf.value;rfv.textContent='RF '+q;const mb=Math.round(412*Math.pow(1.12,24-q));est.textContent=mb>999?(mb/1000).toFixed(1).replace('.',',')+' GB':mb+' MB';br.textContent=Math.round(mb*2.09)+' kb/s';draw(q)};
+  draw(24);
+  run.onclick=()=>{d1.classList.add('run');let v=0;const t=setInterval(()=>{v+=1;b1.style.width=v+'%';e1.textContent=Math.ceil((100-v)*.09)+' min';if(v>=100){clearInterval(t);d1.classList.remove('run');d1.style.background='var(--strong)';e1.textContent='hotovo'}},60)};
+</script>
+</body>
+</html>
