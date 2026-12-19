@@ -5,6 +5,27 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-19 – 10-bit režim a HDR
+Commit `3e5c024`
+
+**Co se změnilo**
+- V záložce Video přibyla položka **Barevná hloubka**: přepínač 8-bit / 10-bit.
+- U HDR zdroje jde vybrat **Zachovat HDR** (HDR10 / HDR10+) nebo **Převést na SDR** s mapováním tónů (Hable, Reinhard, Mobius, BT.2390).
+- Při zachování HDR jde přenést dynamická metadata HDR10+ (Dolby Vision je připravené, zkušební zdroj ho nemá).
+- Samostatná dlaždice „H.265 10-bit“ zmizela. 10-bit je teď volba u každého kodeku, který ho umí.
+
+**Jak**
+- Funkce `can10()` (10-bit umí všechno kromě hardwarového H.264), `canHDR()` (H.265, AV1, VP9), `canDyn()` (dynamická metadata jen x265 a SVT-AV1), `effDepth()` a `hdrKeep()`.
+- Volba uživatele se pamatuje. Když kodek 10-bit neumí, použije se 8-bit a ukáže se varování. Po přepnutí zpět na schopný kodek se 10-bit vrátí.
+- U HDR zdroje se 10-bit zapne automaticky. Software v 10 bitech kóduje v odhadu o 12 % pomaleji.
+- Opravena chyba ve stylech: zaškrtávátka přímo v bloku měla políčko a text pod sebou (`.block > label:not(.check)`).
+
+**Výsledek**
+- Otestováno: x265 se zachováním HDR10+, převod na SDR, NVENC H.264 (10-bit zakázaný s varováním), NVENC AV1 (HDR ano, dynamická metadata ne), SDR zdroj (jen přepínač bitů). Bez chyb v konzoli.
+- Upozornění: současný HandBrake mapování tónů z HDR na SDR v nastavení nemá. Tahle část je zatím jen v maketě.
+
+---
+
 ## 2026-12-19 – Pryč legenda zátěže
 Commit `be6dad7`
 
