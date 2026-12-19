@@ -94,9 +94,7 @@ dl.info dd{text-align:right;font-weight:500}
 .load em{font-style:normal;margin-right:2px}
 .load i{width:4px;height:10px;border-radius:1px;background:var(--line)}
 .load .l1 i.on{background:#2E9E5B}.load .l2 i.on{background:#E0891B}.load .l3 i.on{background:#D64545}
-.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
-.legend span{display:inline-flex;align-items:center;gap:4px}
-.legend i{width:5px;height:10px;border-radius:1px}
+
 .group{margin-top:20px}
 .group-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .group-h b{font-weight:600}
@@ -536,7 +534,6 @@ const HOW={
 const LOADN=['','nízká','střední','vysoká'];
 function load(arr){return `<div class="load" aria-label="Zátěž">${['CPU','GPU','RAM'].map((n,k)=>{const v=arr[k];return `<span class="l${v}" title="${n}: ${v?LOADN[v]:'nepoužívá'}"><em>${n}</em>${[1,2,3].map(x=>`<i class="${x<=v?'on':''}"></i>`).join('')}</span>`}).join('')}</div>`}
 function tileX(key){const h=HOW[key];return h?{i:I(h[0],false),l:load(h[1])}:{i:'',l:''}}
-const LEGEND=`<div class="legend"><span>Zátěž:</span><span><i style="background:#2E9E5B"></i>1 nízká</span><span><i style="background:#E0891B"></i><i style="background:#E0891B"></i>2 střední</span><span><i style="background:#D64545"></i><i style="background:#D64545"></i><i style="background:#D64545"></i>3 vysoká</span><span>CPU procesor, GPU grafika, RAM paměť</span></div>`;
 const I=(k,focus=true)=>{const t=TIPS[k]||k;return t?`<span class="info-i" data-tip="${esc(t)}" ${focus?'tabindex="0"':''} aria-label="Nápověda: ${esc(t)}">i</span>`:''};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chName=c=>c===1?'Mono':c===2?'Stereo':c===6?'5.1':c===8?'7.1':c+' kanálů';
@@ -710,7 +707,7 @@ function viewFilters(){
   const cmp=f.fx?`<div class="compare" style="margin-top:20px"><img src="https://picsum.photos/seed/${s.seed}/960/540" alt="Snímek před filtrem"><img class="after" src="https://picsum.photos/seed/${s.seed}/960/540" style="${css}" alt="Snímek po filtru"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2>
   <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}${I(f.id==='denoise'?'Model':'Režim')}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}${tileX('f:'+f.id+':'+v).i}</b>${n?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
-  ${f.models.some(m=>HOW['f:'+f.id+':'+m[0]])?LEGEND:''}
+  
   ${f.levels&&st.model!=='off'?`<div class="block">${slider({id:'flevel',min:0,max:f.levels.length-1,val:st.level,label:'Síla',value:f.levels[st.level],ends:['Šetrněji','Výrazněji']})}</div>`:''}
   ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}${I(f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu')}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
   ${cmp}`;
@@ -732,7 +729,7 @@ function viewVideo(){
   if(S.sel.video==='codec'){
     det=`<h2>Kodek</h2>
     ${codecGroups().map(g=>`<div class="group"><div class="group-h"><b>${g.g}</b><span class="dev">${g.dev}</span></div>
-      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}"><b>${i.name}${tileX('c:'+i.id).i}</b><span>${i.enc}${i.note?'. '+i.note:''}</span>${tileX('c:'+i.id).l}</button>`).join('')}</div></div>`).join('')}${LEGEND}`;
+      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}"><b>${i.name}${tileX('c:'+i.id).i}</b><span>${i.enc}${i.note?'. '+i.note:''}</span>${tileX('c:'+i.id).l}</button>`).join('')}</div></div>`).join('')}`;
   }
   if(S.sel.video==='fps'){
     det=`<h2>Snímková frekvence</h2>
