@@ -66,7 +66,7 @@ main{flex:1;min-height:0;overflow:auto;padding:16px}
 .detail h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .detail .lede{color:var(--muted);margin-top:4px;max-width:62ch}
 .block{margin-top:24px}
-.block > label,.block > .lbl{display:block;font-weight:500;margin-bottom:8px}
+.block > label:not(.check),.block > .lbl{display:block;font-weight:500;margin-bottom:8px}
 .hint{font-size:13px;color:var(--muted);margin-top:6px;max-width:62ch}
 
 /* info */
@@ -298,7 +298,7 @@ body.bar-open main{padding-bottom:100px}
 <script>
 /* ---------- data ---------- */
 const SOURCES=[
-  {name:'vylet_tatry_2026.mov',container:'QuickTime (MOV)',dur:872,w:3840,h:2160,fps:59.94,vcodec:'H.265 10-bit',hdr:'HDR10',size:'8,4 GB',subs:1,chapters:[0,190,420,700],seed:'tatry',crop:[0,0,0,0],
+  {name:'vylet_tatry_2026.mov',container:'QuickTime (MOV)',dur:872,w:3840,h:2160,fps:59.94,vcodec:'H.265 10-bit',hdr:'HDR10+',size:'8,4 GB',subs:1,chapters:[0,190,420,700],seed:'tatry',crop:[0,0,0,0],
    audio:[{lang:'Čeština',codec:'AAC',ch:2,br:256},{lang:'Komentář režiséra',codec:'AAC',ch:2,br:128},{lang:'Zvuky prostředí',codec:'AC3',ch:6,br:448}]},
   {name:'narozeniny_babi.mp4',container:'MPEG-4',dur:1330,w:1920,h:1080,fps:29.97,vcodec:'H.264',hdr:'SDR',size:'3,1 GB',subs:0,chapters:[],seed:'birthdaycake',crop:[0,0,0,0],
    audio:[{lang:'Čeština',codec:'AAC',ch:2,br:192}]},
@@ -319,7 +319,6 @@ const CODECS=[
   {hw:'cpu',g:'Procesor',dev:'Funguje na každém počítači',ok:true,hint:'Nejlepší poměr kvality a velikosti. Pomalejší.',items:[
     {id:'svt_av1',name:'AV1',enc:'SVT-AV1',fam:'av1',sp:'svt',rf:[0,63,30],q:'RF',fps:38,k:13,note:'Nejmenší soubory'},
     {id:'x265',name:'H.265',enc:'x265',fam:'hevc',sp:'x26x',rf:[0,51,24],q:'RF',fps:22,k:18,note:'Malé soubory, 4K a HDR'},
-    {id:'x265_10',name:'H.265 10-bit',enc:'x265',fam:'hevc',sp:'x26x',rf:[0,51,24],q:'RF',fps:19,k:17,note:'Zachová HDR'},
     {id:'x264',name:'H.264',enc:'x264',fam:'avc',sp:'x26x',rf:[0,51,22],q:'RF',fps:85,k:28,note:'Přehraje každé zařízení'},
     {id:'vp9',name:'VP9',enc:'libvpx',fam:'vp9',sp:'vpx',rf:[0,63,32],q:'CQ',fps:12,k:17,note:'Pro WebM'},
   ]},
@@ -347,6 +346,12 @@ const pc=()=>HW[location.hash==='#notebook'?'notebook':'main'];
 const codecGroups=()=>CODECS.filter(g=>g.hw==='cpu'||pc().gpu[g.hw]).map(g=>g.hw==='cpu'?{...g,dev:pc().cpu}:{...g,dev:pc().gpu[g.hw].dev,items:g.items.filter(i=>pc().gpu[g.hw].codecs.includes(i.id))});
 const ALLC=CODECS.flatMap(g=>g.items.map(c=>({...c,group:g.g,ok:g.ok})));
 const codec=()=>ALLC.find(c=>c.id===S.v.codec);
+const can10=c=>c.fam!=='avc'||c.sp==='x26x';
+const canHDR=c=>['hevc','av1','vp9'].includes(c.fam);
+const canDyn=c=>['x265','svt_av1'].includes(c.id);
+const effDepth=()=>can10(codec())?S.v.depth:8;
+const srcHDR=()=>src().hdr!=='SDR';
+const hdrKeep=()=>srcHDR()&&S.v.hdr==='keep'&&effDepth()===10&&canHDR(codec());
 
 const FPS=['Stejná jako zdroj','23,976','24','25','29,97','30','50','59,94','60','120'];
 const PROFILES={avc:['Auto','Baseline','Main','High'],hevc:['Auto','Main','Main 10'],av1:['Auto','Main'],vp9:['Auto','Profile 0','Profile 2']};
@@ -400,7 +405,7 @@ const RATES=['Auto','44,1 kHz','48 kHz','96 kHz'];
 const S={tab:'basic',src:0,sel:{video:'codec',dims:'resize',filters:'denoise',audio:0},
   fmt:'mp4',meta:true,web:true,chap:true,
   d:{crop:'auto',cropv:[0,0,0,0],mode:'down',limit:1080,method:'lanczos',ana:'auto',keep:true},
-  f:{}, v:{codec:'x265',fps:0,fpsMode:'Proměnná',qmode:'rf',rf:24,br:4000,twopass:false,speed:4,profile:'Auto',level:'Auto',tune:'Žádné'},
+  f:{}, v:{codec:'x265',fps:0,fpsMode:'Proměnná',qmode:'rf',rf:24,br:4000,twopass:false,speed:4,profile:'Auto',level:'Auto',tune:'Žádné',depth:8,hdr:'keep',tonemap:'Hable',h10p:true,dv:true},
   a:[], q:[], enc:null, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
 FILTERS.forEach(f=>S.f[f.id]={model:'off',level:1,tune:0});
 S.f.denoise={model:'nlmeans',level:1,tune:0};
@@ -411,6 +416,7 @@ function loadSource(i){
   S.d.mode=s.h>1080?'down':'keep'; S.d.limit=1080;
   S.a=s.audio.map((t,k)=>({on:k===0,enc:k===0?'aac':'copy',br:160,mix:t.ch>=2?'Stereo':'Mono',rate:'Auto',gain:0,drc:0}));
   S.sel.audio=0; S.scrubT=Math.round(s.dur*.25);
+  S.v.depth=s.hdr!=='SDR'?10:8; S.v.hdr='keep';
 }
 const src=()=>SOURCES[S.src];
 
@@ -468,6 +474,13 @@ const TIPS={
  'zbývá':'Odhad času do konce kódování podle průměrné rychlosti.',
  'fps teď':'Kolik snímků za sekundu se kóduje právě teď.',
  'fps průměr':'Průměrná rychlost od začátku kódování.',
+ 'Bitová hloubka':'Kolik odstínů má každá barevná složka. 8 bitů je 256 odstínů, 10 bitů 1024. 10-bit má plynulejší přechody bez pruhů a je nutný pro HDR.',
+ 'HDR':'HDR má větší rozsah jasu a barev. Zachovat ho jde jen v 10 bitech s kodekem H.265, AV1 nebo VP9. Jinak se převede na SDR pro běžné obrazovky.',
+ 'Mapování tónů':'Jak se jasný HDR obraz stlačí do rozsahu běžné obrazovky. Hable drží kontrast, Reinhard je měkčí, Mobius chrání barvy, BT.2390 je standard pro televize.',
+ 'Dynamická metadata':'Informace, které upravují jas scénu po scéně. Přenést je umí jen softwarové x265 a SVT-AV1.',
+ 'HDR10+':'Dynamická metadata od Samsungu. Upravují jas pro každou scénu zvlášť.',
+ 'Dolby Vision':'Dynamická metadata od Dolby. Upravují jas pro každou scénu zvlášť.',
+ depth:'Bitová hloubka a co se stane s HDR obrazem.',
  crop:'Odřízne černé pruhy kolem obrazu, aby se zbytečně nekódovaly.',
  resize:'Jestli se má rozlišení zmenšit, zvětšit, nebo zůstat stejné.',
  limit:'Maximální rozlišení výstupu při zmenšování, nebo cílové při zvětšování.',
@@ -511,7 +524,6 @@ const HOW={
  'f:rotate:270':['Přeskládá pixely do otočené mřížky. Bez ztráty kvality.',[1,0,1]],
  'c:svt_av1':['Kodek AV1 od Alliance for Open Media. Dělí obraz na bloky až 128 × 128 a zkouší hodně způsobů predikce. Nejmenší soubory, ale nejvíc vytíží procesor i paměť.',[3,0,3]],
  'c:x265':['HEVC: bloky až 64 × 64 a důkladné hledání pohybu. Zhruba poloviční velikost oproti H.264 při stejné kvalitě.',[3,0,2]],
- 'c:x265_10':['Stejné jako H.265, ale s 10 bity na barvu. Méně pruhů v přechodech oblohy a zachová HDR.',[3,0,2]],
  'c:x264':['AVC: bloky 16 × 16. Starší a méně úsporný, ale rychlý a přehraje ho úplně všechno.',[2,0,1]],
  'c:vp9':['Kodek od Googlu pro web a YouTube. Úspornost podobná H.265, kódování je pomalé.',[3,0,2]],
  'c:nvenc_av1':['Kóduje samostatný čip NVENC na grafice NVIDIA, procesor skoro nezatíží. AV1 umí jen RTX 40 a novější.',[1,2,1]],
@@ -560,7 +572,7 @@ function estimate(){
   const pix=(o.w*o.h)/(1920*1080);
   let fps=c.fps*(.35+2.1*t)/Math.max(.35,pix);
   const fl=S.f.denoise.model==='nlmeans'?.55:S.f.denoise.model!=='off'?.85:1;
-  fps*=fl*(S.v.twopass&&S.v.qmode==='br'?.5:1);
+  fps*=fl*(S.v.twopass&&S.v.qmode==='br'?.5:1)*(effDepth()===10&&c.sp!=='nvenc'&&c.sp!=='amf'&&c.sp!=='qsv'?.88:1);
   const frames=s.dur*outFps();
   return {kb,vk:Math.round(vk),fps,secs:frames/fps,frames};
 }
@@ -722,6 +734,7 @@ function viewVideo(){
     {id:'codec',label:'Kodek',value:`${c.name}, ${c.enc}${c.group!=='Procesor'?' ('+c.group.split(' ')[0]+')':''}`},
     {id:'fps',label:'Snímková frekvence',value:(v.fps===0?'Jako zdroj ('+cz(src().fps,src().fps%1?2:0)+')':FPS[v.fps]+' fps')+', '+v.fpsMode.toLowerCase()},
     {id:'quality',label:'Kvalita',value:v.qmode==='rf'?`Konstantní, ${c.q} ${v.rf}`:`Průměrný bitrate ${cz(v.br)} kb/s${v.twopass?', 2 průchody':''}`},
+    {id:'depth',label:'Barevná hloubka',value:`${effDepth()}-bit`+(srcHDR()?(hdrKeep()?`, zachovat ${src().hdr}`:', převést na SDR'):'')},
     {id:'speed',label:'Rychlost kódování',value:sp.labels[v.speed]},
     {id:'adv',label:'Profil, úroveň, ladění',value:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné')?'Automaticky':`${v.profile}, ${v.level}, ${v.tune}`},
   ];
@@ -751,6 +764,22 @@ function viewVideo(){
     det=`<h2>Rychlost kódování</h2>
     <div class="block">${slider({id:'speed',min:0,max:sp.labels.length-1,val:v.speed,label:`${c.enc}`,tip:'Rychlost',value:sp.labels[v.speed],ends:['Pomalé, menší soubor','Rychlé, větší soubor']})}
     <p class="hint">Odhadovaná rychlost ${cz(e.fps)} fps, celé video asi ${dur(e.secs)}. Výchozí: ${sp.labels[sp.def]}.</p></div>`;
+  }
+  if(S.sel.video==='depth'){
+    const s=src(),want=v.hdr==='keep',forced=srcHDR()&&want&&!hdrKeep();
+    det=`<h2>Barevná hloubka a HDR</h2>
+    <div class="block"><span class="lbl">Bitová hloubka${I('Bitová hloubka')}</span>${seg('depth',[[8,'8-bit'],[10,'10-bit',!can10(c)]],effDepth())}
+    ${!can10(c)?`<div class="warn">${c.name} přes ${c.enc} neumí 10-bit. Vyber H.265 nebo AV1.</div>`:''}
+    ${c.fam==='avc'&&effDepth()===10?`<div class="warn">H.264 v 10 bitech přehraje jen málo zařízení.</div>`:''}</div>
+    ${srcHDR()?`<div class="block"><span class="lbl">HDR${I('HDR')}</span><div class="tiles">
+      <button class="tile" data-set="hdr" data-val="keep" aria-pressed="${hdrKeep()}" ${effDepth()!==10||!canHDR(c)?'disabled':''}><b>Zachovat ${s.hdr}</b><span>Pro HDR televize a monitory</span></button>
+      <button class="tile" data-set="hdr" data-val="sdr" aria-pressed="${!hdrKeep()}"><b>Převést na SDR</b><span>Pro běžné obrazovky</span></button></div>
+      ${forced?`<div class="warn">HDR se převede na SDR. Zachovat jde jen v 10 bitech s H.265, AV1 nebo VP9.</div>`:''}</div>
+    ${hdrKeep()?`<div class="block"><span class="lbl">Dynamická metadata${I('Dynamická metadata')}</span>
+      <label class="check ${!canDyn(c)||!s.hdr.includes('+')?'dis':''}"><input type="checkbox" data-chk="h10p" ${v.h10p&&canDyn(c)&&s.hdr.includes('+')?'checked':''} ${!canDyn(c)||!s.hdr.includes('+')?'disabled':''}><div><b>HDR10+${I('HDR10+')}</b></div></label>
+      <label class="check dis"><input type="checkbox" disabled><div><b>Dolby Vision${I('Dolby Vision')}</b></div></label>
+      ${!canDyn(c)?`<div class="warn">${c.enc} dynamická metadata nepřenese, zůstane jen základní HDR10.</div>`:''}</div>`
+    :`<div class="block"><span class="lbl">Mapování tónů${I('Mapování tónů')}</span><div class="chips">${['Hable','Reinhard','Mobius','BT.2390'].map(t=>`<button class="chip" data-set="tonemap" data-val="${t}" aria-pressed="${v.tonemap===t}">${t}</button>`).join('')}</div></div>`}`:''}`;
   }
   if(S.sel.video==='adv'){
     const sel=(id,opts,cur)=>`<select class="input" data-sel-v="${id}" style="min-width:200px">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
@@ -834,7 +863,7 @@ function renderStatus(){
 }
 
 /* ---------- encoding sim ---------- */
-function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims();return {name:src().name,src:S.src,summary:`${c.name} ${c.enc}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}`,est:e,status:'wait',p:0}}
+function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims();return {name:src().name,src:S.src,summary:`${c.name} ${c.enc} ${effDepth()}-bit${hdrKeep()?' HDR':''}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}`,est:e,status:'wait',p:0}}
 function startEncode(){
   let job=S.q.find(j=>j.status==='wait');
   if(!job){job=jobFromCurrent();S.q.push(job)}
@@ -880,7 +909,8 @@ document.addEventListener('click',ev=>{
     else if(k==='limit')S.d.limit=+v;
     else if(k==='codec'){S.v.codec=v;const c=codec();S.v.rf=c.rf[2];S.v.speed=SPEED[c.sp].def;S.v.profile='Auto';S.v.level='Auto';S.v.tune='Žádné'}
     else if(k==='fps'){S.v.fps=+v;if(+v===0&&S.v.fpsMode==='Špičková')S.v.fpsMode='Proměnná'}
-    else if(k==='fpsMode'||k==='qmode')S.v[k]=v;
+    else if(k==='fpsMode'||k==='qmode'||k==='hdr'||k==='tonemap')S.v[k]=v;
+    else if(k==='depth')S.v.depth=+v;
     else if(k==='mix'||k==='rate')S.a[S.sel.audio][k]=v;
     render();return}
   if(t.dataset.filt){const st=S.f[S.sel.filters];st[t.dataset.filt]=t.dataset.filt==='model'?t.dataset.val:+t.dataset.val;if(t.dataset.filt==='model')st.tune=0;render();return}
@@ -892,7 +922,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;
-  if(t.dataset.chk){const k=t.dataset.chk;if(k==='keep')S.d.keep=t.checked;else if(k==='twopass')S.v.twopass=t.checked;else S[k]=t.checked;render()}
+  if(t.dataset.chk){const k=t.dataset.chk;if(k==='keep')S.d.keep=t.checked;else if(k==='twopass'||k==='h10p'||k==='dv')S.v[k]=t.checked;else S[k]=t.checked;render()}
   if(t.dataset.trk!==undefined){S.a[+t.dataset.trk].on=t.checked;S.sel.audio=+t.dataset.trk;render()}
   if(t.dataset.selV){S.v[t.dataset.selV]=t.value;render()}
   if(t.dataset.crop!==undefined){S.d.cropv[+t.dataset.crop]=Math.max(0,Math.round((+t.value||0)/2)*2);render()}
