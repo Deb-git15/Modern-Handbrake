@@ -140,7 +140,9 @@ input[type=range]:disabled{opacity:.4}
 .compare .lab{position:absolute;top:10px;font-size:12px;color:#fff;background:rgba(14,19,25,.7);padding:2px 8px;border-radius:var(--r-chip)}
 
 /* dimension diagram */
-.diagram{display:flex;align-items:center;gap:24px;padding:20px;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r-ctl);flex-wrap:wrap}
+.dims-detail{display:flex;flex-direction:column;min-height:calc(100vh - 230px)}
+.dims-detail .diagram{margin-top:auto}
+.diagram{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px;margin-top:32px;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r-ctl);flex-wrap:wrap}
 .dbox{position:relative;border:1.5px solid var(--ink);border-radius:2px;display:grid;place-items:center;font-size:12px;color:var(--muted);background:var(--raised)}
 .dbox.out{border-color:var(--green);background:var(--green-wash);color:var(--green-ink)}
 .dbox .crop{position:absolute;inset:0;border:1px dashed var(--faint)}
@@ -538,7 +540,7 @@ function viewDims(){
     <label class="check" style="margin-top:12px"><input type="checkbox" data-chk="keep" ${d.keep?'checked':''}><div><b>Zachovat poměr stran</b><span>Při změně šířky se výška dopočítá sama.</span></div></label>`;
   }
   return `<div class="split"><section class="panel"><div class="panel-h">Rozměry</div><div class="list">${rowsHTML(rows,S.sel.dims,'dims')}</div></section>
-  <section class="panel detail">${diagram}<div style="margin-top:24px">${det}</div></section></div>`;
+  <section class="panel detail dims-detail"><div>${det}</div>${diagram}</section></div>`;
 }
 
 /* ---------- filters ---------- */
