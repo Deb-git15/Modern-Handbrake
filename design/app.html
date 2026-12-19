@@ -88,6 +88,15 @@ dl.info dd{text-align:right;font-weight:500}
 .tile span{font-size:12px;color:var(--muted)}
 .tile[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#FBFEFC}
 .tile:disabled{opacity:.45;cursor:not-allowed}
+.tile b{display:flex;align-items:center}
+.load{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--muted)}
+.load>span{display:inline-flex;align-items:center;gap:2px}
+.load em{font-style:normal;margin-right:3px}
+.load i{width:5px;height:10px;border-radius:1px;background:var(--line)}
+.load .l1 i.on{background:#2E9E5B}.load .l2 i.on{background:#E0891B}.load .l3 i.on{background:#D64545}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:5px;height:10px;border-radius:1px}
 .group{margin-top:20px}
 .group-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .group-h b{font-weight:600}
@@ -299,7 +308,7 @@ const SOURCES=[
    audio:[{lang:'Čeština',codec:'FLAC',ch:2,br:900},{lang:'Angličtina (tlumočení)',codec:'AAC',ch:1,br:96}]},
 ];
 
-const X26X=['placebo','veryslow','slower','slow','medium','fast','faster','veryfast','superfast','ultrafast'];
+const X26X=['placebo','veryslow','slower','slow','medium','fast','faster','veryfast','ultrafast'];
 const SPEED={
   x26x:{labels:X26X,def:4},
   svt:{labels:Array.from({length:14},(_,i)=>'Preset '+i),def:6},
@@ -466,6 +475,58 @@ const TIPS={
  speed:'Kolik času kodek stráví hledáním úspornější komprese.',
  adv:'Technické parametry kodeku. Většinou je nech na automatice.',
 };
+const HOW={
+ 'scale:lanczos':['Pro každý nový pixel vezme okolí 6 × 6 pixelů a zváží je funkcí sinc. Zachová ostré hrany a text, kolem kontrastních hran ale může vzniknout jemné halo.',[2,0,1]],
+ 'scale:area':['Zprůměruje všechny zdrojové pixely, které spadnou do jednoho výstupního. Při velkém zmenšení nevzniká moaré ani třepení, při zvětšení se nehodí.',[1,0,1]],
+ 'scale:spline':['Proloží pixely hladkou křivkou přes okolí 6 × 6. Ostrost skoro jako Lanczos, ale s menším halo.',[2,0,1]],
+ 'scale:bicubic':['Počítá kubickou křivkou z okolí 4 × 4 pixelů. Rozumný kompromis mezi ostrostí a rychlostí.',[1,0,1]],
+ 'scale:bilinear':['Lineárně zprůměruje jen 2 × 2 nejbližší pixely. Nejrychlejší, obraz je ale znatelně měkčí.',[1,0,1]],
+ 'f:denoise:nlmeans':['Non-Local Means: ke každému pixelu hledá v okolí podobně vypadající kousky obrazu a zprůměruje je. Šum zmizí a hrany zůstanou, ale je to nejnáročnější filtr.',[3,0,2]],
+ 'f:denoise:hqdn3d':['Prostorově-časový filtr: vyhlazuje sousední pixely a zároveň stejné místo v po sobě jdoucích snímcích. Rychlý, při silném nastavení rozmazává pohyb.',[1,0,1]],
+ 'f:denoise:chroma':['Použije NLMeans jen na barevné složky, jas nechá být. Zmizí barevné skvrny a jemné detaily zůstanou.',[2,0,1]],
+ 'f:sharpen:unsharp':['Unsharp mask: od obrazu odečte jeho rozmazanou kopii a rozdíl přičte zpět. Hrany zesílí, při přehnání vzniká halo.',[1,0,1]],
+ 'f:sharpen:lapsharp':['Laplaceův filtr najde hrany pomocí druhé derivace a doostří jen je. Méně halo a míň zvýrazní šum.',[1,0,1]],
+ 'f:deinterlace:bwdif':['Bob Weaver: dopočítá chybějící řádky z okolních řádků i ze sousedních snímků. Nejméně zubatých artefaktů.',[2,0,1]],
+ 'f:deinterlace:yadif':['Yet Another Deinterlacing Filter: chybějící řádky odhadne z okolí ve snímku i v čase. Rychlý a osvědčený.',[1,0,1]],
+ 'f:deinterlace:decomb':['Nejdřív zjistí, které části snímku jsou prokládané, a filtruje jen ty. Zbytek obrazu zůstane netknutý.',[2,0,1]],
+ 'f:detect:default':['Porovnává sousední řádky a hledá hřebínky typické pro prokládané video.',[1,0,1]],
+ 'f:detect:less':['Hlásí jen výrazné hřebínky. Méně planých poplachů u jemných vzorů, jako jsou žaluzie.',[1,0,1]],
+ 'f:detect:fast':['Kontroluje jen část pixelů. Rychlejší, ale slabé prokládání může přehlédnout.',[1,0,1]],
+ 'f:detelecine:default':['Najde opakovaná pole vzniklá převodem filmu z 24 na 29,97 fps (pulldown 3:2) a složí původní snímky.',[1,0,1]],
+ 'f:deblock:on':['Najde hrany bloků 8 × 8, které nechala silná komprese, a vyhladí přechody mezi nimi.',[1,0,1]],
+ 'f:chroma:on':['Rozmaže jen barevnou složku, jas zůstane ostrý. Opraví barvy, které přetékají přes hrany.',[1,0,1]],
+ 'f:color:bt709':['Přepočítá barvy do prostoru BT.709, standardu pro HD video.',[1,0,1]],
+ 'f:color:bt2020':['Přepočítá barvy do BT.2020, širšího prostoru pro HDR a 4K.',[1,0,1]],
+ 'f:color:gray':['Zahodí barevnou informaci, zůstane jen jas.',[1,0,1]],
+ 'f:rotate:90':['Přeskládá pixely do otočené mřížky. Bez ztráty kvality.',[1,0,1]],
+ 'f:rotate:180':['Přeskládá pixely do otočené mřížky. Bez ztráty kvality.',[1,0,1]],
+ 'f:rotate:270':['Přeskládá pixely do otočené mřížky. Bez ztráty kvality.',[1,0,1]],
+ 'c:svt_av1':['Kodek AV1 od Alliance for Open Media. Dělí obraz na bloky až 128 × 128 a zkouší hodně způsobů predikce. Nejmenší soubory, ale nejvíc vytíží procesor i paměť.',[3,0,3]],
+ 'c:x265':['HEVC: bloky až 64 × 64 a důkladné hledání pohybu. Zhruba poloviční velikost oproti H.264 při stejné kvalitě.',[3,0,2]],
+ 'c:x265_10':['Stejné jako H.265, ale s 10 bity na barvu. Méně pruhů v přechodech oblohy a zachová HDR.',[3,0,2]],
+ 'c:x264':['AVC: bloky 16 × 16. Starší a méně úsporný, ale rychlý a přehraje ho úplně všechno.',[2,0,1]],
+ 'c:vp9':['Kodek od Googlu pro web a YouTube. Úspornost podobná H.265, kódování je pomalé.',[3,0,2]],
+ 'c:nvenc_av1':['Kóduje samostatný čip NVENC na grafice NVIDIA, procesor skoro nezatíží. AV1 umí jen RTX 40 a novější.',[1,2,1]],
+ 'c:nvenc_h265':['Kóduje samostatný čip NVENC na grafice NVIDIA, procesor skoro nezatíží. Rychlé, soubor bývá o něco větší než ze softwaru.',[1,2,1]],
+ 'c:nvenc_h264':['Kóduje samostatný čip NVENC na grafice NVIDIA, procesor skoro nezatíží. Nejrychlejší volba.',[1,2,1]],
+ 'c:amf_av1':['Kóduje blok VCN na grafice AMD. AV1 umí Radeony RX 7000 a novější a procesory s grafikou 780M.',[1,2,1]],
+ 'c:amf_h265':['Kóduje blok VCN na grafice AMD, procesor skoro nezatíží. Soubor bývá o něco větší než ze softwaru.',[1,2,1]],
+ 'c:amf_h264':['Kóduje blok VCN na grafice AMD, procesor skoro nezatíží.',[1,2,1]],
+ 'c:qsv_av1':['Kóduje Quick Sync v grafice Intel. AV1 umí Arc a procesory od 12. generace s grafikou Xe.',[1,2,1]],
+ 'c:qsv_h265':['Kóduje Quick Sync v grafice Intel, procesor skoro nezatíží.',[1,2,1]],
+ 'c:qsv_h264':['Kóduje Quick Sync v grafice Intel, procesor skoro nezatíží.',[1,2,1]],
+ 'a:copy':['Stopa se jen zkopíruje bajt po bajtu. Žádná ztráta kvality a nulová zátěž.',[1,0,1]],
+ 'a:aac':['Ztrátový kodek, který zahodí zvuky, jež ucho neslyší. Standard pro MP4.',[1,0,1]],
+ 'a:opus':['Moderní kodek, který při nízkém bitrate zní nejlépe. Ideální pro řeč i hudbu.',[1,0,1]],
+ 'a:ac3':['Dolby Digital. Pro TV a receivery s prostorovým zvukem.',[1,0,1]],
+ 'a:eac3':['Dolby Digital Plus. Úspornější nástupce AC3, umí víc kanálů.',[1,0,1]],
+ 'a:flac':['Bezztrátová komprese, po rozbalení přesná kopie originálu. Soubor je velký.',[1,0,1]],
+ 'a:mp3':['Starý ztrátový kodek. Hodí se jen pro přehrávače, které nic jiného neumí.',[1,0,1]],
+};
+const LOADN=['','nízká','střední','vysoká'];
+function load(arr){return `<div class="load" aria-label="Zátěž">${['CPU','GPU','RAM'].map((n,k)=>{const v=arr[k];return `<span class="l${v}" title="${n}: ${v?LOADN[v]:'nepoužívá'}"><em>${n}</em>${[1,2,3].map(x=>`<i class="${x<=v?'on':''}"></i>`).join('')}</span>`}).join('')}</div>`}
+function tileX(key){const h=HOW[key];return h?{i:I(h[0],false),l:load(h[1])}:{i:'',l:''}}
+const LEGEND=`<div class="legend"><span>Zátěž:</span><span><i style="background:#2E9E5B"></i>1 nízká</span><span><i style="background:#E0891B"></i><i style="background:#E0891B"></i>2 střední</span><span><i style="background:#D64545"></i><i style="background:#D64545"></i><i style="background:#D64545"></i>3 vysoká</span><span>CPU procesor, GPU grafika, RAM paměť</span></div>`;
 const I=(k,focus=true)=>{const t=TIPS[k]||k;return t?`<span class="info-i" data-tip="${esc(t)}" ${focus?'tabindex="0"':''} aria-label="Nápověda: ${esc(t)}">i</span>`:''};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chName=c=>c===1?'Mono':c===2?'Stereo':c===6?'5.1':c===8?'7.1':c+' kanálů';
@@ -526,18 +587,18 @@ function viewBasic(){
   const ext=S.fmt;
   return `<div class="split">
   <div style="display:flex;flex-direction:column;gap:16px">
-    <section class="panel"><div class="panel-h">O videu${I('O videu')}</div>
+    <section class="panel"><div class="panel-h">O videu</div>
       <dl class="info">
-        <dt>Kontejner${I('Kontejner')}</dt><dd>${s.container}</dd>
-        <dt>Délka${I('Délka')}</dt><dd>${tc(s.dur)}</dd>
-        <dt>Rozlišení${I('Rozlišení')}</dt><dd>${s.w} × ${s.h}</dd>
-        <dt>Snímky${I('Snímky')}</dt><dd>${cz(s.fps,s.fps%1?2:0)} fps</dd>
-        <dt>Video${I('Video')}</dt><dd>${s.vcodec}</dd>
-        <dt>Rozsah${I('Rozsah')}</dt><dd>${s.hdr}</dd>
-        <dt>Zvuk${I('Zvuk')}</dt><dd>${s.audio.length} ${s.audio.length===1?'stopa':s.audio.length<5?'stopy':'stop'}</dd>
-        <dt>Titulky${I('Titulky')}</dt><dd>${s.subs||'žádné'}</dd>
-        <dt>Kapitoly${I('Kapitoly')}</dt><dd>${s.chapters.length||'žádné'}</dd>
-        <dt>Velikost${I('Velikost')}</dt><dd>${s.size}</dd>
+        <dt>Kontejner</dt><dd>${s.container}</dd>
+        <dt>Délka</dt><dd>${tc(s.dur)}</dd>
+        <dt>Rozlišení</dt><dd>${s.w} × ${s.h}</dd>
+        <dt>Snímky</dt><dd>${cz(s.fps,s.fps%1?2:0)} fps</dd>
+        <dt>Video</dt><dd>${s.vcodec}</dd>
+        <dt>Rozsah</dt><dd>${s.hdr}</dd>
+        <dt>Zvuk</dt><dd>${s.audio.length} ${s.audio.length===1?'stopa':s.audio.length<5?'stopy':'stop'}</dd>
+        <dt>Titulky</dt><dd>${s.subs||'žádné'}</dd>
+        <dt>Kapitoly</dt><dd>${s.chapters.length||'žádné'}</dd>
+        <dt>Velikost</dt><dd>${s.size}</dd>
       </dl></section>
     <section class="panel"><div class="panel-h">Výstup${I('Výstup')}</div>
       <div style="padding:0 16px 16px">
@@ -608,7 +669,7 @@ function viewDims(){
   if(S.sel.dims==='method'){
     const list=d.mode==='up'?SCALE_UP:SCALE_DOWN;
     det=`<h2>Metoda škálování</h2><p class="lede">Jak se přepočítají pixely. Rozdíl je vidět hlavně na jemných detailech a textu.</p>
-    <div class="block"><div class="tiles">${list.map(([v,l,n])=>`<button class="tile" data-set="method" data-val="${v}" aria-pressed="${meth[0]===v}" ${d.mode==='keep'?'disabled':''}><b>${l}</b><span>${n}</span></button>`).join('')}</div>
+    <div class="block"><div class="tiles">${list.map(([v,l,n])=>`<button class="tile" data-set="method" data-val="${v}" aria-pressed="${meth[0]===v}" ${d.mode==='keep'?'disabled':''}><b>${l}${tileX('scale:'+v).i}</b><span>${n}</span>${tileX('scale:'+v).l}</button>`).join('')}</div>${LEGEND}
     ${d.mode==='keep'?'<p class="hint">Velikost se nemění, metoda se nepoužije.</p>':''}</div>`;
   }
   if(S.sel.dims==='aspect'){
@@ -636,7 +697,8 @@ function viewFilters(){
   } else if(f.fx==='rot'&&st.tune)css='transform:scaleX(-1)';
   const cmp=f.fx?`<div class="compare" style="margin-top:20px"><img src="https://picsum.photos/seed/${s.seed}/960/540" alt="Snímek před filtrem"><img class="after" src="https://picsum.photos/seed/${s.seed}/960/540" style="${css}" alt="Snímek po filtru"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2><p class="lede">${f.help}</p>
-  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}${I(f.id==='denoise'?'Model':'Režim')}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}</b>${n?`<span>${n}</span>`:''}</button>`).join('')}</div></div>
+  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}${I(f.id==='denoise'?'Model':'Režim')}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}${tileX('f:'+f.id+':'+v).i}</b>${n?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
+  ${f.models.some(m=>HOW['f:'+f.id+':'+m[0]])?LEGEND:''}
   ${f.levels&&st.model!=='off'?`<div class="block">${slider({id:'flevel',min:0,max:f.levels.length-1,val:st.level,label:'Síla',value:f.levels[st.level],ends:['Šetrněji','Výrazněji']})}</div>`:''}
   ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}${I(f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu')}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
   ${cmp}`;
@@ -658,7 +720,7 @@ function viewVideo(){
   if(S.sel.video==='codec'){
     det=`<h2>Kodek</h2><p class="lede">Grafická karta kóduje několikrát rychleji. Procesor dá při stejné velikosti o něco lepší obraz.</p>
     ${CODECS.map(g=>`<div class="group"><div class="group-h"><b>${g.g}</b><span class="dev ${g.ok?'':'no'}">${g.dev}</span><span>${g.hint}</span></div>
-      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}" ${g.ok?'':'disabled'}><b>${i.name}</b><span>${i.enc}${i.note?'. '+i.note:''}</span></button>`).join('')}</div></div>`).join('')}`;
+      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}" ${g.ok?'':'disabled'}><b>${i.name}${tileX('c:'+i.id).i}</b><span>${i.enc}${i.note?'. '+i.note:''}</span>${tileX('c:'+i.id).l}</button>`).join('')}</div></div>`).join('')}${LEGEND}`;
   }
   if(S.sel.video==='fps'){
     det=`<h2>Snímková frekvence</h2><p class="lede">Kolik snímků za sekundu bude mít výstup. Pro většinu videí nech stejnou jako zdroj.</p>
@@ -704,7 +766,7 @@ function viewAudio(){
   const i=S.sel.audio,t=s.audio[i],a=S.a[i],e=AENC.find(x=>x[0]===a.enc),copy=e[0]==='copy',lossless=e[0]==='flac';
   const det=`<h2>Stopa ${i+1}: ${t.lang}</h2><p class="lede">Ve zdroji ${t.codec}, ${chName(t.ch)}, ${cz(t.br)} kb/s.</p>
   ${!a.on?`<div class="warn">Stopa není zahrnutá ve výstupu. Zaškrtni ji vlevo.</div>`:''}
-  <div class="block"><span class="lbl">Formát${I('Formát')}</span><div class="tiles">${AENC.map(([v,l,n])=>`<button class="tile" data-aud="enc" data-val="${v}" aria-pressed="${a.enc===v}" ${S.fmt==='webm'&&!['opus','copy'].includes(v)?'disabled':''}><b>${l}</b><span>${n}</span></button>`).join('')}</div>
+  <div class="block"><span class="lbl">Formát${I('Formát')}</span><div class="tiles">${AENC.map(([v,l,n])=>`<button class="tile" data-aud="enc" data-val="${v}" aria-pressed="${a.enc===v}" ${S.fmt==='webm'&&!['opus','copy'].includes(v)?'disabled':''}><b>${l}${tileX('a:'+v).i}</b><span>${n}</span></button>`).join('')}</div>
   ${copy?`<p class="hint">Zvuk se jen zkopíruje, nastavení níže se nepoužije.${S.fmt==='mp4'&&t.codec==='FLAC'?' Pozor: MP4 FLAC nepřehraje na všech zařízeních.':''}</p>`:''}</div>
   <div class="block">${slider({id:'abr',min:e[3]?e[3][0]:0,max:e[3]?e[3][1]:1,step:e[3]&&e[3][1]>700?32:16,val:e[3]?a.br:0,label:'Bitrate',value:copy?cz(t.br)+' kb/s':lossless?'Bezztrátově':a.br+' kb/s',ends:e[3]?[e[3][0]+' kb/s',e[3][1]+' kb/s']:null,disabled:copy||lossless})}</div>
   <div class="block"><span class="lbl">Kanály${I('Kanály')}</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>t.ch&&!(l==='Dolby Pro Logic II'&&t.ch>=6)&&n>t.ch||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
