@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Webová stránka
-Commit: zatím není
+Commit: eb24379
 
 **Co se změnilo**
 - Přibyla stránka o aplikaci: co to je, proč vznikla, proč ji používat a jak začít.
