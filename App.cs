@@ -141,7 +141,7 @@ class App : Form
         // folders left by a previous run that crashed
         if (Directory.Exists(TempRoot))
             foreach (var d in Directory.GetDirectories(TempRoot))
-                if (!int.TryParse(Path.GetFileName(d), out var pid) || !Process.GetProcesses().Any(p => p.Id == pid)) TryDelete(d);
+                if (!int.TryParse(Path.GetFileName(d), out var pid) || !Process.GetProcesses().Any(p => p.Id == pid)) { Unlock(d); TryDelete(d); }
         Directory.CreateDirectory(Temp);
 
         await web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, AppData));
@@ -163,6 +163,8 @@ class App : Form
         var reply = new JsonObject { ["id"] = (int)m["id"] };
         try
         {
+            // a dialog opened inside this event would hold back all other messages, so the queue would not go on
+            if ((string)m["cmd"] is "files" or "folder" or "disc" or "dir") await Task.Yield();
             reply["data"] = (string)m["cmd"] switch
             {
                 "hello" => await Hello(),
@@ -391,6 +393,7 @@ class App : Form
                 if (s["Working"] is { } w) web.CoreWebView2?.PostWebMessageAsJson(new JsonObject { ["run"] = id, ["progress"] = w.DeepClone() }.ToJsonString());
                 if (s["WorkDone"] is { } d) error = (int)d["Error"];
             }), null, p => run.Engine = p);
+            run.Engine = null;
             if (run.Stopped) return new JsonObject { ["stopped"] = true };
             if (code != 0 || error != 0 || !File.Exists(partial)) throw Fail(log);
             var final = Free();
@@ -399,6 +402,7 @@ class App : Form
                 try { File.Move(partial, final); break; }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
+                    if (run.Stopped) return new JsonObject { ["stopped"] = true };
                     if (i == 10) { Log($"Hotový soubor nejde přejmenovat, zůstává jako {partial}: {e.Message}"); final = partial; partial = null; break; }
                     await Task.Delay(500); final = Free();
                 }
@@ -411,14 +415,14 @@ class App : Form
     {
         if (!encodes.TryGetValue(id, out var run)) return null;
         run.Stopped = true;
-        Kill(run.Engine);
+        if (run.Engine is { } p) Kill(p);
         await run.Ended.Task;
         return null;
     }
 
     JsonNode Pause(bool on)
     {
-        foreach (var r in encodes.Values) _ = on ? NtSuspendProcess(r.Engine.Handle) : NtResumeProcess(r.Engine.Handle);
+        foreach (var r in encodes.Values) if (r.Engine is { } p) _ = on ? NtSuspendProcess(p.Handle) : NtResumeProcess(p.Handle);
         return null;
     }
 
@@ -431,6 +435,13 @@ class App : Form
     static void Open(string what) => Process.Start(new ProcessStartInfo(what) { UseShellExecute = true });
     static void Kill(Process p) { try { p.Kill(); p.WaitForExit(5000); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } } // already ended by itself
     static void TryDelete(string path) { try { if (Directory.Exists(path)) Directory.Delete(path, true); else File.Delete(path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
+    // Scan() denies deletion in its folders and a killed app leaves that rule behind
+    static void Unlock(string root)
+    {
+        foreach (var d in new DirectoryInfo(root).GetDirectories())
+            try { var acl = d.GetAccessControl(); acl.PurgeAccessRules(WindowsIdentity.GetCurrent().User); d.SetAccessControl(acl); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
     static JsonArray Strings(IEnumerable<string> items) => new([.. items.Select(i => (JsonNode)i)]);
 
     [DllImport("ntdll.dll")] static extern int NtSuspendProcess(nint process);

@@ -15,7 +15,7 @@
   --line:#CFD6DE; --line-soft:#DFE4EA; --green:#1E9E57; --green-hover:#178548; --green-ink:#0F6B38; --green-wash:#DDF2E5;
   --warn:#9A4A14; --warn-wash:#FBEBDD; --red:#C2362B; --red-hover:#A52C22;
   --top:60px; --strip:48px; --side:320px; --queue:420px;
-  --r-win:10px; --r-panel:8px; --r-ctl:6px; --r-chip:4px;
+  --r-panel:8px; --r-ctl:6px; --r-chip:4px;
   font-family:'Instrument Sans',system-ui,sans-serif; font-size:14px; line-height:1.45; color:var(--ink);
   font-variant-numeric:tabular-nums;
 }
@@ -102,7 +102,6 @@ main{flex:1;min-height:0;overflow:auto;padding:16px}
 .row[aria-current=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--green)}
 .row b{font-weight:500}
 .row span{font-size:13px;color:var(--muted)}
-.row .lead{display:flex;align-items:center;gap:10px;width:100%}
 .detail{padding:20px 24px 28px}
 .detail h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .detail .lede{color:var(--muted);margin-top:4px;max-width:62ch}
@@ -151,7 +150,6 @@ dl.info dd{text-align:right;font-weight:500}
 .group-h b{font-weight:600}
 .group-h span:not(.info-i){font-size:13px;color:var(--muted)}
 .dev{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--green-ink);background:var(--green-wash);padding:1px 8px;border-radius:var(--r-chip)}
-.dev.no{color:var(--muted);background:var(--canvas)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
 .check input{width:16px;height:16px;margin-top:2px;accent-color:var(--green);flex:none}
 .check b{font-weight:500;display:block}
@@ -190,13 +188,9 @@ input[type=checkbox]:disabled{cursor:not-allowed}
 .slider-top span{color:var(--muted);font-size:13px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;transition:--p .28s var(--ease)}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) calc(var(--p)*100%),var(--line) calc(var(--p)*100%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--raised);border:2px solid var(--ink);margin-top:-7px;transform:translateX(calc((var(--p) - var(--v))*(100cqw - 20px)))}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--raised);border:2px solid var(--ink);transform:translateX(calc((var(--p) - var(--v))*(100cqw - 20px)))}
 input[type=range]:disabled{opacity:.4}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:2px}
 
 .warn{margin-top:16px;padding:10px 14px;border-radius:var(--r-ctl);background:var(--warn-wash);color:var(--warn);font-size:13px;max-width:62ch}
 
@@ -221,7 +215,6 @@ input[type=range]:disabled{opacity:.4}
 #cmp{position:absolute;inset:0;height:100%;opacity:0;cursor:ew-resize}
 #cmp::-webkit-slider-runnable-track{height:100%}
 #cmp::-webkit-slider-thumb{width:2px;height:100%;margin:0;border:0;transform:none}
-#cmp::-moz-range-thumb{width:2px;border:0;transform:none}
 .compare .lab{position:absolute;top:10px;font-size:12px;color:#fff;background:rgba(14,19,25,.7);padding:2px 8px;border-radius:var(--r-chip)}
 
 /* dimension diagram */
@@ -283,7 +276,7 @@ body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 .strip img.lit{filter:none}
 .strip .head{position:absolute;top:0;bottom:0;left:0;width:0;border:solid var(--green);border-width:0 2px 8px 0;transition:width .12s linear}
 .strip .pct{position:absolute;left:0;top:50%;padding:0 10px;white-space:nowrap;transform:translate(-100%,-50%);transition:left .12s linear,transform .28s var(--ease);font-size:26px;font-weight:700;font-stretch:75%;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.strip .pct.start{transform:translate(0,-50%)}
+.strip .pct.early{transform:translate(0,-50%)}
 .stats{display:flex;gap:22px}
 .stat{display:flex;flex-direction:column;align-items:flex-end}
 .stat b{font-size:22px;font-weight:600;font-stretch:75%;line-height:1.1}
@@ -302,7 +295,6 @@ body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 #popAdd .check:hover{background:var(--panel)}
 #popAdd .tb{height:36px;justify-content:center;align-items:center;width:calc(100% - 8px);margin:6px 4px 4px;padding:0}
 #popAdd .tb.go:hover{background:var(--green-hover)}
-#popAdd .tb:disabled{opacity:.45;cursor:not-allowed}
 #popSet{left:auto;right:16px;width:min(290px,calc(100vw - 32px));max-height:calc(100vh - var(--top) - 16px);overflow:auto}
 #popSet .ph{display:flex;align-items:center}
 #popSet .check{padding:8px 10px;border-radius:var(--r-ctl)}
@@ -338,7 +330,6 @@ body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 #popPre .check:hover{background:var(--panel)}
 #popPre .tb{height:36px;width:calc(100% - 12px);margin:6px;padding:0;justify-content:center;align-items:center}
 #popPre .tb.go:hover{background:var(--green-hover)}
-#popPre .tb:disabled{opacity:.45;cursor:not-allowed}
 
 /* resize handles */
 .grip{position:absolute;z-index:16;display:none;touch-action:none}
@@ -366,8 +357,8 @@ body.dragging{user-select:none}
 .pop .ph{font-size:12px;color:var(--muted);padding:6px 10px 2px}
 .scrim{position:fixed;inset:0;background:light-dark(rgba(24,33,44,.25),rgba(0,0,0,.5));z-index:30;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .scrim.open{opacity:1;visibility:visible}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(var(--queue),100%);background:var(--raised);z-index:31;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .38s var(--ease);display:flex;flex-direction:column}
-.drawer.open{transform:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(var(--queue),100%);background:var(--raised);z-index:31;border-left:1px solid var(--line);transform:translateX(100%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s;display:flex;flex-direction:column}
+.drawer.open{transform:none;visibility:visible;transition-delay:0s}
 /* an open bar stays visible even with the queue open */
 body.bar-open .drawer{bottom:var(--bar-h,0px)}
 body.bar-open:has(.drawer.open) .barwrap{z-index:32}
@@ -404,7 +395,7 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
   #pinLbl{display:none}
   body.bar-open main{padding-bottom:120px}
   .srcname{display:none}
-  .tb:not(.ask) .lbl{display:none}
+  .tb:not(.ask) .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media (max-width:620px){
   .status{grid-template-columns:1fr auto}
@@ -435,11 +426,11 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
   </button>
   <div class="srcname"><b id="srcName" translate="no"></b><span id="srcMeta"></span></div>
   <div class="spacer"></div>
-  <button class="tb" id="btnPre" aria-haspopup="dialog" aria-expanded="false">
+  <button class="tb" id="btnPre" title="Presety" aria-haspopup="dialog" aria-expanded="false">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 2h8v12l-4-3-4 3z"/></svg>
     <span class="lbl">Presety</span>
   </button>
-  <button class="tb" id="btnQueue">
+  <button class="tb" id="btnQueue" title="Fronta">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2.5" width="12" height="3" rx="1"/><rect x="2" y="6.5" width="12" height="3" rx="1"/><rect x="2" y="10.5" width="12" height="3" rx="1"/></svg>
     <span class="lbl">Fronta</span><span class="count" id="qCount"></span>
   </button>
@@ -461,7 +452,7 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
 
 <main id="view"></main>
 
-<div class="barwrap collapsed" id="barwrap"><div class="grip y" data-grip="bottom"></div><footer class="status" aria-live="polite">
+<div class="barwrap collapsed" id="barwrap"><div class="grip y" data-grip="bottom"></div><footer class="status">
   <div class="st-left"><b id="stTitle">Připraveno</b><span id="stSub"></span></div>
   <div class="strip" id="strip"><div class="head" id="head"></div><div class="pct" id="pct"></div></div>
   <div class="stats" id="stats"></div>
@@ -479,7 +470,7 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
   <div class="qlist" id="qlist"></div>
   <button class="qdel" id="qClear" hidden>Smazat celou frontu</button>
 </aside>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="en.js"></script>
 <script>
@@ -539,16 +530,16 @@ host?.addEventListener('message',({data:m})=>{
 
 const VNAME={h264:'H.264',hevc:'H.265',av1:'AV1',libdav1d:'AV1',vp9:'VP9',vp8:'VP8',mpeg2video:'MPEG-2',mpeg1video:'MPEG-1',mpeg4:'MPEG-4',vc1:'VC-1',prores:'ProRes',theora:'Theora',ffv1:'FFV1',mjpeg:'MJPEG',wmv3:'WMV'};
 const BOX={mp4:'MPEG-4',m4v:'MPEG-4',mov:'QuickTime (MOV)',mkv:'Matroska (MKV)',webm:'WebM',avi:'AVI',ts:'MPEG-TS',m2ts:'MPEG-TS',mts:'MPEG-TS',mpg:'MPEG',vob:'MPEG',wmv:'Windows Media',flv:'Flash Video'};
-function langName(c){if(!c||c==='und')return 'Neznámý jazyk';
+function langName(c){if(!c||c==='und')return tr('Neznámý jazyk');
   try{const n=new Intl.DisplayNames([en()?'en':'cs'],{type:'language'}).of(c);return n[0].toUpperCase()+n.slice(1)}catch{return c}}
 // a title from the engine -> what the interface shows and uses
 function toSource(t,r){
-  const file=r.path.split(/[\\/]/).filter(Boolean).pop(),ext=/\.(\w+)$/.exec(file)?.[1].toLowerCase(),{Width:w,Height:h,PAR:par}=t.Geometry,c=t.Color;
+  const file=r.path.split(/[\\/]/).filter(Boolean).pop().replace(':',''),ext=/\.(\w+)$/.exec(file)?.[1].toLowerCase(),{Width:w,Height:h,PAR:par}=t.Geometry,c=t.Color;
   const dv=!!t.DolbyVisionConfigurationRecord,h10p=!!t['HDR10+'],hdr=dv?'Dolby Vision':h10p?'HDR10+':c.Transfer===16?'HDR10':c.Transfer===18?'HLG':'SDR';
   let at=0;const marks=t.ChapterList.map(x=>{const s=at;at+=x.Duration.Ticks/9e4;return s});
-  return {path:r.path,title:t.Index,name:r.titles.length>1?`${file.replace(/[:\\]/g,'')} ${t.Index}`:file,container:BOX[ext]||t.Container||'Disk',
+  return {path:r.path,title:t.Index,name:r.titles.length>1?`${file} ${t.Index}`:file,container:BOX[ext]||t.Container||'Disk',
     dur:t.Duration.Ticks/9e4,w,h,par:[par.Num||1,par.Den||1],fps:t.FrameRate.Num/t.FrameRate.Den,vcodec:(VNAME[t.VideoCodec]||t.VideoCodec)+(c.BitDepth>8?` ${c.BitDepth}-bit`:''),
-    hdr,dv,h10p,get size(){return r.size?size(r.size/1e3):''},crop:t.Crop,loose:t.LooseCrop,chapters:marks.length>1?marks:[],pics:r.pics&&`${r.pics}${t.Index}_`,count:r.count,
+    hdr,dv,h10p,kbps:r.titles.length>1||!r.size?Infinity:r.size*8/1e3/(t.Duration.Ticks/9e4),get size(){return r.size?size(r.size/1e3):''},crop:t.Crop,loose:t.LooseCrop,chapters:marks.length>1?marks:[],pics:r.pics&&`${r.pics}${t.Index}_`,count:r.count,
     audio:t.AudioList.map(a=>({get lang(){return langName(a.LanguageCode)+(a.Name?` (${a.Name})`:'')},codec:a.CodecName.replace(/float$|^pcm_.*/,m=>m==='float'?'':'pcm').toUpperCase(),ch:a.ChannelCount,br:a.BitRate>1e3?Math.round(a.BitRate/1e3):0})),
     subs:t.SubtitleList.map(x=>({n:x.TrackNumber,get lang(){return langName(x.LanguageCode)+(x.Name?` (${x.Name})`:'')},kind:x.SourceName}))};
 }
@@ -561,9 +552,9 @@ async function openPaths(paths){
   for(const [i,path] of paths.entries()){
     for(let k=i;k<Math.min(i+4,paths.length);k++)load(k); // four files at once
     const r=await load(i);
-    if(run!==openPaths.n)return; // something else was opened in the meantime
-    if(!r){bad.push(path.split(/[\\/]/).pop());continue}
-    if(first){SOURCES=[];S.picked=[];S.names2={}}
+    if(openPaths.ok>run)return; // something else was opened in the meantime
+    if(!r){bad.push(path.split(/[\\/]/).filter(Boolean).pop());continue}
+    if(first){openPaths.ok=run;closePop();SOURCES=[];S.picked=[];S.names2={}}
     const at=SOURCES.length,list=r.titles.map(t=>toSource(t,r)),main=list.findIndex(x=>x.title===r.main);
     SOURCES.push(...list);
     const x=list[Math.max(main,0)];
@@ -574,7 +565,7 @@ async function openPaths(paths){
   }
   toast(bad.length?'Nejde otevřít: '+bad.join(', '):'Načteno: '+(S.picked.length>1?videa(S.picked.length):src().name));
 }
-openPaths.n=0;
+openPaths.n=openPaths.ok=0;
 // a video opens with 10 frames, the rest load in the background
 async function morePics(s){
   if(s.count>=30||s.more)return;s.more=true;
@@ -588,33 +579,35 @@ async function morePics(s){
 const X26X=['placebo','veryslow','slower','slow','medium','fast','faster','veryfast','ultrafast'];
 const SPEED={
   x26x:{labels:X26X,def:4},
-  svt:{labels:Array.from({length:11},(_,i)=>'Preset '+i),def:6},
-  vpx:{labels:['veryslow','slower','slow','medium','fast','faster','veryfast'],def:3},
-  nvenc:{labels:['slowest','slower','slow','medium','fast','faster','fastest'],def:2},
-  amf:{labels:['quality','balanced','speed'],def:1},
-  qsv:{labels:['quality','balanced','speed'],def:1},
+  svt:{labels:Array.from({length:11},(_,i)=>'Preset '+i),def:6,up:.3},
+  vpx:{labels:['veryslow','slower','slow','medium','fast','faster','veryfast'],def:3,up:.3},
+  nvenc:{labels:['slowest','slower','slow','medium','fast','faster','fastest'],def:2,up:.1},
+  amf:{labels:['quality','balanced','speed'],def:1,up:.1},
+  qsv:{labels:['quality','balanced','speed'],def:1,up:.1},
 };
+// fps and k (data per pixel) were measured on 59 videos of 10 to 15 s, pre is the speed of each preset against medium
+// shortcut: AMF and QSV are guessed after NVENC, measure them once such a computer is at hand
 const CODECS=[
   {hw:'cpu',g:'Procesor',items:[
-    {id:'svt_av1',name:'AV1',enc:'SVT-AV1',fam:'av1',sp:'svt',rf:[0,63,30],q:'RF',fps:38,k:13,note:'Nejmenší soubory'},
-    {id:'x265',name:'H.265',enc:'x265',fam:'hevc',sp:'x26x',rf:[0,51,24],q:'RF',fps:22,k:18,note:'Malé soubory, 4K a HDR'},
-    {id:'x264',name:'H.264',enc:'x264',fam:'avc',sp:'x26x',rf:[0,51,22],q:'RF',fps:85,k:28,note:'Přehraje každé zařízení'},
-    {id:'vp9',name:'VP9',enc:'libvpx',fam:'vp9',sp:'vpx',rf:[0,63,32],q:'CQ',fps:12,k:17,note:'Pro WebM'},
+    {id:'svt_av1',name:'AV1',enc:'SVT-AV1',fam:'av1',sp:'svt',rf:[0,63,30],q:'RF',fps:30,k:38,note:'Nejmenší soubory'},
+    {id:'x265',name:'H.265',enc:'x265',fam:'hevc',sp:'x26x',rf:[0,51,24],q:'RF',fps:22,k:34,pre:[.03,.06,.12,.38,1,1.6,1.85,1.87,2.3],note:'Malé soubory, 4K a HDR'},
+    {id:'x264',name:'H.264',enc:'x264',fam:'avc',sp:'x26x',rf:[0,51,22],q:'RF',fps:42,k:60,pre:[.08,.19,.38,.71,1,1.1,1.3,1.6,2.2],note:'Přehraje každé zařízení'},
+    {id:'vp9',name:'VP9',enc:'libvpx',fam:'vp9',sp:'vpx',rf:[0,63,32],q:'CQ',fps:8,k:48,note:'Pro WebM'},
   ]},
   {hw:'nvenc',g:'NVIDIA NVENC',gpu:/nvidia/i,items:[
-    {id:'nvenc_av1',name:'AV1',enc:'NVENC',fam:'av1',sp:'nvenc',rf:[1,63,32],q:'CQ',fps:260,k:16},
-    {id:'nvenc_h265',name:'H.265',enc:'NVENC',fam:'hevc',sp:'nvenc',rf:[1,51,26],q:'CQ',fps:280,k:22},
-    {id:'nvenc_h264',name:'H.264',enc:'NVENC',fam:'avc',sp:'nvenc',rf:[1,51,24],q:'CQ',fps:320,k:33},
+    {id:'nvenc_av1',name:'AV1',enc:'NVENC',fam:'av1',sp:'nvenc',rf:[1,63,32],q:'CQ',fps:90,k:40},
+    {id:'nvenc_h265',name:'H.265',enc:'NVENC',fam:'hevc',sp:'nvenc',rf:[1,51,26],q:'CQ',fps:100,k:54},
+    {id:'nvenc_h264',name:'H.264',enc:'NVENC',fam:'avc',sp:'nvenc',rf:[1,51,24],q:'CQ',fps:120,k:90},
   ]},
   {hw:'amf',g:'AMD AMF',gpu:/amd|radeon/i,items:[
-    {id:'amf_av1',name:'AV1',enc:'AMF',fam:'av1',sp:'amf',rf:[0,255,110],q:'QP',fps:190,k:17},
-    {id:'amf_h265',name:'H.265',enc:'AMF',fam:'hevc',sp:'amf',rf:[0,51,26],q:'QP',fps:210,k:23},
-    {id:'amf_h264',name:'H.264',enc:'AMF',fam:'avc',sp:'amf',rf:[0,51,24],q:'QP',fps:240,k:34},
+    {id:'amf_av1',name:'AV1',enc:'AMF',fam:'av1',sp:'amf',rf:[0,255,110],q:'QP',fps:90,k:42},
+    {id:'amf_h265',name:'H.265',enc:'AMF',fam:'hevc',sp:'amf',rf:[0,51,26],q:'QP',fps:100,k:57},
+    {id:'amf_h264',name:'H.264',enc:'AMF',fam:'avc',sp:'amf',rf:[0,51,24],q:'QP',fps:120,k:90},
   ]},
   {hw:'qsv',g:'Intel Quick Sync',gpu:/intel/i,items:[
-    {id:'qsv_av1',name:'AV1',enc:'QSV',fam:'av1',sp:'qsv',rf:[1,51,26],q:'ICQ',fps:200,k:17},
-    {id:'qsv_h265',name:'H.265',enc:'QSV',fam:'hevc',sp:'qsv',rf:[1,51,24],q:'ICQ',fps:220,k:23},
-    {id:'qsv_h264',name:'H.264',enc:'QSV',fam:'avc',sp:'qsv',rf:[1,51,24],q:'ICQ',fps:250,k:34},
+    {id:'qsv_av1',name:'AV1',enc:'QSV',fam:'av1',sp:'qsv',rf:[1,51,26],q:'ICQ',fps:90,k:42},
+    {id:'qsv_h265',name:'H.265',enc:'QSV',fam:'hevc',sp:'qsv',rf:[1,51,24],q:'ICQ',fps:100,k:57},
+    {id:'qsv_h264',name:'H.264',enc:'QSV',fam:'avc',sp:'qsv',rf:[1,51,24],q:'ICQ',fps:120,k:90},
   ]},
 ];
 let PC={encoders:[],cpu:'',gpus:[]}; // what the engine supports on this computer, detected at startup
@@ -627,6 +620,7 @@ const can10=c=>PC.encoders.includes(cli(c)+'_10bit');
 const can2=c=>['x26x','svt','vpx'].includes(c.sp); // only the processor codecs support two passes
 const canHDR=c=>['hevc','av1','vp9'].includes(c.fam);
 const canDyn=c=>['x265','svt_av1'].includes(c.id);
+const noWebm=()=>S.fmt==='webm'&&!['av1','vp9'].includes(codec().fam);
 const effDepth=()=>can10(codec())?S.v.depth:8;
 const srcHDR=()=>src().hdr!=='SDR';
 const hdrKeep=()=>srcHDR()&&S.v.hdr==='keep'&&effDepth()===10&&canHDR(codec());
@@ -677,6 +671,8 @@ const AENC=[
   ['flac','FLAC','Bezztrátové, velké',null],
   ['mp3','MP3','Pro starší přehrávače',[96,320,192]],
 ];
+const chMax=enc=>({mp3:2,ac3:6,eac3:6})[enc]||8; // what the encoder can produce
+const fitMix=a=>{const m=chMax(a.enc);if(MIX.find(x=>x[0]===a.mix)[1]>m)a.mix=m===2?'Stereo':'5.1';return a};
 const MIX=[['Mono',1],['Stereo',2],['Dolby Pro Logic II',2],['5.1',6],['7.1',8]];
 const RATES=['Auto','44,1 kHz','48 kHz','96 kHz'];
 
@@ -694,7 +690,7 @@ FILTERS.forEach(f=>S.f[f.id]={model:'off',level:1,tune:0});
 function loadSource(i){
   morePics(SOURCES[i]);
   S.src=i;const s=src();
-  S.d.cropv=[...s.crop];
+  if(S.d.crop==='custom')S.d.crop='auto';S.d.cropv=cropFor(S.d,s);
   S.d.mode=short(s)>1080?'down':'keep'; S.d.limit=1080;
   S.a=audioFor(s);
   S.names=[];S.sel.audio=0; S.scrubT=Math.round(s.dur*.25);
@@ -718,16 +714,6 @@ const TIPS={
  'who':'Rozliší hlasy a označí, kdo co říká. V počítači to dělá model pyannote Community-1. Jména doplníš sám, program je nezná.',
  'subdest':'Stopu ve videu jde při přehrávání vypnout. Soubor SRT je samostatný. Vypálené titulky vypnout nejdou.',
  'apikey':'Něco jako heslo, podle kterého služba pozná, že jsi to ty. Vytvoříš ho na jejím webu ve svém účtu. Nikomu ho neposílej.',
- 'O videu':'Co HandBrake zjistil o zdrojovém souboru. Jen pro čtení.',
- 'Kontejner':'Obal souboru, ve kterém je uložené video, zvuk a titulky. Například MP4 nebo MKV.',
- 'Délka':'Celková délka videa.',
- 'Rozlišení':'Počet pixelů na šířku a na výšku.',
- 'Snímky':'Snímková frekvence zdroje, tedy kolik snímků za sekundu video má.',
- 'Rozsah':'SDR je běžný obraz. HDR má víc jasu a barev a pro zachování potřebuje 10-bit kodek.',
- 'Zvuk':'Kolik zvukových stop zdroj obsahuje, třeba různé jazyky nebo komentář.',
- 'Titulky':'Počet stop s titulky ve zdroji.',
- 'Kapitoly':'Značky v časové ose, mezi kterými jde v přehrávači přeskakovat.',
- 'Velikost':'Velikost zdrojového souboru na disku.',
  'Přenést metadata':'Zkopíruje do výstupu informace jako datum natočení, název, model kamery nebo GPS polohu.',
  'Rychlý start na webu':'Přesune hlavičku MP4 na začátek souboru, takže video v prohlížeči začne hrát dřív.',
  'Zachovat kapitoly':'Kapitoly ze zdroje zůstanou i ve výstupu.',
@@ -815,7 +801,7 @@ const HOW={
  'a:aac':['Ztrátový kodek, který zahodí zvuky, jež ucho neslyší. Standard pro MP4.',[1,0,1]],
  'a:opus':['Moderní kodek, který při nízkém bitrate zní nejlépe. Ideální pro řeč i hudbu.',[1,0,1]],
  'a:ac3':['Dolby Digital. Pro TV a receivery s prostorovým zvukem.',[1,0,1]],
- 'a:eac3':['Dolby Digital Plus. Úspornější nástupce AC3, umí víc kanálů.',[1,0,1]],
+ 'a:eac3':['Dolby Digital Plus. Úspornější nástupce AC3.',[1,0,1]],
  'a:flac':['Bezztrátová komprese, po rozbalení přesná kopie originálu. Soubor je velký.',[1,0,1]],
  'a:mp3':['Starý ztrátový kodek. Hodí se jen pro přehrávače, které nic jiného neumí.',[1,0,1]],
 };
@@ -840,24 +826,35 @@ function outDims(){
 }
 function outFps(){return S.v.fps===0?src().fps:parseFloat(FPS[S.v.fps].replace(',','.'))}
 function estimate(){
-  const s=src(),c=codec(),o=outDims();
+  const s=src(),c=codec(),o=outDims(),pix=o.w*o.h/(1920*1080);
   let vk;
   if(S.v.qmode==='br')vk=S.v.br;
-  else{const [mn,mx,def]=c.rf;const steps=(S.v.rf-def)*(51/(mx-mn));vk=o.w*o.h*outFps()/1e6*c.k*1.5*Math.pow(2,-steps/6)*(src().hdr!=='SDR'?1.15:1);}
+  else{const [mn,mx,def]=c.rf;const steps=(S.v.rf-def)*(51/(mx-mn));vk=pix**.8*outFps()*c.k*3.1*Math.pow(2,-steps/6)*(src().hdr!=='SDR'?1.15:1);}
   const ak=S.a.reduce((t,a,i)=>{if(!a.on)return t;const e=AENC.find(x=>x[0]===a.enc);return t+(e[0]==='copy'?s.audio[i].br||192:e[0]==='flac'?900:a.br)},0);
-  const kb=(vk+ak)*s.dur/8;
-  const sp=SPEED[c.sp],t=S.v.speed/(sp.labels.length-1);
-  const pix=(o.w*o.h)/(1920*1080);
-  let fps=c.fps*(.35+2.1*t)/Math.max(.35,pix);
-  const fl=S.f.denoise.model==='nlmeans'?.55:S.f.denoise.model!=='off'?.85:1;
+  const pre=c.pre?.[S.v.speed]??Math.exp(SPEED[c.sp].up*(S.v.speed-SPEED[c.sp].def));
+  let fps=c.fps*pre/pix**.8;
+  const fl=S.f.denoise.model==='nlmeans'?.6:S.f.denoise.model!=='off'?.85:1;
   fps*=fl*(S.v.twopass&&S.v.qmode==='br'?.5:1)*(effDepth()===10&&c.sp!=='nvenc'&&c.sp!=='amf'&&c.sp!=='qsv'?.88:1);
-  const calKey=c.id+'|'+S.f.denoise.model,cal=CAL[calKey]||1;fps*=cal; // denoising affects the speed most
-  const frames=s.dur*outFps();
-  return {kb,vk:Math.round(vk),fps,secs:frames/fps,frames,cal,calKey};
+  // the formula is only a first guess, finished videos on this computer correct it
+  const base={fps,vk},frames=s.dur*outFps(),rf=S.v.qmode==='rf';
+  fps*=learned(c.id+' fps');
+  // the source has no more detail to keep; this cut the average error of the size from 61 % to 37 %
+  if(rf)vk*=learned(c.id+' size');const cap=rf&&vk>s.kbps;if(cap)vk=s.kbps;
+  return {kb:(vk+ak)*s.dur/8,vk:Math.round(vk),fps,secs:frames/fps,frames,c:c.id,rf:rf&&!cap,base,ak,dur:s.dur};
 }
-// real versus estimated speed on this computer, refined after every finished video
-let CAL={};try{CAL=JSON.parse(localStorage.getItem('hbm-cal'))||{}}catch{}
-function calibrate(job,avg){if(!avg)return;CAL[job.est.calKey]=Math.min(20,Math.max(.05,avg/job.est.fps*job.est.cal));localStorage.setItem('hbm-cal',JSON.stringify(CAL))}
+// for each codec a running average of how far the formula was off: [logarithm of the ratio, number of videos].
+// Weighting by similar settings and a regression were no better on 59 measured videos
+let LEARN={};try{LEARN=JSON.parse(localStorage.getItem('hbm-learn'))||{}}catch{}
+const learned=k=>Math.exp(LEARN[k]?.[0]||0);
+function learn({est:e},fps,bytes){
+  const add=(k,real,guess)=>{
+    if(!(real>0&&guess>0))return;
+    const [v,n]=LEARN[k]||[0,0],x=Math.max(-3,Math.min(3,Math.log(real/guess)));
+    LEARN[k]=[v+(x-v)/Math.min(n+1.5,10),n+1]; // the latest videos count the most
+  };
+  add(e.c+' fps',fps,e.base.fps);if(e.rf)add(e.c+' size',bytes*8/1e3/e.dur-e.ak,e.base.vk);
+  localStorage.setItem('hbm-learn',JSON.stringify(LEARN));
+}
 
 /* ---------- settings -> HandBrakeCLI switches ---------- */
 const LV=['ultralight','light','medium','strong','verystrong'];
@@ -868,6 +865,7 @@ function filterArgs(only){ // only: a single filter, for the before and after co
   const a=[],get=id=>!only||only===id?S.f[id]:{model:'off',tune:0},{denoise:n,sharpen:s,deinterlace:d,detect,detelecine,deblock:b,chroma,color,rotate:r}=Object.fromEntries(FILTERS.map(f=>[f.id,get(f.id)]));
   if(detelecine.model!=='off')a.push('--detelecine');
   if(detect.model!=='off')a.push(opt('comb-detect',CLITUNE.detect[detect.model]));
+  else if(d.model==='decomb')a.push('--comb-detect'); // without it decomb filters every frame
   if(d.model!=='off')a.push(opt({yadif:'deinterlace'}[d.model]||d.model,CLITUNE[d.model][d.tune]));
   if(b.model!=='off')a.push('--deblock='+LV[b.level],'--deblock-tune',CLITUNE.deblock[b.tune]);
   const lv=Math.min(n.level,3);
@@ -878,7 +876,7 @@ function filterArgs(only){ // only: a single filter, for the before and after co
   if(s.model!=='off')a.push(`--${s.model}=${LV[s.level]}`,`--${s.model}-tune`,CLITUNE[s.model][s.tune]);
   if(r.model!=='off'||r.tune)a.push(`--rotate=angle=${r.model==='off'?0:r.model}:hflip=${r.tune}`);
   if(color.model==='gray')a.push('--grayscale');
-  if(color.model.startsWith('bt')&&(only||!srcHDR()||hdrKeep()))a.push('--colorspace',color.model);
+  if(color.model.startsWith('bt')&&!srcHDR())a.push('--colorspace',color.model);
   return a;
 }
 const subsToCopy=()=>src().subs.filter(x=>S.fmt==='mkv'||S.fmt==='mp4'&&!/PGS|DVB/i.test(x.kind));
@@ -898,15 +896,15 @@ function jobArgs(){
   a.push(...dyn.length?['--hdr-dynamic-metadata',dyn.length>1?'all':dyn[0]]:['--no-hdr-dynamic-metadata']);
   // the engine mirrors first, then rotates and crops last, so the crop sides move with the picture
   const r=S.f.rotate,[t,b,x1,x2]=d.crop==='none'?[0,0,0,0]:d.cropv,[l,rt]=r.tune?[x2,x1]:[x1,x2],turned={off:[t,b,l,rt],90:[l,rt,b,t],180:[b,t,rt,l],270:[rt,l,t,b]}[r.model];
-  a.push('--crop',turned.join(':'),'-w',String(o.w),'-l',String(o.h));
-  const par=d.ana==='custom'?[...d.par]:d.ana==='auto'?[...s.par]:[1,1];
-  if(['90','270'].includes(r.model))par.reverse();
-  a.push(...par[0]===par[1]?['--non-anamorphic']:['--custom-anamorphic','--pixel-aspect',par.join(':')]);
+  const own=d.ana==='custom',par=own?[...d.par]:s.par;if(own&&['90','270'].includes(r.model))par.reverse();
+  // with a custom pixel shape the engine takes the side crop off the width once more
+  a.push('--crop',turned.join(':'),'-w',String(o.w+(own?turned[2]+turned[3]:0)),'-l',String(o.h));
+  a.push(...own?['--custom-anamorphic','--pixel-aspect',par.join(':')]:[d.ana==='none'||par[0]===par[1]?'--non-anamorphic':'--auto-anamorphic']);
   a.push(...filterArgs());
   // WebM holds only Opus and Vorbis, and the engine would silently drop any other track
   const on=S.a.map((x,i)=>S.fmt==='webm'&&x.enc==='copy'&&!['OPUS','VORBIS'].includes(s.audio[i].codec)?{...x,enc:'opus',br:128,i}:{...x,i}).filter(x=>x.on),each=f=>on.map(f).join(','),copy=x=>x.enc==='copy';
   if(!on.length)a.push('-a','none');
-  else a.push('-a',each(x=>x.i+1),'-E',each(x=>({aac:'av_aac',flac:'flac16'}[x.enc]||x.enc)),'-B',each(x=>copy(x)||x.enc==='flac'?0:x.br),
+  else a.push('-a',each(x=>x.i+1),'-E',each(x=>x.enc==='aac'?'av_aac':x.enc==='flac'?/TRUEHD|DTS.?HD|PCM|FLAC|ALAC/.test(s.audio[x.i].codec)?'flac24':'flac16':x.enc),'-B',each(x=>copy(x)||x.enc==='flac'?0:x.br),
     '-6',each(x=>copy(x)?'none':{'Mono':'mono','Stereo':'stereo','Dolby Pro Logic II':'dpl2','5.1':'5point1','7.1':'7point1'}[x.mix]),
     '-R',each(x=>copy(x)||x.rate==='Auto'?'auto':x.rate.replace(',','.').replace(' kHz','')),'-D',each(x=>copy(x)?0:x.drc),'--gain',each(x=>copy(x)?0:x.gain),
     '--audio-copy-mask','aac,ac3,eac3,truehd,dts,dtshd,mp2,mp3,opus,vorbis,flac,alac,pcm','--audio-fallback',S.fmt==='webm'?'opus':'av_aac');
@@ -934,16 +932,17 @@ async function loadCmp(){
 }
 loadCmp.n=0;
 function filterSummary(f){
-  const st=S.f[f.id];if(st.model==='off')return f.id==='rotate'?'Bez otočení':'Vypnuto';
+  const st=S.f[f.id];
+  if(f.id==='rotate')return [st.model!=='off'&&st.model+'°',st.tune&&'zrcadlit vodorovně'].filter(Boolean).join(', ')||'Bez otočení';
+  if(st.model==='off'||f.id==='color'&&srcHDR()&&st.model!=='gray')return 'Vypnuto';
   const [,l,n]=f.models.find(x=>x[0]===st.model),m=modelName(l,n);
   if(!pro()&&f.levels)return f.levels[st.level];
   return f.levels?`${m}, ${f.levels[st.level].toLowerCase()}`:m;
 }
-function slider({id,min,max,step=1,val,label,value,ends,ticks,disabled,tip}){
+function slider({id,min,max,step=1,val,label,value,ends,disabled,tip}){
   return `<div class="slider"><div class="slider-top"><span>${label}${I(tip||label)}</span><b>${value}</b></div>
   <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="${pctVar(val,min,max)}" ${disabled?'disabled':''} aria-label="${esc(label)}">
-  ${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}
-  ${ticks?`<div class="ticks">${ticks.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div>`;
+  ${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}</div>`;
 }
 // explanations of the individual choices, keyed by "setting:value"
 const OPT={
@@ -977,7 +976,7 @@ const OPT={
 };
 const optTip=(name,v)=>OPT[name+':'+v]?I(OPT[name+':'+v],false):'';
 const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(o=>{const [v,l,dis]=Array.isArray(o)?o:[o,o];return `<button data-set="${name}" data-val="${esc(v)}" aria-pressed="${String(v)===String(cur)}" ${dis?'disabled':''}>${l}${optTip(name,v)}</button>`}).join('')}</div>`;
-const rowsHTML=(rows,cur,key)=>rows.map(r=>`<button class="row ${r.off?'off':''}" data-sel="${key}" data-val="${r.id}" aria-current="${String(r.id)===String(cur)}"><b>${r.label}${I(r.tip||r.id,false)}</b><span>${r.value}</span></button>`).join('');
+const rowsHTML=(rows,cur,key)=>rows.map(r=>`<button class="row" data-sel="${key}" data-val="${r.id}" aria-current="${String(r.id)===String(cur)}"><b>${r.label}${I(r.tip||r.id,false)}</b><span>${r.value}</span></button>`).join('');
 
 /* ---------- professional mode ---------- */
 // when off, technical options (pro:true) are hidden while they keep their default value, and words replace numbers
@@ -997,18 +996,18 @@ function renderTabs(){
 
 /* ---------- basic ---------- */
 const suffix=()=>UI.named?`_${codec().name.replace('.','')}-${S.v.qmode==='rf'?S.v.rf:S.v.br+'k'}`:'';
-const outName=()=>(S.names2[S.src]||src().name.replace(/\.[a-z]\w{1,4}$/i,''))+suffix()+'.'+S.fmt;
+const outName=()=>(S.names2[S.src]||src().name.replace(/\.(3gp|[a-z]\w{1,4})$/i,''))+suffix()+'.'+S.fmt;
 const setDir=d=>{S.dir=UI.dir=d;saveUI()};
 function setPath(v){ // the extension and codec are added automatically, so they are removed from a typed path
   const i=Math.max(v.lastIndexOf('/'),v.lastIndexOf('\\'))+1;let n=v.slice(i).trim().replace(/\.(mp4|mkv|webm)$/i,'');
   if(suffix()&&n.endsWith(suffix()))n=n.slice(0,-suffix().length);
-  if(/^([a-z]:|\\\\)/i.test(v))setDir(v.slice(0,i));S.names2[S.src]=n.replace(/[<>:"|?*]/g,'')}
+  if(i&&/^([a-z]:|\\\\)/i.test(v))setDir(v.slice(0,i));S.names2[S.src]=n.replace(/[<>:"|?*]/g,'')}
 async function pickDir(){
   const d=await api('dir',{dir:S.dir});if(d){setDir(d.replace(/\\$/,'')+'\\');render()} // closing the dialog without a choice changes nothing
 }
 function viewBasic(){
-  const s=src(),fmtNote={mp4:'Přehraje se skoro všude: telefony, TV, prohlížeče.',mkv:'Unese víc zvukových stop, titulků a kapitol. Ideální archiv.',webm:'Pro web. Podporuje jen video AV1 nebo VP9 a zvuk Opus.'};
-  const c=codec();const bad=S.fmt==='webm'&&!['av1','vp9'].includes(c.fam);
+  const s=src();
+  const c=codec(),bad=noWebm();
   return `<div class="split">
   <div style="display:flex;flex-direction:column;gap:16px">
     <section class="panel"><div class="panel-h">O videu</div>
@@ -1044,7 +1043,7 @@ function viewBasic(){
       <input type="range" id="scrub" min="0" max="${Math.floor(s.dur)}" value="${S.scrubT}" style="${pctVar(S.scrubT,0,s.dur)}" aria-label="Pozice v náhledu">
       <div class="chapters">${s.chapters.map(t=>`<i style="left:${t/s.dur*100}%"></i>`).join('')}</div>
       <div class="scrub-row" style="margin-top:8px"><span></span>
-        <button class="tb" id="clip" style="height:32px" ${S.clip?'disabled':''}>${S.clip?'Připravuji ukázku…':'Ukázka 15 s s tímto nastavením'}</button></div>
+        <button class="tb" id="clip" style="height:32px" ${S.clip?'disabled':''}>${S.clip?'Připravuji ukázku…':CLIP}</button></div>
     </div>
   </section></div>`;
 }
@@ -1057,7 +1056,7 @@ function viewDims(){
   const lim=LIMITS.find(l=>l[0]===d.limit);
 
   const rows=[
-    {id:'crop',label:'Ořez',value:cropTxt+(d.crop!=='none'&&d.cropv.some(Boolean)?`, ${d.cropv[0]+d.cropv[1]} px na výšku`:'')},
+    {id:'crop',label:'Ořez',value:[cropTxt,...d.crop==='none'?[]:[[d.cropv[0]+d.cropv[1],'výšku'],[d.cropv[2]+d.cropv[3],'šířku']].filter(x=>x[0]).map(([n,l])=>`${n} px na ${l}`)].join(', ')},
     {id:'resize',label:'Změna velikosti',value:modeTxt},
     {id:'limit',label:'Limit rozlišení',value:d.mode==='keep'?'Nepoužije se':lim[1]+(pro()?` (${lim[0]} řádků)`:''),off:d.mode==='keep'},
 
@@ -1105,15 +1104,16 @@ function viewDims(){
 
 /* ---------- filters ---------- */
 function viewFilters(){
-  const rows=simple(FILTERS.map(f=>({id:f.id,pro:S.f[f.id].model==='off'&&['detect','detelecine','chroma','color'].includes(f.id),tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'})),'filters');
+  const rows=simple(FILTERS.map(f=>({id:f.id,pro:S.f[f.id].model==='off'&&['detect','detelecine','chroma','color'].includes(f.id),tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'&&!(f.id==='rotate'&&S.f.rotate.tune)})),'filters');
   const f=FILTERS.find(x=>x.id===S.sel.filters),st=S.f[f.id],s=src(),pair=cmpArgs(f.id);
   const tunes=f.tunes&&f.tunes[st.model];
   const pic=(k,alt)=>`<video muted preload="auto" ${CMP[k]?`src="${CMP[k]}"`:'hidden'} aria-label="${alt}"></video>`;
   const cmp=pair?`<div class="compare ${pair.every(x=>CMP[x.key])?'':'busy'}" style="margin-top:20px;--c:${S.cmp}%">${pic(pair[0].key,'Snímek před filtrem')}<div class="after">${pic(pair[1].key,'Snímek po filtru')}</div><span class="busy-t">Připravuji náhled…</span><input type="range" id="cmp" min="0" max="100" value="${S.cmp}" aria-label="Porovnání před a po"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2>
-  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${modelName(l,n)}${tileX('f:'+f.id+':'+v).i}</b>${n&&modelName(l,n)===l?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
+  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}" ${v.startsWith('bt')&&srcHDR()?'disabled':''}><b>${modelName(l,n)}${tileX('f:'+f.id+':'+v).i}</b>${n&&modelName(l,n)===l?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
   
   ${f.levels&&st.model!=='off'?`<div class="block">${slider({id:'flevel',min:0,max:f.levels.length-1,val:st.level,label:'Síla',value:f.levels[st.level],ends:['Šetrněji','Výrazněji']})}</div>`:''}
+  ${f.id==='color'&&srcHDR()?'<div class="warn">Barvy HDR videa se řídí volbou HDR v záložce Video.</div>':''}
   ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}${I(f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu')}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
   ${cmp}`;
   return `<div class="split"><section class="panel"><div class="panel-h">Filtry<span>${rows.filter(r=>!r.off).length} zapnuto</span></div><div class="list">${rowsHTML(rows,f.id,'filters')}</div></section>
@@ -1122,14 +1122,14 @@ function viewFilters(){
 
 /* ---------- video ---------- */
 function viewVideo(){
-  const c=codec(),v=S.v,sp=SPEED[c.sp],e=estimate();
+  const c=codec(),v=S.v,sp=SPEED[c.sp],e=estimate(),adv=[hasProfile()?v.profile:'Auto',v.level,v.tune],auto=adv.every(x=>x==='Auto'||x==='Žádné');
   const rows=[
     {id:'codec',label:'Kodek',value:pro()?`${c.name}, ${c.enc}${c.group!=='Procesor'?' ('+c.group.split(' ')[0]+')':''}`:c.name+(c.group==='Procesor'?', procesor':', grafika')},
     {id:'fps',label:'Snímková frekvence',value:(v.fps===0?'Jako zdroj ('+cz(src().fps,src().fps%1?2:0)+')':FPS[v.fps]+' fps')+(pro()||v.fpsMode!=='Proměnná'?', '+v.fpsMode.toLowerCase():'')},
-    {id:'quality',label:'Kvalita',value:v.qmode==='rf'?(pro()?`Konstantní, ${c.q} ${v.rf}`:qualityName()):`Průměrný bitrate ${cz(v.br)} kb/s${v.twopass?', 2 průchody':''}`},
+    {id:'quality',label:'Kvalita',value:v.qmode==='rf'?(pro()?`Konstantní, ${c.q} ${v.rf}`:qualityName()):`Průměrný bitrate ${cz(v.br)} kb/s${v.twopass&&can2(c)?', 2 průchody':''}`},
     {id:'depth',label:'Barevná hloubka',value:`${effDepth()}-bit`+(srcHDR()?(hdrKeep()?`, zachovat ${src().hdr}`:', převést na SDR'):'')},
     {id:'speed',label:'Rychlost kódování',value:speedName()},
-    {id:'adv',pro:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné'),label:'Profil, úroveň, ladění',value:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné')?'Automaticky':`${v.profile}, ${v.level}, ${v.tune}`},
+    {id:'adv',pro:auto,label:'Profil, úroveň, ladění',value:auto?'Automaticky':adv.join(', ')},
   ];
   const list=simple(rows,'video');
   let det='';
@@ -1181,7 +1181,7 @@ function viewVideo(){
     ${TUNES[c.id]?`<div class="block"><label>Ladění${I('Ladění')}</label>${sel('tune',['Žádné',...Object.keys(TUNES[c.id])],v.tune)}</div>`:''}
     <button class="tb" data-reset-adv style="margin-top:20px">Vrátit na automatiku</button>`;
   }
-  const bad=S.fmt==='webm'&&!['av1','vp9'].includes(c.fam);
+  const bad=noWebm();
   return `<div class="split"><section class="panel"><div class="panel-h">Video</div><div class="list">${rowsHTML(list,S.sel.video,'video')}</div></section>
   <section class="panel detail">${det}${bad?`<div class="warn">Formát WebM s ${c.name} nefunguje. Vyber AV1 nebo VP9, nebo v záložce Základ přepni na MP4 či MKV.</div>`:''}</section></div>`;
 }
@@ -1193,15 +1193,16 @@ function viewAudio(){
   const rows=s.audio.map((t,i)=>{const a=S.a[i],e=AENC.find(x=>x[0]===a.enc);
     return `<div class="row" aria-current="${S.sel.audio===i}" style="cursor:pointer" data-sel="audio" data-val="${i}" tabindex="0" role="button">
       <div class="trk"><input type="checkbox" data-trk="${i}" ${a.on?'checked':''} aria-label="Zahrnout stopu ${i+1}"><span class="n">${i+1}</span>
-      <div class="t"><b>${t.lang}</b><span>${a.on?(e[0]==='copy'?'Beze změny, '+t.codec:e[1]+', '+a.mix+(e[3]?', '+a.br+' kb/s':'')):'Nezahrnuto'}</span></div></div></div>`}).join('');
+      <div class="t"><b>${esc(t.lang)}</b><span>${a.on?(e[0]==='copy'?'Beze změny, '+t.codec:e[1]+', '+a.mix+(e[3]?', '+a.br+' kb/s':'')):'Nezahrnuto'}</span></div></div></div>`}).join('');
   const i=S.sel.audio,t=s.audio[i],a=S.a[i],e=AENC.find(x=>x[0]===a.enc),copy=e[0]==='copy',lossless=e[0]==='flac';
-  const det=`<h2>Stopa ${i+1}: ${t.lang}</h2><p class="lede">Ve zdroji ${t.codec}, ${chName(t.ch)}${t.br?`, ${cz(t.br)} kb/s`:''}.</p>
+  const det=`<h2>Stopa ${i+1}: ${esc(t.lang)}</h2><p class="lede">Ve zdroji ${t.codec}, ${chName(t.ch)}${t.br?`, ${cz(t.br)} kb/s`:''}.</p>
   ${!a.on?`<div class="warn">Stopa není zahrnutá ve výstupu. Zaškrtni ji vlevo.</div>`:''}
   <div class="block"><span class="lbl">Formát${I('Formát')}</span><div class="tiles">${AENC.map(([v,l,n])=>`<button class="tile" data-aud="enc" data-val="${v}" aria-pressed="${a.enc===v}" ${S.fmt==='webm'&&!['opus','copy'].includes(v)?'disabled':''}><b>${l}${tileX('a:'+v).i}</b><span>${n}</span></button>`).join('')}</div>
   ${copy&&S.fmt==='webm'&&!['OPUS','VORBIS'].includes(t.codec)?`<div class="warn">WebM ${t.codec} neunese, stopa se převede na Opus.</div>`:''}
-  ${copy&&S.fmt==='mp4'&&t.codec==='FLAC'?`<div class="warn">FLAC v MP4 nepřehraje každé zařízení.</div>`:''}</div>
+  ${copy&&S.fmt==='mp4'&&t.codec==='FLAC'?`<div class="warn">FLAC v MP4 nepřehraje každé zařízení.</div>`:''}
+  ${copy&&S.fmt==='mp4'&&['MP2','VORBIS'].includes(t.codec)?`<div class="warn">MP4 ${t.codec} neunese, stopa se převede na AAC. Beze změny ji zachová MKV.</div>`:''}</div>
   <div class="block">${slider({id:'abr',min:e[3]?e[3][0]:0,max:e[3]?e[3][1]:1,step:e[3]&&e[3][1]>700?64:32,val:e[3]?a.br:0,label:'Bitrate',value:copy?(t.br?cz(t.br)+' kb/s':'Jako zdroj'):lossless?'Bezztrátově':a.br+' kb/s',ends:e[3]?[e[3][0]+' kb/s',e[3][1]+' kb/s']:null,disabled:copy||lossless})}</div>
-  <div class="block"><span class="lbl">Kanály${I('Kanály')}</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>t.ch&&!(l==='Dolby Pro Logic II'&&t.ch>=6)&&n>t.ch||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
+  <div class="block"><span class="lbl">Kanály${I('Kanály')}</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>Math.min(t.ch,chMax(a.enc))||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
     </div>
   ${pro()||a.rate!=='Auto'?`<div class="block"><span class="lbl">Vzorkovací frekvence${I('Vzorkovací frekvence')}</span>${seg('rate',RATES.map(r=>[r,r,copy]),a.rate)}</div>`:''}
   <div class="block">${slider({id:'gain',min:-20,max:20,val:a.gain,label:'Zesílení',value:(a.gain>0?'+':'')+a.gain+' dB',ends:['Tišeji','Hlasitěji'],disabled:copy})}</div>
@@ -1315,21 +1316,21 @@ function renderHead(){
 // while the mouse button is down the content is not rebuilt, otherwise a click right after editing a field would miss
 let held=false;
 document.addEventListener('pointerdown',ev=>held=!ev.target.closest('select'),true); // an open dropdown does not report the button being released
-for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>{held=false;setTimeout(()=>{if(render.late)render()})},true);
+for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,ev=>{if(e==='blur'&&ev.target!==window)return;held=false;setTimeout(()=>{if(render.late)render()})},true);
 function render(){
   if(held){render.late=true;return}
   render.late=false;
-  const s=src(),before=snap();
+  const s=src(),before=snap(),f=document.activeElement,own=f?.closest('#tabs,#view')&&(f.id?'#'+f.id:Object.entries(f.dataset).length&&f.tagName+[...f.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''));
   renderHead();
   if(!s){$('#view').innerHTML='<div class="start"><b>Přetáhni sem video</b><div><button class="tb" data-src-action="file">Otevřít soubor</button><button class="tb" data-src-action="folder">Otevřít složku</button><button class="tb" data-src-action="disc">DVD nebo Blu-ray</button></div></div>';applyUI();renderStatus();return}
   renderTabs();
   $('#view').innerHTML={basic:viewBasic,dims:viewDims,filters:viewFilters,video:viewVideo,audio:viewAudio,subs:viewSubs}[S.tab]();
   $('#view .split')?.insertAdjacentHTML('beforeend','<div class="grip x" data-grip="side"></div>');applyUI();
   const path=$('#outpath');if(path)path.scrollLeft=path.scrollWidth; // with a long path the end with the file name matters
+  if(own)$(`:is(#tabs,#view) ${own}`)?.focus({preventScroll:true}); // the keyboard continues where it was
   motion(before);
   renderStatus();
   if(S.tab==='filters')loadCmp();
-  $('#qCount').textContent=S.q.filter(j=>j.status!=='done').length||'';
 }
 
 function buildStrip(){
@@ -1361,7 +1362,7 @@ function renderStatus(){
   $('#stSub').textContent=enc.passes>1?`Průchod ${enc.pass} ze ${enc.passes}`:`${cz(Math.round(enc.frames*p/100))} z ${cz(Math.round(enc.frames))} snímků`;
   if(S.runs[1])$('#stSub').textContent+=', zároveň '+(S.runs[2]?'další '+videa(S.runs.length-1):S.runs[1].name);
   $('#head').style.opacity=1;$('#head').style.width=$('#pct').style.left=p+'%';
-  $('#pct').textContent=Math.floor(p)+' %';$('#pct').classList.toggle('start',p<20); // at the start it does not fit to the left of the line's end
+  $('#pct').textContent=Math.floor(p)+' %';$('#pct').classList.toggle('early',p<20); // at the start it does not fit to the left of the line's end
   imgs.forEach((im,i)=>im.classList.toggle('lit',(i+.5)/imgs.length*100<=p));
   // the button stays the same element, otherwise a click between two progress updates would be lost
   if(!$('#pause'))$('#stats').innerHTML='<div id="nums"></div><button class="st-btn" id="pause"></button>';
@@ -1378,11 +1379,13 @@ const pairable=o=>codec().id==='x265'&&S.v.qmode==='rf'&&o.w*o.h<=1920*1088&&nav
 const cropFor=(d,s)=>d.crop==='auto'?[...s.crop]:d.crop==='cons'?[...s.loose]:d.crop==='none'?[0,0,0,0]:[...d.cropv];
 function jobFor(i){
   if(i===S.src)return jobFromCurrent();
-  const {src:s0,a,d}=S,s=SOURCES[i];
+  const {src:s0,a,d,v,t}=S,s=SOURCES[i],sdr=!srcHDR(),sub=src().subs[t.burn];
   S.src=i;S.a=a.length?s.audio.map((_,k)=>a[k]||{on:false}):audioFor(s); // a first video without audio must not mute the others
   S.d={...d,cropv:cropFor(d,s)};
+  if(sdr&&srcHDR()&&v.hdr==='keep')S.v={...v,depth:10}; // the HDR choice was never shown for an SDR video
+  const same=s.subs.findIndex(x=>x.lang===sub?.lang);S.t={...t,burn:same>=0?same:s.subs[t.burn]?t.burn:0};
   const job=jobFromCurrent();
-  Object.assign(S,{src:s0,a,d});
+  Object.assign(S,{src:s0,a,d,v,t});
   return job;
 }
 function addJobs(list){
@@ -1405,7 +1408,7 @@ async function startEncode(){
   if(!S.runs.includes(en))return; // stopped in the meantime
   const shown=S.enc===en;S.runs=S.runs.filter(r=>r!==en);
   if(err){job.status='fail';job.err=err.message;log(`Kódování ${en.id} se nepovedlo: ${job.name} | ${err.message}`);toast('Nepovedlo se: '+job.name)}
-  else{job.status='done';job.p=100;job.out=end.out;job.size=end.size;if(!en.shared&&!en.held)calibrate(job,en.avg);log(`Kódování ${en.id} hotové: ${job.name} | ${size(end.size/1e3)}, trvalo ${dur((Date.now()-began)/1e3)}${en.avg?`, průměr ${cz(en.avg,1)} fps`:''}`);toast('Hotovo: '+job.name)}
+  else{job.status='done';job.p=100;job.out=end.out;job.size=end.size;learn(job,en.shared||en.held?0:en.passes<2&&en.avg||en.frames/Math.max(.3,(Date.now()-began)/1e3-1),end.size);log(`Kódování ${en.id} hotové: ${job.name} | ${size(end.size/1e3)}, trvalo ${dur((Date.now()-began)/1e3)}${en.avg?`, průměr ${cz(en.avg,1)} fps`:''}`);toast('Hotovo: '+job.name)}
   if(shown)buildStrip();
   renderStatus();renderQueue();nextJob();
   S.batch.push(job);
@@ -1434,7 +1437,8 @@ function onProgress(run,w){
   else if(w.Seconds>=0&&w.RateAvg)en.left=w.ETASeconds;
   en.job.p=(en.pass-1+w.Progress)/en.passes*100;
   // do not redraw the whole list, a click on Remove would be lost
-  renderStatus();const bar=$('#qlist').children[S.q.indexOf(en.job)]?.querySelector('.qbar div');if(bar)bar.style.width=en.job.p+'%';
+  if(en===S.enc)renderStatus();
+  const bar=$('#qlist').children[S.q.indexOf(en.job)]?.querySelector('.qbar div');if(bar)bar.style.width=en.job.p+'%';
 }
 let stopping; // a new encode waits until the engine has really stopped
 const nextJob=()=>{const j=S.q.find(j=>j.status==='wait');if(j&&(!S.enc||!S.enc.paused&&S.runs.length<(UI.pair===false?1:pro()&&UI.many||2)&&[j,S.enc.job].every(x=>x.pair)))startEncode()};
@@ -1465,7 +1469,7 @@ function removeJob(i,b){
 $('#qlist').addEventListener('click',ev=>{const f=ev.target.closest('[data-show-file]');if(f)api('show',{path:S.q[f.dataset.showFile].out});const b=ev.target.closest('[data-qdel]');if(b)removeJob(+b.dataset.qdel,b)});
 $('#qClear').onclick=ev=>{const b=ev.currentTarget;if(!sure(b))return;if(S.enc)stopEncode();S.q=[];renderQueue();renderStatus();toast('Fronta je smazaná')};
 function openQ(o){$('#drawer').classList.toggle('open',o);$('#scrim').classList.toggle('open',o);if(o){renderQueue();$('#closeQ').focus()}}
-function toast(t,ms=2200){const el=$('#toast');el.textContent=t;el.style.bottom=$('.status').offsetHeight+16+'px';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms)}
+function toast(t,ms=2200,raw=false){const el=$('#toast');el.translate=!raw;el.textContent=t;el.style.bottom=$('.status').offsetHeight+16+'px';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
@@ -1488,8 +1492,8 @@ document.addEventListener('click',ev=>{
     else if(k==='depth')S.v.depth=+v;
     else if(k==='mix'||k==='rate')S.a[S.sel.audio][k]=v;
     render();return}
-  if(t.dataset.filt){const st=S.f[S.sel.filters];st[t.dataset.filt]=t.dataset.filt==='model'?t.dataset.val:+t.dataset.val;if(t.dataset.filt==='model')st.tune=0;render();return}
-  if(t.dataset.aud){const a=S.a[S.sel.audio];a.enc=t.dataset.val;const e=AENC.find(x=>x[0]===a.enc);if(e[3])a.br=e[3][2];a.on=true;render();return}
+  if(t.dataset.filt){const st=S.f[S.sel.filters];st[t.dataset.filt]=t.dataset.filt==='model'?t.dataset.val:+t.dataset.val;if(t.dataset.filt==='model'&&S.sel.filters!=='rotate')st.tune=0;render();return}
+  if(t.dataset.aud){const a=S.a[S.sel.audio];a.enc=t.dataset.val;const e=AENC.find(x=>x[0]===a.enc);if(e[3])a.br=e[3][2];fitMix(a);a.on=true;render();return}
   if('resetAdv' in t.dataset){Object.assign(S.v,{profile:'Auto',level:'Auto',tune:'Žádné'});render();return}
   if(t.dataset.srcAction){closePop();const k=t.dataset.srcAction;
     api({file:'files'}[k]||k).then(p=>p&&!p.length?toast('Ve složce není žádné video'):openPaths(p)).catch(e=>toast(e.message));return}
@@ -1502,12 +1506,13 @@ document.addEventListener('click',ev=>{
   if(t.id==='clip'){clip();return}
   if(t.id==='pause'&&S.enc){const on=!S.enc.paused;for(const r of S.runs){r.paused=on;r.held={t:Date.now(),p:r.p/100,pass:r.pass}}api('pause',{on});log(on?'Pozastaveno':'Pokračuje');renderStatus();if(!on)nextJob();return}
 });
+const CLIP='Ukázka 15 s s tímto nastavením';
 async function clip(){
   if(!ready())return;
   const s=src(),from=Math.max(0,Math.min(S.scrubT,Math.floor(s.dur-15)));
   S.clip=true;render();
   try{await api('clip',{path:s.path,title:s.title,ext:S.fmt,args:[...jobArgs(),'--start-at','seconds:'+from,'--stop-at','seconds:15']})}catch(e){toast('Ukázka se nepovedla: '+e.message,6000)}
-  S.clip=false;render();
+  S.clip=false;const b=$('#clip');if(b){b.disabled=false;b.textContent=CLIP} // no render, a name may be half-typed
 }
 document.addEventListener('change',ev=>{
   const t=ev.target;
@@ -1542,20 +1547,21 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;if(t.type!=='range'||t.id==='scrub'||t.id==='cmp')return;
-  const keep=t.id;render();document.getElementById(keep)?.focus();
+  render();
 });
 document.addEventListener('keydown',ev=>{
   if(ev.target.matches('[data-sel][role=button]')&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.target.click()}
   if(ev.key==='Escape'){closePop();openQ(false)}
   if(ev.ctrlKey||ev.metaKey){
-    if(ev.key==='o'){ev.preventDefault();togglePop()}
-    if(ev.key==='b'){ev.preventDefault();document.activeElement.blur();$('#btnAdd').click()}
-    if(ev.key==='Enter'){ev.preventDefault();document.activeElement.blur();$('#btnGo').click()} // a half-typed name is saved only when the field loses focus
+    const k=ev.key.toLowerCase();if(!['o','b','enter'].includes(k))return;
+    ev.preventDefault();if(ev.repeat)return;
+    if(k==='o'){togglePop();return}
+    document.activeElement.blur();$(k==='b'?'#btnAdd':'#btnGo').click(); // a half-typed name is saved only when the field loses focus
   }
 });
 // stops right away what would only fail during encoding
 function missing(){const a=asr();
-  if(S.fmt==='webm'&&!['av1','vp9'].includes(codec().fam))return ['codec','WebM potřebuje kodek AV1 nebo VP9','video'];
+  if(noWebm())return ['codec','WebM potřebuje kodek AV1 nebo VP9','video'];
   if(!a)return;
   if(DL[a.id])return !PATHS[a.id]?['engine','Nejdřív vyber soubor s modelem']:S.t.who==='yes'&&!PATHS.who&&['who','Rozlišení mluvčích potřebuje ještě jeden model'];
   if(a.id==='server')return !S.t.url.trim()&&['engine','Nejdřív vyplň adresu serveru'];
@@ -1574,7 +1580,7 @@ function chooseAdd(){
   p.querySelector('input').focus({focusVisible:false});
 }
 const chosen=()=>[...document.querySelectorAll('#popAdd [data-pick]:checked')].map(x=>+x.dataset.pick);
-function togglePop(){const p=$('#pop'),o=!p.classList.contains('open');closePop();p.classList.toggle('open',o);$('#btnSrc').setAttribute('aria-expanded',o);}
+function togglePop(){const p=$('#pop'),o=!p.classList.contains('open');closePop();p.classList.toggle('open',o);$('#btnSrc').setAttribute('aria-expanded',o);if(o)p.querySelector('button').focus({focusVisible:false})}
 function closePop(){for(const [p,b] of [['#pop','#btnSrc'],['#popAdd','#btnAdd'],['#popSet','#btnSet'],['#popPre','#btnPre']]){$(p).classList.remove('open');$(b).setAttribute('aria-expanded','false')}}
 $('#btnSrc').onclick=ev=>{ev.stopPropagation();togglePop()};
 document.addEventListener('click',ev=>{if(!ev.target.closest('.pop,#btnSrc,#btnAdd,#btnSet,#btnPre'))closePop()},true);
@@ -1635,8 +1641,8 @@ function setLang(v,b){
   UI.lang=v;saveUI();
   if(b)for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);
   fade(()=>{applyLang();render();renderQueue()})}
-$('#first').addEventListener('cancel',ev=>ev.preventDefault());
-document.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{$('#first').close();setLang(b.dataset.first)});
+$('#first').addEventListener('close',()=>{if(!UI.lang)$('#first').showModal()}); // Esc must not skip the question
+document.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{setLang(b.dataset.first);$('#first').close()});
 document.addEventListener('change',ev=>{const t=ev.target,{pane,show,dark,promode,named,pair,opt}=t.dataset;
   if(opt){UI[opt]=t.checked;saveUI();return}
   if(pair!==undefined){UI.pair=t.checked;saveUI();if(S.enc)nextJob();return} // turning it off lets running videos finish
@@ -1666,7 +1672,7 @@ const PARTS={
     fit:v=>codecGroups().some(g=>g.items.some(i=>i.id===v.codec))?v:{...v,codec:'x265',rf:24,speed:SPEED.x26x.def,profile:'Auto',level:'Auto',tune:'Žádné'}},
   audio:{name:'Audio',get:()=>S.a,set:a=>S.a=a,fit:a=>!a.length?audioFor(src()):src().audio.map((t,k)=>{
     const x=a[k]||{...a[0],on:false},n=MIX.find(m=>m[0]===x.mix)[1];
-    return {...x,mix:n>t.ch||(x.mix==='Dolby Pro Logic II'&&t.ch<6)?(t.ch>=2?'Stereo':'Mono'):x.mix}})},
+    return fitMix({...x,mix:n>t.ch||(x.mix==='Dolby Pro Logic II'&&t.ch<6)?(t.ch>=2?'Stereo':'Mono'):x.mix})})},
   subs:{name:'Titulky',get:()=>S.t,fit:t=>({...t,burn:0,...ASR_READY?{}:{engine:'off'}}),set:t=>S.t=t},
   out:{name:'Výstup',get:()=>({fmt:S.fmt,meta:S.meta,web:S.web,chap:S.chap}),fit:o=>o,set:o=>Object.assign(S,o)},
 };
@@ -1681,7 +1687,7 @@ function applyPre(p,keys){
   webmAudio();
   render();
   document.querySelectorAll('#popPre [data-pre-part]').forEach(b=>b.setAttribute('aria-pressed',isOn(PRE[b.dataset.pre],b.dataset.prePart)));
-  toast(`${p.name}: ${keys.map(k=>tr(PARTS[k].name)).join(', ')}`);
+  toast(`${p.name}: ${keys.map(k=>tr(PARTS[k].name)).join(', ')}`,2200,true);
 }
 function listPre(){
   $('#popPre').innerHTML=`<div class="ph">Presety${I('Klik na název použije celý preset. Klik na část použije jen ji, takže jde vzít audio z jednoho a video z druhého. Tmavě jsou části, které odpovídají současnému nastavení.')}</div>`
