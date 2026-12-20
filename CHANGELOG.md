@@ -5,6 +5,22 @@ Newest changes come first.
 
 ---
 
+## 2026-12-20 – Version 0.4
+Commit: 00a9fb9
+
+**What changed**
+- Version 0.4, the first release without .NET.
+- Fixed in the Rust shell: a close request from outside (Task Manager, taskkill, an installer) could leave the window open and ignoring everything.
+
+**How**
+- The hidden window that delivers the events now ignores the close message.
+
+**Result**
+- The hang was reproduced by sending that message, and no longer happens; taskkill closes the app.
+- In one run of the whole test set the app quit early in two tests. Both passed when repeated alone (closing three times); the cause is not known.
+
+---
+
 ## 2026-12-20 – The Windows shell rewritten in Rust
 Commit: 9b3e486
 
