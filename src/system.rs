@@ -103,10 +103,29 @@ unsafe extern "system" fn watcher(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _:
     DefSubclassProc(hwnd, msg, w, l)
 }
 
+// The event loop gets its events through a hidden window of tao. Task Manager, taskkill or an installer
+// may tell it to close like any other window of the process; without it the app stays open and ignores everything.
+unsafe extern "system" fn keep_open(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _: usize, _: usize) -> LRESULT {
+    if msg == WM_CLOSE {
+        return 0;
+    }
+    DefSubclassProc(hwnd, msg, w, l)
+}
+
+unsafe extern "system" fn guard_events(hwnd: HWND, _: LPARAM) -> i32 {
+    let mut class = [0u16; 64];
+    let n = GetClassNameW(hwnd, class.as_mut_ptr(), class.len() as i32);
+    if String::from_utf16_lossy(&class[..n as usize]) == "Tao Thread Event Target" {
+        SetWindowSubclass(hwnd, Some(keep_open), 2, 0);
+    }
+    1
+}
+
 pub fn watch(hwnd: isize) {
     unsafe {
         let taskbar = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
         SetWindowSubclass(hwnd as _, Some(watcher), 1, taskbar as usize);
+        EnumThreadWindows(GetCurrentThreadId(), Some(guard_events), 0);
     }
 }
 
