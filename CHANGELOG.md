@@ -4,6 +4,21 @@ Every successful change has three parts: **what changed**, **how** and the **res
 Newest changes come first.
 
 ---
+
+## 2026-12-20 – Website in English only
+Commit: 8ea937d
+
+**What changed**
+- The Czech version of the website is gone. The app itself stays in English and Czech, and the page now says so next to the download button.
+
+**How**
+- The last Czech version is kept in the `archive-czech-website` branch. Its links were removed from the page, sitemap and README.
+
+**Result**
+- No link leads to the removed page.
+
+---
+
 ## 2026-12-20 – Everything on GitHub in English, website about modern and fast
 Commit: 9d02d74
 
