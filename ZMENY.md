@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Verze 0.1: log a opravy chyb
-Commit: zatím není
+Commit: 1c8a2b4
 
 **Co se změnilo**
 - Aplikace si píše log: co dělala, chyby a základní údaje o otevřených videích. V nastavení jde otevřít, najít a smazat. Zůstává jen v počítači.
@@ -28,7 +28,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Zavírání, běh na pozadí a oznámení
-Commit: zatím není
+Commit: 1c8a2b4
 
 **Co se změnilo**
 - Křížek se při kódování nebo s čekající frontou zeptá: červené Zavřít, šedé Zůstat. Varování jde vypnout v nastavení.
@@ -45,7 +45,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Dvě videa z fronty najednou
-Commit: zatím není
+Commit: 1c8a2b4
 
 **Co se změnilo**
 - Z fronty se kódují dvě videa zároveň. Jde to vypnout v nastavení (Kódování → Dvě videa najednou), výchozí je zapnuto. V profesionálním režimu jde místo dvou zvolit i 3 nebo 4.
@@ -62,7 +62,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Zrychlení
-Commit: zatím není
+Commit: 1c8a2b4
 
 **Co se změnilo**
 - **x265** zpracovává víc snímků najednou a lépe využije procesor. Kodek, kvalita i rychlostní preset zůstaly stejné.
