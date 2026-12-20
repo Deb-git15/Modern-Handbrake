@@ -852,9 +852,8 @@ function jobArgs(){
   if(srcHDR()&&!hdrKeep())a.push('--colorspace',`primaries=bt709:transfer=bt709:matrix=bt709:tonemap=${v.tonemap.toLowerCase()}`);
   const dyn=hdrKeep()&&canDyn(c)?[s.h10p&&v.h10p&&'hdr10plus',s.dv&&v.dv&&'dolbyvision'].filter(Boolean):[];
   a.push(...dyn.length?['--hdr-dynamic-metadata',dyn.length>1?'all':dyn[0]]:['--no-hdr-dynamic-metadata']);
-  // motor nejdřív otočí a až pak ořezává, proto se strany ořezu otočí s obrazem
-  const r=S.f.rotate,[t,b,l,rt]=d.crop==='none'?[0,0,0,0]:d.cropv,turned={off:[t,b,l,rt],90:[l,rt,b,t],180:[b,t,rt,l],270:[rt,l,t,b]}[r.model];
-  if(r.tune)turned.push(...turned.splice(2,2).reverse());
+  // motor nejdřív zrcadlí, pak otočí a až nakonec ořezává, proto se strany ořezu přesunou s obrazem
+  const r=S.f.rotate,[t,b,x1,x2]=d.crop==='none'?[0,0,0,0]:d.cropv,[l,rt]=r.tune?[x2,x1]:[x1,x2],turned={off:[t,b,l,rt],90:[l,rt,b,t],180:[b,t,rt,l],270:[rt,l,t,b]}[r.model];
   a.push('--crop',turned.join(':'),'-w',String(o.w),'-l',String(o.h));
   const par=d.ana==='custom'?[...d.par]:d.ana==='auto'?[...s.par]:[1,1];
   if(['90','270'].includes(r.model))par.reverse();
