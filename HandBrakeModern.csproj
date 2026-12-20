@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HandBrake Modern</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <PublishDir>Aplikace\</PublishDir>
+    <EngineVersion>1.11.2</EngineVersion>
+    <EngineSha256>80bfe8d5f5d11cc3ef76b834add3ed4e82dee6523ffeb435c283f88b1a21f09d</EngineSha256>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <Content Include="app.html;font.woff2;font-ext.woff2;COPYING;LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Compile Remove="Aplikace\**" />
+  </ItemGroup>
+  <!-- balíček přidává i verzi pro WPF, kterou aplikace nepoužívá -->
+  <Target Name="NoWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+  </Target>
+  <!-- motor se stáhne jednou z oficiálního vydání a ověří se kontrolní součet -->
+  <Target Name="Engine" AfterTargets="Publish">
+    <PropertyGroup><Zip>$(IntermediateOutputPath)engine-$(EngineVersion).zip</Zip></PropertyGroup>
+    <DownloadFile Condition="!Exists('$(Zip)')" SourceUrl="https://github.com/HandBrake/HandBrake/releases/download/$(EngineVersion)/HandBrakeCLI-$(EngineVersion)-win-x86_64.zip" DestinationFolder="$(IntermediateOutputPath)" DestinationFileName="engine-$(EngineVersion).zip" />
+    <VerifyFileHash File="$(Zip)" Hash="$(EngineSha256)" />
+    <Unzip SourceFiles="$(Zip)" DestinationFolder="$(PublishDir)" Include="HandBrakeCLI.exe" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

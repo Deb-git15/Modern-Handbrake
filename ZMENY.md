@@ -5,8 +5,30 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Funkční aplikace
+Commit: 2613666 (hotový návrh), 417e3c8 (úklid), aplikace zatím není
+
+**Co se změnilo**
+- Z návrhu je skutečná aplikace pro Windows: `Aplikace\HandBrake Modern.exe`. Otevře soubor, složku i přetažené video, ukáže skutečné údaje a obrázky, kóduje frontu, umí pozastavit, zastavit a udělat 15s ukázku.
+- Porovnání filtrů Před/Po ukazuje skutečný výsledek filtru.
+- Nabídka kodeků se řídí tím, co počítač opravdu umí. Odhad rychlosti se zpřesní po každém dokončeném videu.
+- Existující soubor se nikdy nepřepíše, nový dostane číslo. Nedokončený soubor se smaže.
+- Z nabídky zmizelo, co motor neumí: metody škálování, odšumění na grafice, mapování BT.2390. Přepis řeči je označený jako nehotový. Odšumění je na začátku vypnuté.
+- **Smazáno** (2 403 souborů, zůstávají v historii gitu): zdrojový kód a staré vzhledy HandBrake (`.github`, `contrib`, `graphics`, `gtk`, `libhb`, `macosx`, `make`, `pkg`, `preset`, `scripts`, `test`, `win`, `configure`, `.gitmodules`), jeho dokumenty (AUTHORS, CODE_OF_CONDUCT, CONTRIBUTING, NEWS, README.markdown, SECURITY, THANKS, TRANSLATION) a první návrhy `01-paper`, `02-drop`, `03-studio`, `index`.
+
+**Jak**
+- `App.cs` (.NET 10, WebView2) zobrazí `app.html` a spouští oficiální HandBrakeCLI 1.11.2. Přepínače skládá `jobArgs()` a `filterArgs()` v `app.html`. Motor stáhne a ověří sestavení.
+- Písmo je přibalené, aplikace nepotřebuje internet.
+
+**Výsledek**
+- Vyzkoušeno na notebooku na skutečných videích: všech 9 kodeků (8 i 10 bitů), zvuk, titulky, otočení, HDR, WebM, chybné soubory a zavření uprostřed kódování.
+- Nevyzkoušeno: DVD a Blu-ray, grafika AMD, HDR10+ a Dolby Vision, dlouhá videa.
+
+
+---
+
 ## 2026-12-20 – Profesionální režim, kodek v názvu a opravy
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - **Profesionální režim** v nastavení (výchozí zapnutý). Vypnutý schová technické volby a místo RF 24 nebo medium píše Dobrá a Střední. Technická volba zůstane vidět, když už je změněná.
@@ -28,7 +50,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Sluníčko a měsíček
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Noční režim se v nastavení přepíná sluníčkem a měsíčkem místo políčka. „i“ u něj není, je to jasné i bez něj.
@@ -42,7 +64,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Noční režim a změna modelu
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - V nastavení (ozubené kolečko) je přepínač **Noční režim**. Volba se pamatuje.
@@ -58,7 +80,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Mazání ve frontě, čistší záložky
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Ve frontě má každé video tlačítko **Odebrat** a dole je **Smazat celou frontu**. Smazání celé fronty nebo právě kódovaného videa se potvrzuje druhým klikem.
@@ -76,7 +98,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Vysvětlivky pro laika a stažení modelů
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - „i“ mají i jednotlivé volby v přepínačích (třeba Stopa ve videu, Soubor SRT, MP4, 10-bit) a všechny popisky v Titulcích. Texty jsou bez odborných slov a říkají, co vybrat, když nevíš.
@@ -93,7 +115,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Záložka Titulky s přepisem řeči
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Nová záložka **Titulky**: titulky ze zdroje (nepřenášet, přenést, vypálit), přepis řeči, kdo mluví, jazyk a výstup (stopa ve videu, SRT, vypálit).
@@ -113,7 +135,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Zelená čára průběhu s procenty
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Při kódování roste pod filmovým pásem v dolní liště zelená čára. Procenta jsou na jejím konci a posouvají se s ní.
@@ -127,7 +149,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Presety po částech
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - V horní liště je tlačítko **Presety**. Uložit současné nastavení se zeptá na název a na části: Rozměry, Filtry, Video, Audio, Výstup.
@@ -144,7 +166,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Stejný pohyb u všech ovládacích prvků
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Přepínače (třeba Vzorkovací frekvence, Kanály, formát), štítky i dlaždice mají stejný pohyb: zvýraznění přejede z předchozí volby na novou.
@@ -161,7 +183,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Plynulé animace
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Při přepnutí záložky se podtržení posune a obsah jemně najede. Při výběru v levém seznamu se posune zelený proužek a prolne se detail.
@@ -179,7 +201,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Nastavení: velikost částí a vypínání nápovědy
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Úplně vpravo v horní liště je ozubené kolečko s panelem Nastavení.
@@ -198,7 +220,7 @@ Commit: zatím není
 ---
 
 ## 2026-12-20 – Přidat do fronty: první video, všechno, nebo určité
-Commit: zatím není
+Commit: 2613666
 
 **Co se změnilo**
 - Když je u zdroje vybráno víc videí, tlačítko Přidat do fronty otevře nabídku **První video** / **Všechno vybrané** / **Vybrat určité** (seznam k zaškrtnutí). Při jednom videu přidá rovnou.
