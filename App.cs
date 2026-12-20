@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
@@ -11,6 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 
 // Okno zobrazí app.html a na její žádost spouští HandBrakeCLI.exe. Nastavení kodeků se skládá v app.html.
+// Počítá se i s Linuxem: rozhodování a texty patří do app.html, tady je jen to, co umí pouze systém (okno, výběr souborů, ikona u hodin, oznámení).
 class App : Form
 {
     const string Page = "https://app.hbm/", Pictures = "https://img.hbm/";
@@ -21,14 +23,20 @@ class App : Form
     readonly WebView2 web = new() { Dock = DockStyle.Fill };
     readonly HashSet<Process> running = [];
     readonly HashSet<Process> samples = [];
-    Process encode;
-    bool stopped;
+    sealed class Run { public Process Engine; public string Partial; public bool Stopped; public readonly TaskCompletionSource Ended = new(); }
+    readonly Dictionary<int, Run> encodes = [];
 
     [STAThread]
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new App());
+        // druhé spuštění jen ukáže už běžící okno, třeba schované na pozadí
+        using var show = new EventWaitHandle(false, EventResetMode.AutoReset,
+            "HandBrakeModern-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToLowerInvariant()))), out var first);
+        if (!first) { AllowSetForegroundWindow(-1); show.Set(); return; }
+        var app = new App();
+        ThreadPool.RegisterWaitForSingleObject(show, (_, _) => { if (app.IsHandleCreated) app.BeginInvoke(app.Reveal); }, null, -1, false);
+        Application.Run(app);
     }
 
     App()
@@ -46,17 +54,76 @@ class App : Form
         };
         FormClosing += (_, e) =>
         {
-            if (encode != null && e.CloseReason == CloseReason.UserClosing
-                && MessageBox.Show(this, "Video se ještě kóduje. Opravdu zavřít? Rozdělaný soubor se smaže.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { e.Cancel = true; return; }
-            stopped = true;
+            if (!quitting && e.CloseReason is CloseReason.UserClosing or CloseReason.TaskManagerClosing && web.CoreWebView2 != null) { e.Cancel = true; AskPage(false); return; }
+            tray.Dispose();
+            Log(encodes.Count > 0 ? "Konec, nedokončená kódování: " + encodes.Count : "Konec");
+            foreach (var r in encodes.Values) r.Stopped = true;
             foreach (var p in running.ToArray()) Kill(p);
-            if (partial != null) TryDelete(partial);
+            foreach (var r in encodes.Values) TryDelete(r.Partial);
             TryDelete(Temp);
         };
+        tray.Text = Text; tray.Icon = Icon;
+        tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Reveal(); };
+        tray.BalloonTipClicked += (_, _) => Reveal();
+        tray.BalloonTipClosed += (_, _) => tray.Visible = !Visible;
+        Activated += (_, _) => tray.Visible = false;
+        tray.ContextMenuStrip = new();
+        tray.ContextMenuStrip.Items.Add("Otevřít", null, (_, _) => Reveal());
+        tray.ContextMenuStrip.Items.Add("Ukončit", null, (_, _) => AskPage(true));
+    }
+
+    // ---------- zavření, pozadí a oznámení ----------
+    readonly NotifyIcon tray = new();
+    bool quitting, told;
+
+    // O zavření rozhoduje stránka. Když neodpoví, okno jde zavřít i bez ní.
+    async void AskPage(bool force)
+    {
+        string answer = null;
+        try
+        {
+            var ask = web.CoreWebView2.ExecuteScriptAsync($"closeAsked({(force ? "true" : "false")})");
+            if (await Task.WhenAny(ask, Task.Delay(3000)) == ask) answer = await ask;
+        }
+        catch (Exception e) when (e is COMException or InvalidOperationException) { }
+        if (quitting) return;
+        if (answer == "\"hide\"") Background();
+        else if (answer == "\"ask\"") Reveal();
+        else if (answer == "\"quit\"" || encodes.Count == 0
+            || MessageBox.Show(this, "Video se ještě kóduje. Opravdu zavřít? Rozdělaný soubor se smaže.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Quit();
+    }
+
+    void Quit() { quitting = true; Close(); }
+    JsonNode Later(Action what) { BeginInvoke(what); return null; } // až po odpovědi stránce
+
+    void Background()
+    {
+        Hide();
+        tray.Visible = true;
+        if (told) return;
+        told = true;
+        tray.ShowBalloonTip(5000, "HandBrake Modern běží dál na pozadí", "Otevřeš ho ikonou vedle hodin, pravým tlačítkem ho ukončíš.", ToolTipIcon.None);
+    }
+
+    void Reveal()
+    {
+        Show();
+        if (WindowState == FormWindowState.Minimized) ShowWindow(Handle, 9); // vrátí i maximalizované okno
+        Activate();
+        tray.Visible = false;
+    }
+
+    JsonNode Notify(string title, string text)
+    {
+        if (ActiveForm != null) return null; // okno je vidět, stačí hláška v něm
+        tray.Visible = true;
+        tray.ShowBalloonTip(5000, title, text, ToolTipIcon.None);
+        return null;
     }
 
     async Task Start()
     {
+        StartLog();
         // složky po předchozím běhu, který skončil pádem
         if (Directory.Exists(TempRoot))
             foreach (var d in Directory.GetDirectories(TempRoot))
@@ -90,19 +157,53 @@ class App : Form
                 "disc" => PickDisc(),
                 "dir" => PickFolder((string)m["dir"]),
                 "drop" => Videos(e.AdditionalObjects.OfType<CoreWebView2File>().Select(f => f.Path)),
-                "scan" => await Scan((string)m["path"]),
+                "scan" => await Scan((string)m["path"], m["few"] != null && File.Exists((string)m["path"]) ? 10 : 30),
                 "sample" => await Sample(m),
                 "clip" => await Clip(m),
                 "encode" => await Encode(m),
                 "pause" => Pause((bool)m["on"]),
-                "stop" => await Stop(),
+                "stop" => await Stop((int)m["run"]),
                 "show" => Show((string)m["path"]),
                 "dark" => Dark((bool)m["on"]),
+                "log" => Log((string)m["text"]),
+                "logfile" => LogFile((string)m["do"]),
+                "notify" => Notify((string)m["title"], (string)m["text"]),
+                "quit" => Later(Quit),
                 var c => throw new InvalidOperationException("Neznámý příkaz " + c),
             };
         }
-        catch (Exception x) { reply["error"] = x.Message; }
+        catch (Exception x)
+        {
+            reply["error"] = x.Message;
+            if ((string)m["cmd"] != "logfile") Log($"CHYBA {(string)m["cmd"]} {Path.GetFileName((string)m["path"])}: {x.Message}");
+        }
         if (!IsDisposed && web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsJson(reply.ToJsonString());
+    }
+
+    // ---------- log ----------
+    static readonly string LogPath = Path.Combine(AppData, "log.txt");
+
+    static JsonNode Log(string text)
+    {
+        // jméno uživatele z cest do logu nepatří, log se může posílat dál
+        try { File.AppendAllText(LogPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text.Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "~", StringComparison.OrdinalIgnoreCase)}\r\n"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // log nesmí nic zastavit
+        return null;
+    }
+
+    static void StartLog()
+    {
+        Directory.CreateDirectory(AppData);
+        try { if (new FileInfo(LogPath) is { Exists: true, Length: > 1_000_000 }) File.WriteAllLines(LogPath, File.ReadLines(LogPath).TakeLast(2000).ToArray()); } // ať neroste donekonečna
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        Log($"--- Start, verze {Application.ProductVersion}, {RuntimeInformation.OSDescription}");
+    }
+
+    static JsonNode LogFile(string what)
+    {
+        if (!File.Exists(LogPath)) throw new FileNotFoundException("Log je prázdný");
+        if (what == "open") Open(LogPath); else if (what == "find") Show(LogPath); else File.Delete(LogPath);
+        return null;
     }
 
     // ---------- počítač ----------
@@ -117,6 +218,7 @@ class App : Form
         foreach (var k in video?.GetSubKeyNames().Where(n => n.All(char.IsDigit)) ?? [])
             using (var g = video.OpenSubKey(k))
                 if (g?.GetValue("DriverDesc") is string name) gpus.Add(name);
+        Log($"Procesor: {((string)cpu?.GetValue("ProcessorNameString"))?.Trim()} | grafika: {string.Join(", ", gpus)}");
         return new JsonObject
         {
             ["encoders"] = Strings(list.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)),
@@ -202,7 +304,7 @@ class App : Form
         };
     }
 
-    async Task<JsonNode> Scan(string path, int previews = 30, Action<Process> started = null)
+    async Task<JsonNode> Scan(string path, int previews)
     {
         var dir = Directory.CreateDirectory(Path.Combine(Temp, Guid.NewGuid().ToString("N")));
         // motor po skončení náhledy smaže, zákaz mazání ve složce mu v tom zabrání
@@ -211,7 +313,7 @@ class App : Form
         var acl = dir.GetAccessControl();
         acl.AddAccessRule(keep); dir.SetAccessControl(acl);
         JsonNode titles = null;
-        try { await Engine(["--json", "--scan", "-t", "0", "--previews", previews + ":1", "-i", path], Blocks((n, j) => { if (n == "JSON Title Set") titles = JsonNode.Parse(j); }), dir.FullName, started); }
+        try { await Engine(["--json", "--scan", "-t", "0", "--previews", previews + ":1", "-i", path], Blocks((n, j) => { if (n == "JSON Title Set") titles = JsonNode.Parse(j); }), dir.FullName); }
         finally { acl = dir.GetAccessControl(); acl.RemoveAccessRule(keep); dir.SetAccessControl(acl); }
         if (titles?["TitleList"] is not JsonArray { Count: > 0 }) { TryDelete(dir.FullName); throw new InvalidDataException("Soubor nejde otevřít jako video"); }
         var pics = dir.GetDirectories().FirstOrDefault();
@@ -226,43 +328,43 @@ class App : Form
     static List<string> Args(JsonNode m, string output) =>
         ["--json", "-i", (string)m["path"], "-t", m["title"].ToString(), "-o", output, .. m["args"].AsArray().Select(a => (string)a)];
 
-    // jeden snímek po použití filtrů: zakóduje vteřinu a vezme z ní obrázek
+    // jeden snímek po použití filtrů: zakóduje desetinu vteřiny a okno z ní ukáže snímek
     async Task<JsonNode> Sample(JsonNode m)
     {
-        if ((bool)m["first"]) foreach (var p in samples.ToArray()) Kill(p); // starší náhled už nikdo nechce
-        var file = Path.Combine(Temp, Guid.NewGuid().ToString("N") + ".mkv");
+        if ((bool)m["first"]) foreach (var p in samples.ToArray()) { samples.Remove(p); Kill(p); } // starší náhled už nikdo nechce
+        var name = Guid.NewGuid().ToString("N") + ".mp4";
+        var file = Path.Combine(Temp, name);
         Process mine = null;
-        void Mine(Process p) { samples.Remove(mine); samples.Add(mine = p); }
         try
         {
-            var (code, log) = await Engine(Args(m, file), null, null, Mine);
-            if (code != 0 || !File.Exists(file)) throw new InvalidOperationException(Reason(log));
-            return (string)(await Scan(file, 1, Mine))["pics"] + "1_0.jpg";
+            var (code, log) = await Engine(Args(m, file), null, null, p => samples.Add(mine = p));
+            if (!samples.Contains(mine)) { TryDelete(file); return null; }
+            if (code != 0 || !File.Exists(file)) { TryDelete(file); throw Fail(log); }
+            return $"{Pictures}{name}#t=0.05";
         }
-        finally { samples.Remove(mine); TryDelete(file); }
+        finally { samples.Remove(mine); }
     }
 
     async Task<JsonNode> Clip(JsonNode m)
     {
         var file = Path.Combine(Temp, $"ukazka-{DateTime.Now:HHmmss}.{(string)m["ext"]}");
         var (code, log) = await Engine(Args(m, file));
-        if (code != 0 || !File.Exists(file)) throw new InvalidOperationException(Reason(log));
+        if (code != 0 || !File.Exists(file)) throw Fail(log);
         Open(file);
         return null;
     }
 
-    string partial;
     async Task<JsonNode> Encode(JsonNode m)
     {
-        if (encode != null) throw new InvalidOperationException("Jedno video se už kóduje");
+        int id = (int)m["run"];
         var want = Path.GetFullPath((string)m["out"]);
         var dir = Path.GetDirectoryName(want);
         try { Directory.CreateDirectory(dir); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new IOException("Do složky nejde ukládat: " + dir); }
         var (name, ext) = (Path.GetFileNameWithoutExtension(want), Path.GetExtension(want));
         string Free() { var f = want; for (int i = 2; File.Exists(f); i++) f = Path.Combine(dir, $"{name} ({i}){ext}"); return f; } // nikdy nepřepsat existující soubor
-        partial = Path.Combine(dir, $"{name}.{Guid.NewGuid().ToString("N")[..6]}.cast{ext}");
-        stopped = false;
+        var partial = Path.Combine(dir, $"{name}.{Guid.NewGuid().ToString("N")[..6]}.cast{ext}");
+        var run = encodes[id] = new Run { Partial = partial };
         int error = 0;
         try
         {
@@ -271,36 +373,44 @@ class App : Form
             {
                 if (n != "Progress") return;
                 var s = JsonNode.Parse(j);
-                if (s["Working"] is { } w) web.CoreWebView2?.PostWebMessageAsJson(new JsonObject { ["progress"] = w.DeepClone() }.ToJsonString());
+                if (s["Working"] is { } w) web.CoreWebView2?.PostWebMessageAsJson(new JsonObject { ["run"] = id, ["progress"] = w.DeepClone() }.ToJsonString());
                 if (s["WorkDone"] is { } d) error = (int)d["Error"];
-            }), null, p => encode = p);
-            if (stopped) return new JsonObject { ["stopped"] = true };
-            if (code != 0 || error != 0 || !File.Exists(partial)) throw new InvalidOperationException(Reason(log));
+            }), null, p => run.Engine = p);
+            if (run.Stopped) return new JsonObject { ["stopped"] = true };
+            if (code != 0 || error != 0 || !File.Exists(partial)) throw Fail(log);
             var final = Free();
-            File.Move(partial, final);
+            // antivirus může hotový soubor chvíli držet; když nejde přejmenovat, zůstane pod dočasným jménem, ať se práce neztratí
+            for (int i = 0; ; i++)
+                try { File.Move(partial, final); break; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    if (i == 10) { Log($"Hotový soubor nejde přejmenovat, zůstává jako {partial}: {e.Message}"); final = partial; partial = null; break; }
+                    await Task.Delay(500); final = Free();
+                }
             return new JsonObject { ["out"] = final, ["size"] = new FileInfo(final).Length };
         }
-        finally { encode = null; SetThreadExecutionState(0x80000000); TryDelete(partial); partial = null; ended?.TrySetResult(); }
+        finally { encodes.Remove(id); if (encodes.Count == 0) SetThreadExecutionState(0x80000000); if (partial != null) TryDelete(partial); run.Ended.TrySetResult(); }
     }
 
-    TaskCompletionSource ended;
-    async Task<JsonNode> Stop()
+    async Task<JsonNode> Stop(int id)
     {
-        if (encode == null) return null;
-        stopped = true; ended = new();
-        Kill(encode);
-        await ended.Task;
+        if (!encodes.TryGetValue(id, out var run)) return null;
+        run.Stopped = true;
+        Kill(run.Engine);
+        await run.Ended.Task;
         return null;
     }
 
     JsonNode Pause(bool on)
     {
-        if (encode != null) _ = on ? NtSuspendProcess(encode.Handle) : NtResumeProcess(encode.Handle);
+        foreach (var r in encodes.Values) _ = on ? NtSuspendProcess(r.Engine.Handle) : NtResumeProcess(r.Engine.Handle);
         return null;
     }
 
     // ---------- drobnosti ----------
+    static InvalidOperationException Fail(string log) { Log("Výpis motoru:\r\n" + log); return new(Reason(log)); }
     static string Reason(string log) => log.Contains("No space left") ? "Na disku není dost místa"
+        : log.Contains("Failed to initialize job") ? "Motor toto nastavení nepřijal, zkontroluj hlavně ořez a rozměry"
         : log.Split('\n').LastOrDefault(l => Regex.IsMatch(l, "error|invalid|fail|unsupported", RegexOptions.IgnoreCase)) is { } l ? Regex.Replace(l, @"^\[[\d:]+\]\s*", "") : "Motor skončil s chybou";
     static JsonNode Show(string path) { if (File.Exists(path)) Process.Start("explorer.exe", $"/select,\"{path}\""); return null; }
     static void Open(string what) => Process.Start(new ProcessStartInfo(what) { UseShellExecute = true });
@@ -311,5 +421,7 @@ class App : Form
     [DllImport("ntdll.dll")] static extern int NtSuspendProcess(nint process);
     [DllImport("ntdll.dll")] static extern int NtResumeProcess(nint process);
     [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
+    [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int process);
+    [DllImport("user32.dll")] static extern bool ShowWindow(nint window, int command);
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
 }

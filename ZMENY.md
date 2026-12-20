@@ -5,6 +5,79 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Verze 0.1: log a opravy chyb
+Commit: zatím není
+
+**Co se změnilo**
+- Aplikace si píše log: co dělala, chyby a základní údaje o otevřených videích. V nastavení jde otevřít, najít a smazat. Zůstává jen v počítači.
+- Pozastavit a Zastavit reagují na každé kliknutí. Dřív se během kódování většina kliknutí ztratila (zachytilo se 6 a 8 z 25).
+- Když první vybrané video nemělo zvuk, ostatní ve frontě o něj přišla. Teď ho mají.
+- Preset uložený u videa bez zvuku už nerozbije nabídku presetů.
+- Preset s WebM převede zvuk na Opus. Dřív video zůstalo bez zvuku.
+- Kliknutí hned po přepsání názvu se neztratí a Ctrl+Enter použije rozepsaný název.
+- Když hotový soubor drží třeba antivirus, aplikace počká a v nejhorším ho nechá pod dočasným jménem. Dřív by ho smazala.
+- Po pauze sedí odhad zbývajícího času.
+
+**Jak**
+- Log je `%LOCALAPPDATA%\HandBrakeModern\log.txt`, píše ho `Log()` v `App.cs` a `log()` v `app.html`. Cesta k uživatelské složce se nahrazuje `~`. Nad 1 MB zůstane jen posledních 2000 řádků.
+- `renderStatus()` už tlačítko nevytváří znovu. `render()` počká, dokud je stisknuté tlačítko myši. Výchozí zvuk dělá `audioFor()`, zvuk pro WebM hlídá `webmAudio()`.
+
+**Výsledek**
+- Pozastavit i Zastavit 25 z 25 kliknutí. Zakódovalo se všech 21 zkoušených kombinací kodeku, formátu, zvuku a filtrů. Po pádu aplikace nezůstane běžet motor.
+
+---
+
+## 2026-12-20 – Zavírání, běh na pozadí a oznámení
+Commit: zatím není
+
+**Co se změnilo**
+- Křížek se při kódování nebo s čekající frontou zeptá: červené Zavřít, šedé Zůstat. Varování jde vypnout v nastavení.
+- Nová volba Nechat běžet na pozadí (výchozí vypnuto): okno zmizí, kódování jede dál a aplikace je jako ikona vedle hodin.
+- Když fronta doběhne a okno není v popředí, přijde oznámení. Jde vypnout.
+- Druhé spuštění aplikace otevře už běžící okno, i to schované.
+
+**Jak**
+- O zavření rozhoduje `closeAsked()` v `app.html` a vrací `hide`, `ask` nebo `quit`. `App.cs` to jen provede. Když stránka do 3 s neodpoví, okno jde zavřít i tak. Rozhodování a texty jsou ve stránce kvůli budoucí verzi pro Linux.
+
+**Výsledek**
+- Vyzkoušeno: zavření bez práce, varování a obě tlačítka, vypnuté varování, dokončení dvou videí na pozadí, obě oznámení, druhé spuštění. Po zavření nezůstal běžet žádný motor ani nedokončený soubor.
+
+---
+
+## 2026-12-20 – Dvě videa z fronty najednou
+Commit: zatím není
+
+**Co se změnilo**
+- Z fronty se kódují dvě videa zároveň. Jde to vypnout v nastavení (Kódování → Dvě videa najednou), výchozí je zapnuto. V profesionálním režimu jde místo dvou zvolit i 3 nebo 4.
+- Týká se jen x265 se stálou kvalitou, výstupu do Full HD, zdroje ze souboru a procesoru s aspoň 8 vlákny. Ostatní jde po jednom.
+- Pauza a Zastavit platí pro obě videa, Odebrat ve frontě jen pro to jedno.
+
+**Jak**
+- V `App.cs` má každé kódování vlastní záznam v `encodes` a průběh nese jeho číslo. V `app.html` jsou běžící videa v `S.runs`, lišta ukazuje první. `nextJob()` přidá další, když to jde (`pairable`), až do počtu `UI.many`. Rychlost se z dvojic neučí, odhad času by se zkreslil.
+
+**Výsledek** (notebook, čtyři 15s videa Full HD, x265 medium RF 24, pauzy 30 s)
+- Samotný motor: 88,2 → 75,7 s a 76,3 → 68,8 s. V aplikaci: 114,6 → 91,6 a 88,8 s (po jednom změřeno jen jednou). Čekat se dá 10–20 %.
+- Velikost se liší nejvýš o 0,6 %, SSIM je prakticky stejné. Paměť zhruba 2,4 GB místo 1,2 GB. Tři a čtyři videa najednou už nic nepřidala.
+
+---
+
+## 2026-12-20 – Zrychlení
+Commit: zatím není
+
+**Co se změnilo**
+- **x265** zpracovává víc snímků najednou a lépe využije procesor. Kodek, kvalita i rychlostní preset zůstaly stejné.
+- Video se otevře s 10 náhledy, zbylé se načtou na pozadí. Víc souborů se načítá po čtyřech najednou.
+- Porovnání filtrů Před/Po spouští motor jen jednou.
+
+**Jak**
+- `frame-threads=8` v `jobArgs()` jen pro x265 se stálou kvalitou a procesor s aspoň 8 vlákny. `morePics()` dočte náhledy, `sample` vrací krátké video, které okno ukáže přímo.
+
+**Výsledek** (notebook, krátká videa)
+- Kódování x265 medium RF 24, vždy třikrát: 15,4 → 14,8 s (Full HD), 17,9 → 16,6 s (1024 × 576), u HDR videa beze změny. Pozdější test s 15s videem ve Full HD rozdíl neukázal (18,3 a 18,2 s). Velikost souborů je stejná, PSNR a SSIM u prvních dvou taky.
+- Otevření videa: 3,3 → 1,9 s. Otevření čtyř videí: 9,8 → 2,3 s. Náhled filtru: 5,0 → 3,7 s.
+
+---
+
 ## 2026-12-20 – Dolní lišta zůstává vidět i s otevřenou frontou
 Commit: 2c36735
 

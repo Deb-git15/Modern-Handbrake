@@ -4,9 +4,11 @@ Jednoduchá aplikace pro Windows na převod videa. Vzhled je vlastní, video př
 
 ## Spuštění
 
-`Aplikace\HandBrake Modern.exe`
+Stáhni ZIP z [Releases](https://github.com/Deb-git15/HandBrake-Modern/releases), rozbal ho a spusť `HandBrake Modern.exe`. Po vlastním sestavení je aplikace ve složce `Aplikace`.
 
 Potřebuje Windows 10 nebo 11 a .NET 10 Desktop Runtime. Když chybí, Windows při spuštění nabídne stažení. Složku `Aplikace` jde zkopírovat kamkoli.
+
+Když něco nefunguje, pomůže log: ozubené kolečko → Log. Zůstává jen v počítači.
 
 ## Sestavení
 

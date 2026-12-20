@@ -13,7 +13,7 @@
   color-scheme:light; --inv:#18212C; --bar:#18212C; --on-ink:#FFFFFF;
   --canvas:#E6E9ED; --panel:#F7F8FA; --raised:#FFFFFF; --ink:#18212C; --muted:#5B6775; --faint:#8A95A2;
   --line:#CFD6DE; --line-soft:#DFE4EA; --green:#1E9E57; --green-hover:#178548; --green-ink:#0F6B38; --green-wash:#DDF2E5;
-  --warn:#9A4A14; --warn-wash:#FBEBDD;
+  --warn:#9A4A14; --warn-wash:#FBEBDD; --red:#C2362B; --red-hover:#A52C22;
   --top:60px; --strip:48px; --side:320px; --queue:420px;
   --r-win:10px; --r-panel:8px; --r-ctl:6px; --r-chip:4px;
   font-family:'Instrument Sans',system-ui,sans-serif; font-size:14px; line-height:1.45; color:var(--ink);
@@ -55,10 +55,22 @@ button{cursor:pointer;background:none;border:0}
 .start{max-width:560px;margin:12vh auto 0;padding:40px 32px;border:1.5px dashed var(--line);border-radius:var(--r-panel);text-align:center;display:grid;gap:20px}
 .start b{font-size:20px;font-weight:600}
 .start div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.tb svg{width:16px;height:16px;flex:none}
+.tb svg{width:16px;height:16px;flex:none;pointer-events:none}
+#nums{display:contents}
 .tb.go{background:var(--green);border-color:var(--green);color:#fff;padding:0 18px 0 14px}
 .tb.go:hover{background:var(--green-hover)}
 .tb.go.stop{background:var(--inv);border-color:var(--inv)}
+#bye{margin:auto;width:min(400px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--r-panel);background:var(--raised);color:var(--ink);box-shadow:0 12px 32px rgba(24,33,44,.14);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .28s var(--ease),display .18s allow-discrete,overlay .18s allow-discrete}
+#bye[open]{opacity:1;transform:none}
+@starting-style{#bye[open]{opacity:0;transform:translateY(8px)}}
+#bye::backdrop{background:rgba(24,33,44,.35)}
+#bye h2{font-size:18px;font-weight:600}
+#bye p{margin:8px 0 20px;color:var(--muted)}
+#bye div{display:flex;gap:8px;justify-content:flex-end}
+#bye .tb{height:38px}
+#byeStay{background:var(--canvas)}
+#byeGo{background:var(--red);border-color:var(--red);color:#fff}
+#byeGo:hover{background:var(--red-hover)}
 .tb .count{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--on-ink);font-size:12px;display:grid;place-items:center;padding:0 6px}
 .tb .count:empty{display:none}
 .srcname{margin-left:12px;min-width:0;display:flex;flex-direction:column}
@@ -195,8 +207,8 @@ input[type=range]:disabled{opacity:.4}
 .chapters i{position:absolute;top:2px;width:1px;height:8px;background:var(--faint)}
 .scrub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .compare{position:relative;aspect-ratio:16/9;border-radius:var(--r-ctl);overflow:hidden;background:#0E1319;max-width:640px}
-.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0E1319}
-.compare img[hidden],.compare.busy :is(.line,.lab,input){display:none}
+.compare video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0E1319}
+.compare video[hidden],.compare.busy :is(.line,.lab,input){display:none}
 .compare .busy-t{display:none;color:#fff;height:100%;place-items:center}
 .compare.busy .busy-t{display:grid}
 .compare .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--c))}
@@ -288,10 +300,19 @@ body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 #popAdd .tb{height:36px;justify-content:center;align-items:center;width:calc(100% - 8px);margin:6px 4px 4px;padding:0}
 #popAdd .tb.go:hover{background:var(--green-hover)}
 #popAdd .tb:disabled{opacity:.45;cursor:not-allowed}
-#popSet{left:auto;right:16px;width:260px}
+#popSet{left:auto;right:16px;width:min(290px,calc(100vw - 32px));max-height:calc(100vh - var(--top) - 16px);overflow:auto}
 #popSet .ph{display:flex;align-items:center}
 #popSet .check{padding:8px 10px;border-radius:var(--r-ctl)}
 #popSet .check:hover{background:var(--panel)}
+.logs{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px}
+#popSet .logs .tb{width:auto;height:32px;padding:0 10px;align-items:center;border-radius:var(--r-ctl)}
+.many{display:flex;align-items:center}
+.many .check{flex:1}
+#popSet .many .seg{flex-wrap:nowrap;margin-right:8px}
+#popSet .many .seg button{width:auto;padding:4px 9px}
+#popSet .many b span{font:inherit;color:inherit}
+.many:has([data-pair]:not(:checked)) .seg{opacity:.55}
+#popSet:has([data-promode]:checked) .lay,#popSet:has([data-promode]:not(:checked)) :is(.pro,.many .seg){display:none}
 .tb.ico{width:34px;height:34px;padding:0;justify-content:center;flex:none}
 #btnSet{padding:0;width:clamp(32px,calc(var(--top) - 24px),48px);justify-content:center}
 
@@ -443,6 +464,7 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
   <button class="st-btn pin" id="pin" aria-pressed="false" title="Nechat řádek pořád otevřený"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6z"/><path d="M8 8.5V14"/></svg><span id="pinLbl">Připnout</span></button>
 </footer></div>
 <div id="tip" role="tooltip"></div>
+<dialog id="bye" aria-labelledby="byeT" aria-describedby="byeP"><h2 id="byeT">Opravdu zavřít?</h2><p id="byeP"></p><div><button class="tb" id="byeStay" autofocus>Zůstat</button><button class="tb" id="byeGo">Zavřít</button></div></dialog>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Fronta">
@@ -464,8 +486,11 @@ const api=(cmd,o={},files)=>new Promise((ok,no)=>{
   const id=++api.n,m={id,cmd,...o};waiting[id]=[ok,no];
   files?host.postMessageWithAdditionalObjects(m,files):host.postMessage(m)});
 api.n=0;
+const log=text=>api('log',{text}).catch(()=>{}); // záznam zůstává jen v počítači
+addEventListener('error',e=>log(`CHYBA stránky: ${e.message} (řádek ${e.lineno})`));
+addEventListener('unhandledrejection',e=>log('CHYBA stránky: '+(e.reason?.stack||e.reason)));
 host?.addEventListener('message',({data:m})=>{
-  if(m.progress){onProgress(m.progress);return}
+  if(m.progress){onProgress(m.run,m.progress);return}
   const [ok,no]=waiting[m.id];delete waiting[m.id];m.error?no(Error(m.error)):ok(m.data)});
 
 const VNAME={h264:'H.264',hevc:'H.265',av1:'AV1',libdav1d:'AV1',vp9:'VP9',vp8:'VP8',mpeg2video:'MPEG-2',mpeg1video:'MPEG-1',mpeg4:'MPEG-4',vc1:'VC-1',prores:'ProRes',theora:'Theora',ffv1:'FFV1',mjpeg:'MJPEG',wmv3:'WMV'};
@@ -488,13 +513,17 @@ async function openPaths(paths){
   if(!paths?.length)return;
   const run=++openPaths.n,bad=[];let first=true;
   toast('Načítám '+(paths.length>1?videa(paths.length):paths[0].split(/[\\/]/).filter(Boolean).pop()),6e4);
-  for(const path of paths){
-    let r;try{r=await api('scan',{path})}catch(e){bad.push(path.split(/[\\/]/).pop())}
+  const jobs=[],load=i=>jobs[i]??=api('scan',{path:paths[i],few:true}).catch(()=>null);
+  for(const [i,path] of paths.entries()){
+    for(let k=i;k<Math.min(i+4,paths.length);k++)load(k); // čtyři soubory najednou
+    const r=await load(i);
     if(run!==openPaths.n)return; // mezitím se otevřelo něco jiného
-    if(!r)continue;
+    if(!r){bad.push(path.split(/[\\/]/).pop());continue}
     if(first){SOURCES=[];S.picked=[];S.names2={}}
     const at=SOURCES.length,list=r.titles.map(t=>toSource(t,r)),main=list.findIndex(x=>x.title===r.main);
     SOURCES.push(...list);
+    const x=list[Math.max(main,0)];
+    log(`Otevřeno: ${x.name}${list.length>1?` (titulů: ${list.length})`:''} | ${x.container}, ${x.vcodec}, ${x.w} × ${x.h}, ${cz(x.fps,2)} fps, ${x.hdr}, ${tc(x.dur)}, ${x.size||'velikost neznámá'} | zvuk: ${x.audio.map(a=>a.codec+' '+chName(a.ch)).join(', ')||'žádný'} | titulky: ${x.subs.length}, kapitoly: ${x.chapters.length}`);
     const ids=list.map((_,i)=>at+i);if(main>0)ids.unshift(...ids.splice(main,1)); // u disku je první hlavní film
     S.picked.push(...ids);
     if(first){first=false;loadSource(ids[0]);if(!S.enc)buildStrip();S.tab='basic';render()}else renderHead();
@@ -502,6 +531,15 @@ async function openPaths(paths){
   toast(bad.length?'Nejde otevřít: '+bad.join(', '):'Načteno: '+(S.picked.length>1?videa(S.picked.length):src().name));
 }
 openPaths.n=0;
+// video se otevře s 10 snímky, zbytek se načte až na pozadí
+async function morePics(s){
+  if(s.count>=30||s.more)return;s.more=true;
+  const r=await api('scan',{path:s.path}).catch(()=>null);if(!r?.pics)return;
+  s.pics=r.pics+s.title+'_';s.count=r.count;
+  if(src()!==s)return;
+  if($('#pimg'))$('#pimg').src=picture(s,S.scrubT);
+  if(!S.enc)buildStrip();
+}
 
 const X26X=['placebo','veryslow','slower','slow','medium','fast','faster','veryfast','ultrafast'];
 const SPEED={
@@ -540,6 +578,7 @@ const cli=c=>c.id==='vp9'?'VP9':c.id.replace('amf','vcn'); // jméno kodeku v Ha
 const codecGroups=()=>CODECS.map(g=>({...g,dev:g.gpu?PC.gpus.find(n=>g.gpu.test(n))||'':PC.cpu,items:g.items.filter(i=>PC.encoders.includes(cli(i)))})).filter(g=>g.items.length);
 const ALLC=CODECS.flatMap(g=>g.items.map(c=>({...c,group:g.g})));
 const codec=()=>ALLC.find(c=>c.id===S.v.codec);
+
 const can10=c=>PC.encoders.includes(cli(c)+'_10bit');
 const can2=c=>['x26x','svt','vpx'].includes(c.sp); // dva průchody umí jen kodeky na procesoru
 const canHDR=c=>['hevc','av1','vp9'].includes(c.fam);
@@ -598,24 +637,28 @@ const MIX=[['Mono',1],['Stereo',2],['Dolby Pro Logic II',2],['5.1',6],['7.1',8]]
 const RATES=['Auto','44,1 kHz','48 kHz','96 kHz'];
 
 /* ---------- state ---------- */
-const S={tab:'basic',src:0,picked:[], // videa vybraná u zdroje, první je to, které se nastavuje
+const S={runs:[],batch:[],get enc(){return this.runs[0]}, // běžící kódování, lišta ukazuje první
+  tab:'basic',src:0,picked:[], // videa vybraná u zdroje, první je to, které se nastavuje
   sel:{video:'codec',dims:'resize',filters:'denoise',audio:0,subs:'engine'},
   t:{keep:'copy',engine:'off',lang:'Auto',who:'yes',count:'Auto',mark:'name',dest:'track',url:'',burn:0},names:[],dir:'',names2:{},
   fmt:'mp4',meta:true,web:true,chap:true,
   d:{crop:'auto',cropv:[0,0,0,0],mode:'down',limit:1080,ana:'auto',par:[1,1]},
   f:{}, v:{codec:'x265',fps:0,fpsMode:'Proměnná',qmode:'rf',rf:24,br:4000,twopass:false,speed:4,profile:'Auto',level:'Auto',tune:'Žádné',depth:8,hdr:'keep',tonemap:'Hable',h10p:true,dv:true},
-  a:[], q:[], enc:null, cmp:50, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
+  a:[], q:[], cmp:50, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
 FILTERS.forEach(f=>S.f[f.id]={model:'off',level:1,tune:0});
 
 function loadSource(i){
+  morePics(SOURCES[i]);
   S.src=i;const s=src();
   S.d.cropv=[...s.crop];
   S.d.mode=short(s)>1080?'down':'keep'; S.d.limit=1080;
-  S.a=s.audio.map((t,k)=>({on:k===0,enc:k?'copy':S.fmt==='webm'?'opus':'aac',br:160,mix:t.ch>=2?'Stereo':'Mono',rate:'Auto',gain:0,drc:0}));
+  S.a=audioFor(s);
   S.names=[];S.sel.audio=0; S.scrubT=Math.round(s.dur*.25);
   S.v.depth=s.hdr!=='SDR'?10:8; S.v.hdr='keep'; S.t.burn=0;
 }
 const src=()=>SOURCES[S.src];
+const audioFor=s=>s.audio.map((t,k)=>({on:k===0,enc:k?'copy':S.fmt==='webm'?'opus':'aac',br:160,mix:t.ch>=2?'Stereo':'Mono',rate:'Auto',gain:0,drc:0}));
+const webmAudio=()=>{if(S.fmt==='webm')for(const a of S.a)if(!['opus','copy'].includes(a.enc))Object.assign(a,{enc:'opus',br:128})}; // jiný zvuk WebM neunese a motor by ho vynechal
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -802,6 +845,8 @@ function jobArgs(){
   if(hasProfile()&&v.profile!=='Auto')a.push('--encoder-profile',v.profile.toLowerCase());
   if(c.fam!=='vp9'&&v.level!=='Auto')a.push('--encoder-level',v.level);
   if(TUNES[c.id]?.[v.tune])a.push('--encoder-tune',TUNES[c.id][v.tune]);
+  // x265 sám vezme jen 3 snímky naráz a procesor nechá napůl volný; při stálé kvalitě je výsledek stejný
+  if(c.id==='x265'&&v.qmode==='rf'&&navigator.hardwareConcurrency>=8)a.push('-x','frame-threads=8');
   if(v.fps)a.push('-r',FPS[v.fps].replace(',','.'));
   a.push({'Proměnná':'--vfr','Konstantní':'--cfr','Špičková':'--pfr'}[v.fpsMode]);
   if(srcHDR()&&!hdrKeep())a.push('--colorspace',`primaries=bt709:transfer=bt709:matrix=bt709:tonemap=${v.tonemap.toLowerCase()}`);
@@ -841,7 +886,7 @@ async function loadCmp(){
   try{await Promise.all(two.filter(x=>!CMP[x.key]).map(async({args,key},i)=>{CMP[key]=await api('sample',{path:s.path,title:s.title,args,first:!i})}))}
   catch(e){if(run===loadCmp.n&&$('#view .compare'))$('#view .busy-t').textContent='Náhled se nepovedl';return}
   const el=$('#view .compare');if(run!==loadCmp.n||!el)return;
-  el.querySelectorAll('img').forEach((im,i)=>{im.src=CMP[two[i].key];im.hidden=false});
+  el.querySelectorAll('video').forEach((im,i)=>{im.src=CMP[two[i].key];im.hidden=false});
   el.classList.remove('busy');
 }
 loadCmp.n=0;
@@ -1020,7 +1065,7 @@ function viewFilters(){
   const rows=simple(FILTERS.map(f=>({id:f.id,pro:S.f[f.id].model==='off'&&['detect','detelecine','chroma','color'].includes(f.id),tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'})),'filters');
   const f=FILTERS.find(x=>x.id===S.sel.filters),st=S.f[f.id],s=src(),pair=cmpArgs(f.id);
   const tunes=f.tunes&&f.tunes[st.model];
-  const pic=(k,alt)=>`<img ${CMP[k]?`src="${CMP[k]}"`:'hidden'} alt="${alt}">`;
+  const pic=(k,alt)=>`<video muted preload="auto" ${CMP[k]?`src="${CMP[k]}"`:'hidden'} aria-label="${alt}"></video>`;
   const cmp=pair?`<div class="compare ${pair.every(x=>CMP[x.key])?'':'busy'}" style="margin-top:20px;--c:${S.cmp}%">${pic(pair[0].key,'Snímek před filtrem')}<div class="after">${pic(pair[1].key,'Snímek po filtru')}</div><span class="busy-t">Připravuji náhled…</span><input type="range" id="cmp" min="0" max="100" value="${S.cmp}" aria-label="Porovnání před a po"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2>
   <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${modelName(l,n)}${tileX('f:'+f.id+':'+v).i}</b>${n&&modelName(l,n)===l?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
@@ -1223,7 +1268,13 @@ function renderHead(){
   $('#srcName').textContent=s?s.name:'';
   $('#srcMeta').textContent=s?[`${s.w} × ${s.h}`,tc(s.dur),s.size,S.picked.length>1&&`vybráno ${videa(S.picked.length)}`].filter(Boolean).join(', '):'';
 }
+// dokud je stisknuté tlačítko myši, obsah se nepřestavuje: klik hned po úpravě políčka by jinak minul cíl
+let held=false;
+document.addEventListener('pointerdown',ev=>held=!ev.target.closest('select'),true); // rozbalený seznam puštění tlačítka nehlásí
+for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>{held=false;setTimeout(()=>{if(render.late)render()})},true);
 function render(){
+  if(held){render.late=true;return}
+  render.late=false;
   const s=src(),before=snap();
   renderHead();
   if(!s){$('#view').innerHTML='<div class="start"><b>Přetáhni sem video</b><div><button class="tb" data-src-action="file">Otevřít soubor</button><button class="tb" data-src-action="folder">Otevřít složku</button><button class="tb" data-src-action="disc">DVD nebo Blu-ray</button></div></div>';applyUI();renderStatus();return}
@@ -1264,22 +1315,27 @@ function renderStatus(){
   const p=enc.p;
   $('#stTitle').textContent=enc.paused?'Pozastaveno':'Kóduji '+enc.name;
   $('#stSub').textContent=enc.passes>1?`Průchod ${enc.pass} ze ${enc.passes}`:`${cz(Math.round(enc.frames*p/100))} z ${cz(Math.round(enc.frames))} snímků`;
+  if(S.runs[1])$('#stSub').textContent+=', zároveň '+(S.runs[2]?'další '+videa(S.runs.length-1):S.runs[1].name);
   $('#head').style.opacity=1;$('#head').style.width=$('#pct').style.left=p+'%';
   $('#pct').textContent=Math.floor(p)+' %';$('#pct').classList.toggle('start',p<20); // na začátku se vlevo od konce čáry nevejde
   imgs.forEach((im,i)=>im.classList.toggle('lit',(i+.5)/imgs.length*100<=p));
-  $('#stats').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá</span></div>${pro()?`<div class="stat"><b>${enc.cur?cz(enc.cur,1):'–'}</b><span>fps teď</span></div><div class="stat"><b>${enc.avg?cz(enc.avg,1):'–'}</b><span>fps průměr</span></div>`:''}
-    <button class="st-btn" id="pause">${enc.paused?'Pokračovat':'Pozastavit'}</button>`;
+  // tlačítko zůstává stejné, jinak by se klik mezi dvěma změnami průběhu ztratil
+  if(!$('#pause'))$('#stats').innerHTML='<div id="nums"></div><button class="st-btn" id="pause"></button>';
+  $('#pause').textContent=enc.paused?'Pokračovat':'Pozastavit';
+  $('#nums').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá</span></div>${pro()?`<div class="stat"><b>${enc.cur?cz(enc.cur,1):'–'}</b><span>fps teď</span></div><div class="stat"><b>${enc.avg?cz(enc.avg,1):'–'}</b><span>fps průměr</span></div>`:''}`;
   $('#btnGo').classList.add('stop');$('#btnGo').classList.toggle('ask',!!enc.ask);$('#goLbl').textContent=enc.ask?'Opravdu?':'Zastavit';$('#goIco').innerHTML='<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>';
 }
 
 /* ---------- kódování ---------- */
-function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims(),s=src();return {name:s.name,s,path:s.path,title:s.title,args:jobArgs(),out:S.dir+outName(),summary:`${c.name} ${c.enc} ${effDepth()}-bit${hdrKeep()?' HDR':''}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}${asr()?', titulky '+asr().name:''}`,est:e,status:'wait',p:0}}
+function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims(),s=src();return {name:s.name,s,path:s.path,title:s.title,args:jobArgs(),out:S.dir+outName(),summary:`${c.name} ${c.enc} ${effDepth()}-bit${hdrKeep()?' HDR':''}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}${asr()?', titulky '+asr().name:''}`,est:e,status:'wait',p:0,pair:pairable(o)}}
+// dvě videa najednou: x265 jedno video procesor nevytíží. Změřeno do Full HD, z disku by se dvě čtení navzájem brzdila
+const pairable=o=>codec().id==='x265'&&S.v.qmode==='rf'&&o.w*o.h<=1920*1088&&navigator.hardwareConcurrency>=8&&/\.\w+$/.test(src().path);
 /* úloha pro jiné vybrané video se stejným nastavením; ořez a zvukové stopy se berou podle něj */
 const cropFor=(d,s)=>d.crop==='auto'?[...s.crop]:d.crop==='cons'?[...s.loose]:d.crop==='none'?[0,0,0,0]:[...d.cropv];
 function jobFor(i){
   if(i===S.src)return jobFromCurrent();
   const {src:s0,a,d}=S,s=SOURCES[i];
-  S.src=i;S.a=s.audio.map((_,k)=>a[k]||{on:false});
+  S.src=i;S.a=a.length?s.audio.map((_,k)=>a[k]||{on:false}):audioFor(s); // první video bez zvuku nesmí umlčet ostatní
   S.d={...d,cropv:cropFor(d,s)};
   const job=jobFromCurrent();
   Object.assign(S,{src:s0,a,d});
@@ -1289,33 +1345,60 @@ function addJobs(list){
   S.q.push(...list.map(jobFor));renderQueue();renderStatus();
   anim($('#qCount'),[{transform:'scale(1.5)'},{transform:'none'}],400);
   toast('Přidáno do fronty: '+(list.length>1?videa(list.length):SOURCES[list[0]].name));
+  if(S.enc)nextJob();
 }
 async function startEncode(){
   let job=S.q.find(j=>j.status==='wait');
   if(!job){job=jobFromCurrent();S.q.push(job)}
   job.status='run';job.p=0;
-  const en=S.enc={job,name:job.name,p:0,frames:job.est.frames,avg:0,cur:0,left:job.est.secs,paused:false,pass:1,passes:1};
-  buildStrip();renderStatus();renderQueue();
-  let end,err;
-  try{await stopping;if(S.enc!==en)return;end=await api('encode',{path:job.path,title:job.title,args:job.args,out:job.out})}catch(e){err=e}
-  if(S.enc!==en)return; // mezitím zastaveno
-  S.enc=null;
-  if(err){job.status='fail';job.err=err.message;toast('Nepovedlo se: '+job.name)}
-  else{job.status='done';job.p=100;job.out=end.out;job.size=end.size;calibrate(job,en.avg);toast('Hotovo: '+job.name)}
-  buildStrip();renderStatus();renderQueue();nextJob();
+  const en={id:++startEncode.n,job,name:job.name,p:0,frames:job.est.frames,avg:0,cur:0,left:job.est.secs,paused:false,pass:1,passes:1};
+  log(`Kódování ${en.id} začalo: ${job.name} | ${job.summary} | ${job.args.join(' ')}`);
+  S.runs.push(en);if(S.runs.length>1)for(const r of S.runs)r.shared=true;
+  if(S.enc===en)buildStrip();
+  renderStatus();renderQueue();nextJob();
+  let end,err;const began=Date.now();
+  try{await stopping;if(!S.runs.includes(en))return;end=await api('encode',{run:en.id,path:job.path,title:job.title,args:job.args,out:job.out})}catch(e){err=e}
+  if(!S.runs.includes(en))return; // mezitím zastaveno
+  const shown=S.enc===en;S.runs=S.runs.filter(r=>r!==en);
+  if(err){job.status='fail';job.err=err.message;log(`Kódování ${en.id} se nepovedlo: ${job.name} | ${err.message}`);toast('Nepovedlo se: '+job.name)}
+  else{job.status='done';job.p=100;job.out=end.out;job.size=end.size;if(!en.shared&&!en.held)calibrate(job,en.avg);log(`Kódování ${en.id} hotové: ${job.name} | ${size(end.size/1e3)}, trvalo ${dur((Date.now()-began)/1e3)}${en.avg?`, průměr ${cz(en.avg,1)} fps`:''}`);toast('Hotovo: '+job.name)}
+  if(shown)buildStrip();
+  renderStatus();renderQueue();nextJob();
+  S.batch.push(job);
+  if(!S.enc){ // celá fronta doběhla
+    const b=S.batch,bad=b.filter(j=>j.status==='fail').length;S.batch=[];
+    if(UI.note!==false)api('notify',b.length===1?{title:bad?'Nepovedlo se':'Hotovo',text:job.name}:{title:'Fronta doběhla',text:'Hotovo: '+videa(b.length-bad)+(bad?', nepovedlo se: '+bad:'')}).catch(()=>{})}
 }
-function onProgress(w){
-  const en=S.enc;if(!en||en.paused)return;
+startEncode.n=0;
+// okno se má zavřít (křížek, u force Ukončit z ikony u hodin): vrací hide, ask, nebo quit a okno se podle toho zachová
+function closeAsked(force){
+  if(UI.bg&&!force)return 'hide';
+  const wait=S.q.some(j=>j.status==='wait');
+  if(UI.warn===false||!S.enc&&!wait)return 'quit';
+  $('#byeP').textContent=S.enc?'Kódování se zastaví, rozdělané soubory se smažou a přijdeš o frontu.':'Přijdeš o frontu, která ještě čeká.';
+  if(!$('#bye').open)$('#bye').showModal();
+  return 'ask';
+}
+$('#byeStay').onclick=()=>$('#bye').close();
+$('#byeGo').onclick=()=>api('quit');
+function onProgress(run,w){
+  const en=S.runs.find(r=>r.id===run);if(!en||en.paused)return;
   Object.assign(en,{p:w.Progress*100,cur:w.Rate,pass:w.Pass,passes:w.PassCount});
   if(w.RateAvg)en.avg=w.RateAvg;
-  if(w.Seconds>=0&&w.RateAvg)en.left=w.ETASeconds;
+  // motor o pauze neví a počítal by ji do průměru, proto se po ní čas odhaduje znovu od pokračování
+  const f=en.held;if(f&&f.pass===w.Pass){if(w.Progress>f.p+.01)en.left=(1-w.Progress)*(Date.now()-f.t)/1e3/(w.Progress-f.p)}
+  else if(w.Seconds>=0&&w.RateAvg)en.left=w.ETASeconds;
   en.job.p=(en.pass-1+w.Progress)/en.passes*100;
   // celý seznam nepřekreslovat, klik na Odebrat by se ztratil
-  renderStatus();const bar=$('#qlist .run~.qbar div');if(bar)bar.style.width=en.job.p+'%';
+  renderStatus();const bar=$('#qlist').children[S.q.indexOf(en.job)]?.querySelector('.qbar div');if(bar)bar.style.width=en.job.p+'%';
 }
 let stopping; // nové kódování počká, až motor opravdu skončí
-const nextJob=()=>{if(!S.enc&&S.q.some(j=>j.status==='wait'))startEncode()};
-function stopEncode(){if(!S.enc)return;clearTimeout(S.enc.ask);S.enc.job.status='wait';S.enc.job.p=0;S.enc=null;stopping=api('stop').catch(()=>{});toast('Kódování zastaveno');buildStrip();renderStatus();renderQueue()}
+const nextJob=()=>{const j=S.q.find(j=>j.status==='wait');if(j&&(!S.enc||!S.enc.paused&&S.runs.length<(UI.pair===false?1:pro()&&UI.many||2)&&[j,S.enc.job].every(x=>x.pair)))startEncode()};
+function stopEncode(list=S.runs){if(!list.length)return;
+  log('Zastaveno: '+list.map(r=>r.name).join(', '));
+  for(const r of list){clearTimeout(r.ask);r.job.status='wait';r.job.p=0}
+  S.runs=S.runs.filter(r=>!list.includes(r));if(!S.enc)S.batch=[];
+  stopping=Promise.all([stopping,...list.map(r=>api('stop',{run:r.id}).catch(()=>{}))]);toast('Kódování zastaveno');buildStrip();renderStatus();renderQueue()}
 
 /* ---------- queue ---------- */
 function renderQueue(){
@@ -1330,7 +1413,7 @@ function removeJob(i,b){
   const job=S.q[i],run=job.status==='run';
   if(run&&!sure(b))return;
   const old=[...document.querySelectorAll('#qlist .qi')].map(e=>e.getBoundingClientRect().top);
-  if(run)stopEncode();
+  if(run)stopEncode(S.runs.filter(r=>r.job===job));
   S.q.splice(i,1);old.splice(i,1);renderQueue();renderStatus();
   document.querySelectorAll('#qlist .qi').forEach((e,k)=>{const d=old[k]-e.getBoundingClientRect().top;if(d)anim(e,[{transform:`translateY(${d}px)`},{transform:'none'}])});
   if(run)nextJob();
@@ -1347,10 +1430,12 @@ document.addEventListener('click',ev=>{
   if(t.dataset.sel&&!ev.target.matches('input')){S.sel[t.dataset.sel]=t.dataset.sel==='audio'?+t.dataset.val:t.dataset.val;render();return}
   if(t.dataset.set){const k=t.dataset.set,v=t.dataset.val;
     if(k.startsWith('t-'))S.t[k.slice(2)]=v;
-    else if(k==='fmt'){S.fmt=v;if(v==='webm')for(const a of S.a)if(!['opus','copy'].includes(a.enc))Object.assign(a,{enc:'opus',br:128})} // jiný zvuk WebM neunese
+    else if(k==='fmt'){S.fmt=v;webmAudio()}
     else if(['crop','mode','ana'].includes(k)){S.d[k]=v;
       if(k==='crop')S.d.cropv=cropFor(S.d,src());
       if(k==='mode'){const h=short(src());if(v==='down'&&S.d.limit>=h)S.d.limit=LIMITS.find(l=>l[0]<h)?.[0]||480;if(v==='up'&&S.d.limit<=h)S.d.limit=[...LIMITS].reverse().find(l=>l[0]>h)?.[0]||4320}}
+    else if(k==='many'){UI.many=+v;UI.pair=$('[data-pair]').checked=true;saveUI(); // volba počtu zároveň zapne vypínač
+      for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b===t);if(S.enc)nextJob()}
     else if(k==='limit')S.d.limit=+v;
     else if(k==='codec'){S.v.codec=v;const c=codec();S.v.rf=c.rf[2];S.v.speed=SPEED[c.sp].def;S.v.profile='Auto';S.v.level='Auto';S.v.tune='Žádné'}
     else if(k==='fps'){S.v.fps=+v;if(+v===0&&S.v.fpsMode==='Špičková')S.v.fpsMode='Proměnná';if(+v&&S.v.fpsMode==='Proměnná')S.v.fpsMode='Špičková'} // proměnná znamená časy ze zdroje
@@ -1367,8 +1452,10 @@ document.addEventListener('click',ev=>{
   if(t.dataset.add){closePop();addJobs({all:S.picked,first:[S.picked[0]],chosen:chosen()}[t.dataset.add]);$('#btnAdd').focus();return}
   if(PATHS[t.dataset.model]){delete PATHS[t.dataset.model];render();return}
   if(t.id==='btnDir'){pickDir();return}
+  if(t.dataset.log){const del=t.dataset.log==='delete';if(del&&!sure(t))return;
+    api('logfile',{do:t.dataset.log}).then(()=>{if(del){t.textContent='Smazat';delete t.dataset.sure;toast('Log je smazaný')}}).catch(e=>toast(e.message));return}
   if(t.id==='clip'){clip();return}
-  if(t.id==='pause'&&S.enc){S.enc.paused=!S.enc.paused;api('pause',{on:S.enc.paused});renderStatus();return}
+  if(t.id==='pause'&&S.enc){const on=!S.enc.paused;for(const r of S.runs){r.paused=on;r.held={t:Date.now(),p:r.p/100,pass:r.pass}}api('pause',{on});log(on?'Pozastaveno':'Pokračuje');renderStatus();if(!on)nextJob();return}
 });
 async function clip(){
   if(!ready())return;
@@ -1417,8 +1504,8 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){closePop();openQ(false)}
   if(ev.ctrlKey||ev.metaKey){
     if(ev.key==='o'){ev.preventDefault();togglePop()}
-    if(ev.key==='b'){ev.preventDefault();$('#btnAdd').click()}
-    if(ev.key==='Enter'){ev.preventDefault();$('#btnGo').click()}
+    if(ev.key==='b'){ev.preventDefault();document.activeElement.blur();$('#btnAdd').click()}
+    if(ev.key==='Enter'){ev.preventDefault();document.activeElement.blur();$('#btnGo').click()} // rozepsaný název se uloží až opuštěním políčka
   }
 });
 // co by selhalo až během kódování, to zastaví hned
@@ -1476,17 +1563,25 @@ function applyUI(){
 }
 const saveUI=()=>localStorage.setItem('hbm-ui',JSON.stringify(UI));
 function setPane(k,px){const [,,,min,max]=PANES[k];UI.size[k]=Math.round(Math.min(max,Math.max(min,px)));applyUI()}
+const optBox=(k,l,on)=>`<label class="check"><input type="checkbox" data-opt="${k}" ${on?'checked':''}><div><b>${l}</b></div></label>`;
 $('#btnSet').onclick=ev=>{ev.stopPropagation();
   const p=$('#popSet'),o=!p.classList.contains('open');closePop();if(!o)return;
   p.innerHTML=`<div class="ph">Vzhled</div><label class="check sw"><b>Noční režim</b><input type="checkbox" data-dark ${UI.dark?'checked':''}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z"/></svg></label><hr><div class="ph">Zobrazit</div><label class="check"><input type="checkbox" data-promode ${pro()?'checked':''}><div><b>Profesionální režim${I('Ukáže technické hodnoty a nastavení, třeba RF. Vypnutý nechá jen to hlavní a popíše to běžnými slovy.')}</b></div></label>`
     +Object.keys(SHOW).map(k=>`<label class="check"><input type="checkbox" data-show="${k}" ${UI.hide[k]?'':'checked'}><div><b>${SHOW[k]}</b></div></label>`).join('')
+    +`<hr><div class="ph">Kódování${I('Fronta bývá hotová o 10 až 20 % dřív. Počítač má při tom víc práce a zabere to víc paměti, takže když se seká, vypni to. V profesionálním režimu jde nastavit i 3 nebo 4: na notebooku s 8 jádry už to nic nepřidalo, pomoct může silnější procesor. Každé video ve Full HD si vezme asi 1,2 GB paměti. Týká se jen videí v H.265 (x265) se stálou kvalitou do Full HD, ostatní jdou vždy po jednom.')}</div><div class="many"><label class="check"><input type="checkbox" data-pair ${UI.pair===false?'':'checked'}><div><b><span class="lay">Dvě videa</span><span class="pro">Videí</span> najednou</b></div></label>${seg('many',[2,3,4],UI.many||2)}</div>`
+    +optBox('note','Oznámení po dokončení',UI.note!==false)
+    +`<hr><div class="ph">Po kliknutí na křížek${I('Na pozadí znamená, že okno zmizí, ale kódování a fronta jedou dál. Aplikaci najdeš jako ikonu vedle hodin: kliknutím ji otevřeš, pravým tlačítkem úplně ukončíš. Varování se ukáže, jen když se něco kóduje nebo čeká ve frontě.')}</div>`
+    +optBox('bg','Nechat běžet na pozadí',!!UI.bg)+optBox('warn','Varovat před zavřením',UI.warn!==false)
+    +`<hr><div class="ph">Log${I('Záznam o tom, co aplikace dělala, jaké chyby nastaly, a základní údaje o otevřených videích. Hodí se, když něco nefunguje. Zůstává jen v tomhle počítači, nikam se neposílá.')}</div><div class="logs"><button class="tb" data-log="open">Otevřít</button><button class="tb" data-log="find">Najít</button><button class="tb" data-log="delete">Smazat</button></div>`
     +`<hr><div class="ph">Měnit velikost${I('Na okraji zapnuté části se objeví úchyt. Táhni za něj, dvojklik vrátí výchozí velikost. Po vypnutí velikost zůstane, jak je.')}</div>`
     +Object.keys(PANES).map(k=>`<label class="check"><input type="checkbox" data-pane="${k}" ${UI.on[k]?'checked':''}><div><b>${PANES[k][0]}</b></div></label>`).join('')
     +'<hr><button id="resetUI"><b>Obnovit výchozí velikosti</b></button>';
   p.classList.add('open');$('#btnSet').setAttribute('aria-expanded','true');
   $('#resetUI').onclick=()=>{ease();UI.size={};applyUI();saveUI()};
 };
-document.addEventListener('change',ev=>{const t=ev.target,{pane,show,dark,promode,named}=t.dataset;
+document.addEventListener('change',ev=>{const t=ev.target,{pane,show,dark,promode,named,pair,opt}=t.dataset;
+  if(opt){UI[opt]=t.checked;saveUI();return}
+  if(pair!==undefined){UI.pair=t.checked;saveUI();if(S.enc)nextJob();return} // vypnutí nechá běžící videa doběhnout
   if(named!==undefined){UI.named=t.checked;saveUI();render();return}
   if(dark!==undefined||promode!==undefined){if(promode===undefined)UI.dark=t.checked;else UI.pro=t.checked;saveUI();
     if(!document.startViewTransition||calm.matches){render();return}
@@ -1515,7 +1610,7 @@ const PARTS={
   filters:{name:'Filtry',get:()=>S.f,fit:f=>f,set:f=>S.f=f},
   video:{name:'Video',get:()=>S.v,set:v=>S.v=v,
     fit:v=>codecGroups().some(g=>g.items.some(i=>i.id===v.codec))?v:{...v,codec:'x265',rf:24,speed:SPEED.x26x.def,profile:'Auto',level:'Auto',tune:'Žádné'}},
-  audio:{name:'Audio',get:()=>S.a,set:a=>S.a=a,fit:a=>src().audio.map((t,k)=>{
+  audio:{name:'Audio',get:()=>S.a,set:a=>S.a=a,fit:a=>!a.length?audioFor(src()):src().audio.map((t,k)=>{
     const x=a[k]||{...a[0],on:false},n=MIX.find(m=>m[0]===x.mix)[1];
     return {...x,mix:n>t.ch||(x.mix==='Dolby Pro Logic II'&&t.ch<6)?(t.ch>=2?'Stereo':'Mono'):x.mix}})},
   subs:{name:'Titulky',get:()=>S.t,fit:t=>({...t,burn:0,...ASR_READY?{}:{engine:'off'}}),set:t=>S.t=t},
@@ -1529,6 +1624,7 @@ const fitPart=(p,k)=>PARTS[k].fit(structuredClone(p.parts[k]));
 const isOn=(p,k)=>JSON.stringify(PARTS[k].get())===JSON.stringify(fitPart(p,k));
 function applyPre(p,keys){
   for(const k of keys)PARTS[k].set(fitPart(p,k));
+  webmAudio();
   render();
   document.querySelectorAll('#popPre [data-pre-part]').forEach(b=>b.setAttribute('aria-pressed',isOn(PRE[b.dataset.pre],b.dataset.prePart)));
   toast(`${p.name}: ${keys.map(k=>PARTS[k].name).join(', ')}`);
