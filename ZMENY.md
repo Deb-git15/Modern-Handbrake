@@ -5,6 +5,20 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Webová stránka
+Commit: zatím není
+
+**Co se změnilo**
+- Přibyla stránka o aplikaci: co to je, proč vznikla, proč ji používat a jak začít.
+
+**Jak**
+- Je ve složce `docs`, GitHub Pages ji zveřejní z větve main. Titulek, popis a otázky míří na hledání „HandBrake Modern“ a převod videa v češtině.
+
+**Výsledek**
+- Na šířce počítače i mobilu se vejde bez posouvání do stran.
+
+---
+
 ## 2026-12-20 – Portable a instalační verze
 Commit: 7ad8a7d
 
