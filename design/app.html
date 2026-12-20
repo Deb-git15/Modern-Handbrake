@@ -6,14 +6,23 @@
 <title>HandBrake Modern</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<script>try{if(JSON.parse(localStorage.getItem('hbm-ui')).dark)document.documentElement.classList.add('dark')}catch{}</script><!-- hned, aby stránka při startu neblikla bíle -->
 <style>
 :root{
+  color-scheme:light; --inv:#18212C; --bar:#18212C; --on-ink:#FFFFFF;
   --canvas:#E6E9ED; --panel:#F7F8FA; --raised:#FFFFFF; --ink:#18212C; --muted:#5B6775; --faint:#8A95A2;
   --line:#CFD6DE; --line-soft:#DFE4EA; --green:#1E9E57; --green-hover:#178548; --green-ink:#0F6B38; --green-wash:#DDF2E5;
   --warn:#9A4A14; --warn-wash:#FBEBDD;
+  --top:60px; --strip:48px; --side:320px; --queue:420px;
   --r-win:10px; --r-panel:8px; --r-ctl:6px; --r-chip:4px;
   font-family:'Instrument Sans',system-ui,sans-serif; font-size:14px; line-height:1.45; color:var(--ink);
   font-variant-numeric:tabular-nums;
+}
+/* --inv bublina a toast, --bar dolní lišta, --on-ink text na --ink */
+:root.dark{
+  color-scheme:dark; --inv:#3A4756; --bar:#0B0F14; --on-ink:#11161C;
+  --canvas:#11161C; --panel:#181F27; --raised:#202933; --ink:#E1E6EB; --muted:#9EAAB6; --faint:#73808E;
+  --line:#34404C; --line-soft:#2A343F; --green-ink:#74D19D; --green-wash:#17392A; --warn:#F0B083; --warn-wash:#3A2618;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -23,15 +32,28 @@ button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* pohyb */
+@property --top{syntax:"<length>";inherits:true;initial-value:60px}
+@property --strip{syntax:"<length>";inherits:true;initial-value:48px}
+@property --side{syntax:"<length>";inherits:true;initial-value:320px}
+@property --queue{syntax:"<length>";inherits:true;initial-value:420px}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+:root.swap *{transition:none!important}
+:root.easing{transition:--top .35s var(--ease),--strip .35s var(--ease),--side .35s var(--ease),--queue .35s var(--ease)}
+.tb,.tab,.row,.tile,.chip,.seg button,.st-btn,.input,.info-i,.pop button,.pop .check,.grip::after{transition:background-color .18s,border-color .18s,color .18s,opacity .18s,transform .18s var(--ease)}
+.tb:active,.chip:active,.seg button:active,.st-btn:active{transform:scale(.97)}
+.tile:active{transform:scale(.985)}
+
 /* toolbar */
-.toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-.tb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--raised);font-weight:500;white-space:nowrap}
+.toolbar{position:relative;display:flex;align-items:center;gap:8px;height:calc(var(--top) + 1px);flex:none;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tb{display:inline-flex;align-items:center;gap:8px;height:clamp(32px,calc(var(--top) - 24px),48px);padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--raised);font-weight:500;white-space:nowrap}
 .tb:hover{border-color:var(--faint)}
 .tb svg{width:16px;height:16px;flex:none}
 .tb.go{background:var(--green);border-color:var(--green);color:#fff;padding:0 18px 0 14px}
 .tb.go:hover{background:var(--green-hover)}
-.tb.go.stop{background:var(--ink);border-color:var(--ink)}
-.tb .count{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.tb.go.stop{background:var(--inv);border-color:var(--inv)}
+.tb .count{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--on-ink);font-size:12px;display:grid;place-items:center;padding:0 6px}
 .tb .count:empty{display:none}
 .srcname{margin-left:12px;min-width:0;display:flex;flex-direction:column}
 .srcname b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -40,16 +62,15 @@ button{cursor:pointer;background:none;border:0}
 .wrapgo{position:relative}
 
 /* tabs */
-.tabs{display:flex;gap:4px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs{display:flex;gap:4px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow:auto hidden}
 .tab{position:relative;padding:12px 14px 11px;color:var(--muted);font-weight:500;white-space:nowrap}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected=true]{color:var(--ink)}
-.tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
-.tab small{margin-left:6px;color:var(--faint);font-weight:400}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--ink);border-radius:2px}
 
 /* view */
 main{flex:1;min-height:0;overflow:auto;padding:16px}
-.split{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start;max-width:1400px;margin:0 auto}
+.split{position:relative;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:16px;align-items:start;max-width:1400px;margin:0 auto}
 .panel{background:var(--raised);border:1px solid var(--line);border-radius:var(--r-panel)}
 .panel-h{padding:14px 16px 10px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
 .panel-h span:not(.info-i){font-weight:400;color:var(--muted);font-size:13px;margin-left:auto}
@@ -60,7 +81,6 @@ main{flex:1;min-height:0;overflow:auto;padding:16px}
 .row[aria-current=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--green)}
 .row b{font-weight:500}
 .row span{font-size:13px;color:var(--muted)}
-.row.off span{color:var(--faint)}
 .row .lead{display:flex;align-items:center;gap:10px;width:100%}
 .detail{padding:20px 24px 28px}
 .detail h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
@@ -79,14 +99,24 @@ dl.info dd{text-align:right;font-weight:500}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px;background:var(--panel);flex-wrap:wrap}
 .seg button{padding:6px 14px;border-radius:4px;color:var(--muted);font-weight:500}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+/* zvýraznění výběru je samostatná vrstva, aby se mohla posunout z předchozí volby */
+.seg button,.chip,.tile{position:relative;isolation:isolate}
+.seg button,.chip{z-index:1}
+.seg button[aria-pressed=true]{z-index:0}
+.chip[aria-pressed=true],.tile[aria-pressed=true]{z-index:2}
+:is(.seg button,.chip,.tile)[aria-pressed=true]::before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;border-radius:4px;pointer-events:none}
+.seg button[aria-pressed=true]::before{background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+.chip[aria-pressed=true]::before{background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tile[aria-pressed=true]::before{border-radius:5px;box-shadow:0 0 0 1px var(--green),inset 0 0 0 1px var(--green)}
 .seg button:disabled{color:var(--faint);opacity:.55;cursor:not-allowed}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tiles.one{grid-template-columns:minmax(0,420px)}
 .tile{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--raised);display:flex;flex-direction:column;gap:2px}
 .tile:hover{border-color:var(--faint)}
 .tile b{font-weight:600}
 .tile span{font-size:12px;color:var(--muted)}
-.tile[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#FBFEFC}
+.tile[aria-pressed=true]{background:light-dark(#FBFEFC,#1D2C2A)}
 .tile:disabled{opacity:.45;cursor:not-allowed}
 .tile b{display:flex;align-items:center}
 .load{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;font-size:11px;color:var(--muted)}
@@ -98,7 +128,7 @@ dl.info dd{text-align:right;font-weight:500}
 .group{margin-top:20px}
 .group-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .group-h b{font-weight:600}
-.group-h span{font-size:13px;color:var(--muted)}
+.group-h span:not(.info-i){font-size:13px;color:var(--muted)}
 .dev{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--green-ink);background:var(--green-wash);padding:1px 8px;border-radius:var(--r-chip)}
 .dev.no{color:var(--muted);background:var(--canvas)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
@@ -112,19 +142,37 @@ dl.info dd{text-align:right;font-weight:500}
 select.input{padding-right:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:5px 12px;border:1px solid var(--line);border-radius:var(--r-chip);background:var(--raised);font-size:13px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true]{color:var(--on-ink)}
 
-/* slider */
+/* zaškrtávátko */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;border:1.5px solid var(--faint);border-radius:4px;background:var(--raised);cursor:pointer;transition:background-color .18s,border-color .18s}
+input[type=checkbox]::before{content:"";width:11px;height:11px;background:#fff;clip-path:polygon(14% 47%,4% 58%,38% 90%,97% 22%,86% 12%,37% 68%);transform:scale(0);transition:transform .28s var(--ease)}
+input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+input[type=checkbox]:checked::before{transform:none}
+input[type=checkbox]:disabled{cursor:not-allowed}
+
+/* sluníčko a měsíček: zaškrtávátko vypadá jako přepínač, ikony leží nad ním */
+#popSet .sw{position:relative;align-items:center;justify-content:space-between}
+.sw input{width:60px;height:30px;margin:0;border:1px solid var(--line);border-radius:var(--r-ctl);place-items:center start;padding:2px}
+.sw input,.sw input:checked{background:var(--canvas);border-color:var(--line)}
+.sw input::before{width:27px;height:24px;border-radius:4px;background:var(--raised);box-shadow:0 0 0 1px var(--line);clip-path:none;transform:none}
+.sw input:checked::before{transform:translateX(27px)}
+.sw svg{position:absolute;right:46px;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sw svg:last-child{right:16px}
+.sw input:not(:checked)+svg,.sw input:checked~svg:last-child{stroke:var(--ink)}
+
+/* slider: --v je skutečná hodnota, --p ji plynule dohání */
+.slider,.scrub{container-type:inline-size}
 .slider{max-width:560px}
 .slider-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .slider-top b{font-weight:600;font-size:22px;font-stretch:80%}
 .slider-top span{color:var(--muted);font-size:13px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;transition:--p .28s var(--ease)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) calc(var(--p)*100%),var(--line) calc(var(--p)*100%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--raised);border:2px solid var(--ink);margin-top:-7px}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--raised);border:2px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--raised);border:2px solid var(--ink);margin-top:-7px;transform:translateX(calc((var(--p) - var(--v))*(100cqw - 20px)))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--raised);border:2px solid var(--ink);transform:translateX(calc((var(--p) - var(--v))*(100cqw - 20px)))}
 input[type=range]:disabled{opacity:.4}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:2px}
@@ -142,8 +190,14 @@ input[type=range]:disabled{opacity:.4}
 .scrub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .compare{position:relative;aspect-ratio:16/9;border-radius:var(--r-ctl);overflow:hidden;background:#0E1319;max-width:640px}
 .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.compare .after{clip-path:inset(0 0 0 50%)}
-.compare .line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;margin-left:-1px}
+.compare .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--c))}
+.compare .line{position:absolute;top:0;bottom:0;left:var(--c);width:2px;background:#fff;margin-left:-1px;pointer-events:none}
+.compare .line::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;transform:translate(-50%,-50%);border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2318212C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 4.500L2 8l3.500 3.500M10.500 4.500L14 8l-3.500 3.500'/%3E%3C/svg%3E") center/16px no-repeat}
+.compare:has(:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+#cmp{position:absolute;inset:0;height:100%;opacity:0;cursor:ew-resize}
+#cmp::-webkit-slider-runnable-track{height:100%}
+#cmp::-webkit-slider-thumb{width:2px;height:100%;margin:0;border:0;transform:none}
+#cmp::-moz-range-thumb{width:2px;border:0;transform:none}
 .compare .lab{position:absolute;top:10px;font-size:12px;color:#fff;background:rgba(14,19,25,.7);padding:2px 8px;border-radius:var(--r-chip)}
 
 /* dimension diagram */
@@ -167,33 +221,45 @@ input[type=range]:disabled{opacity:.4}
 .trk .t{display:flex;flex-direction:column;min-width:0}
 .empty{padding:18px 16px;color:var(--muted);font-size:13px}
 
+/* titulky */
+.get{display:grid;gap:10px;max-width:560px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--panel)}
+.get ol{display:grid;gap:10px;padding-left:20px}
+.get a,.keyrow a{color:var(--green-ink);font-weight:500}
+.get .field{margin-top:6px}.get .input{flex:1}
+.get .field button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--raised);font-weight:500;white-space:nowrap}
+.keyrow{display:grid;gap:12px;max-width:560px}
+.keyrow label{display:grid;gap:6px;font-weight:500}
+.talk{display:grid;gap:10px;max-width:560px}
+.talk>div{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+
 /* status bar */
 .barwrap{position:fixed;left:0;right:0;bottom:0;z-index:15;padding-top:12px}
-.status{background:var(--ink);color:#E8ECF0;display:grid;grid-template-columns:auto 1fr auto auto;gap:20px;align-items:center;padding:12px 16px;max-height:260px;overflow:hidden;transition:max-height .28s ease,padding .28s ease}
+.status{background:var(--bar);color:#E8ECF0;display:grid;grid-template-columns:auto 1fr auto auto;gap:20px;align-items:center;padding:12px 16px;max-height:260px;overflow:hidden;transition:max-height .28s ease,padding .28s ease}
 .status>*{transition:opacity .2s .08s}
 .barwrap.collapsed .status{max-height:5px;padding-top:0;padding-bottom:0}
 .barwrap.collapsed .status>*{opacity:0;transition:opacity .1s}
 .barwrap.collapsed:hover .status,.barwrap.collapsed:focus-within .status{max-height:260px;padding-top:12px;padding-bottom:12px}
 .barwrap.collapsed:hover .status>*,.barwrap.collapsed:focus-within .status>*{opacity:1}
 main{padding-bottom:32px}
-body.bar-open main{padding-bottom:100px}
+body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 .pin{display:inline-flex;align-items:center;gap:6px}
 .pin svg{width:14px;height:14px}
-.pin[aria-pressed=true]{background:#E8ECF0;color:var(--ink);border-color:#E8ECF0}
+.pin[aria-pressed=true]{background:light-dark(#E8ECF0,#34404C);color:light-dark(#18212C,#E8ECF0);border-color:light-dark(#E8ECF0,#34404C)}
 .info-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--faint);color:var(--muted);font-size:10px;font-weight:700;font-style:normal;line-height:1;margin-left:6px;vertical-align:1px;cursor:help;flex:none;font-stretch:100%}
-.info-i:hover,.info-i:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
+.info-i:hover,.info-i:focus-visible{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .status .info-i{border-color:#4A5664;color:#9AA6B3}
-.status .info-i:hover{background:#E8ECF0;color:var(--ink);border-color:#E8ECF0}
-#tip{position:fixed;z-index:50;max-width:280px;background:var(--ink);color:#F1F3F5;font-size:13px;line-height:1.45;padding:8px 12px;border-radius:var(--r-ctl);box-shadow:0 8px 24px rgba(24,33,44,.2);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.status .info-i:hover{background:#E8ECF0;color:#18212C;border-color:#E8ECF0}
+#tip{position:fixed;z-index:50;max-width:280px;background:var(--inv);color:#F1F3F5;font-size:13px;line-height:1.45;padding:8px 12px;border-radius:var(--r-ctl);box-shadow:0 8px 24px rgba(24,33,44,.2);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
 #tip.show{opacity:1;transform:none}
 .st-left{display:flex;flex-direction:column;min-width:150px}
 .st-left b{font-weight:600}
 .st-left span{font-size:12px;color:#9AA6B3}
-.strip{position:relative;height:48px;display:flex;border-radius:4px;overflow:hidden;background:#0E1319;min-width:0}
+.strip{position:relative;height:var(--strip);display:flex;border-radius:4px;overflow:hidden;background:#0E1319;min-width:0}
 .strip img{flex:1;min-width:0;height:100%;object-fit:cover;filter:grayscale(1) brightness(.45);transition:filter .5s}
 .strip img.lit{filter:none}
-.strip .head{position:absolute;top:0;bottom:0;width:2px;background:var(--green);left:0;box-shadow:0 0 0 1px rgba(0,0,0,.3);transition:left .12s linear}
-.strip .pct{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:700;font-stretch:75%;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.strip .head{position:absolute;top:0;bottom:0;left:0;width:0;border:solid var(--green);border-width:0 2px 8px 0;transition:width .12s linear}
+.strip .pct{position:absolute;left:0;top:50%;padding:0 10px;white-space:nowrap;transform:translate(-100%,-50%);transition:left .12s linear,transform .28s var(--ease);font-size:26px;font-weight:700;font-stretch:75%;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.strip .pct.start{transform:translate(0,-50%)}
 .stats{display:flex;gap:22px}
 .stat{display:flex;flex-direction:column;align-items:flex-end}
 .stat b{font-size:22px;font-weight:600;font-stretch:75%;line-height:1.1}
@@ -202,9 +268,61 @@ body.bar-open main{padding-bottom:100px}
 .st-btn:hover{border-color:#6B7887}
 
 /* popover + drawer */
-.pop{position:absolute;top:52px;left:16px;z-index:20;width:360px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:0 12px 32px rgba(24,33,44,.14);padding:6px;display:none}
-.pop.open{display:block;animation:pop .16s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.pop{position:absolute;top:calc(var(--top) - 8px);left:16px;z-index:20;width:360px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:0 12px 32px rgba(24,33,44,.14);padding:6px;display:none;
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .22s var(--ease),display .22s allow-discrete}
+.pop.open{display:block;opacity:1;transform:none;pointer-events:auto}
+@starting-style{.pop.open{opacity:0;transform:translateY(-6px)}}
+#popAdd{top:calc(100% + 6px);left:0;width:300px;max-height:70vh;overflow:auto}
+#popAdd span{display:block;overflow-wrap:anywhere}
+#popAdd .check{padding:8px 10px;border-radius:var(--r-ctl)}
+#popAdd .check:hover{background:var(--panel)}
+#popAdd .tb{height:36px;justify-content:center;align-items:center;width:calc(100% - 8px);margin:6px 4px 4px;padding:0}
+#popAdd .tb.go:hover{background:var(--green-hover)}
+#popAdd .tb:disabled{opacity:.45;cursor:not-allowed}
+#popSet{left:auto;right:16px;width:260px}
+#popSet .ph{display:flex;align-items:center}
+#popSet .check{padding:8px 10px;border-radius:var(--r-ctl)}
+#popSet .check:hover{background:var(--panel)}
+.tb.ico{width:34px;height:34px;padding:0;justify-content:center;flex:none}
+#btnSet{padding:0;width:clamp(32px,calc(var(--top) - 24px),48px);justify-content:center}
+
+/* presety */
+#popPre{left:auto;right:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto}
+#popPre .ph{display:flex;align-items:center}
+#popPre .pre{padding:4px 4px 10px;border-bottom:1px solid var(--line-soft);margin-bottom:4px}
+#popPre .pre-h{display:flex;align-items:center}
+#popPre .pre-h button{padding:8px 6px;min-width:0}
+#popPre .pre-h b{overflow-wrap:anywhere}
+#popPre .pre-h .del{width:auto;flex:none;color:var(--muted);font-size:13px}
+#popPre .chips{padding:0 6px}
+#popPre .chip{width:auto;padding:5px 12px;border-radius:var(--r-chip)}
+#popPre .chip:not([aria-pressed=true]):hover{background:var(--panel)}
+#popPre .chip::before{transition:opacity .18s}
+@starting-style{#popPre .chip[aria-pressed=true]::before{opacity:0}}
+#popPre .input{width:calc(100% - 12px);margin:4px 6px 6px}
+#popPre .check{padding:8px 10px;border-radius:var(--r-ctl)}
+#popPre .check:hover{background:var(--panel)}
+#popPre .tb{height:36px;width:calc(100% - 12px);margin:6px;padding:0;justify-content:center;align-items:center}
+#popPre .tb.go:hover{background:var(--green-hover)}
+#popPre .tb:disabled{opacity:.45;cursor:not-allowed}
+
+/* úchyty pro změnu velikosti */
+.grip{position:absolute;z-index:16;display:none;touch-action:none}
+.grip::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--faint)}
+.grip:hover::after,.grip:focus-visible::after,.grip.drag::after{background:var(--green)}
+.grip.y{left:0;right:0;height:10px;cursor:row-resize}
+.grip.y::after{width:36px;height:3px}
+.grip.x{top:0;bottom:0;width:10px;cursor:col-resize}
+.grip.x::after{width:3px;height:36px}
+.grip[data-grip=top]{bottom:-5px}
+.grip[data-grip=bottom]{top:7px}
+.grip[data-grip=side]{left:calc(var(--side) + 3px)}
+.grip[data-grip=queue]{left:-5px}
+body.grip-top .grip[data-grip=top],body.grip-bottom .grip[data-grip=bottom],body.grip-side .grip[data-grip=side],body.grip-queue .grip[data-grip=queue]{display:block}
+.barwrap.collapsed:not(:hover):not(:focus-within) .grip{opacity:0}
+.drawer:not(.open) .grip{display:none!important}
+body.hide-tips .info-i:not(#popSet .info-i),body.hide-load .load{display:none}
+body.dragging{user-select:none}
 .pop button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:10px;border-radius:var(--r-ctl)}
 .pop button:hover{background:var(--panel)}
 .pop svg{width:18px;height:18px;flex:none;margin-top:1px}
@@ -212,33 +330,47 @@ body.bar-open main{padding-bottom:100px}
 .pop span{font-size:12px;color:var(--muted)}
 .pop hr{border:0;border-top:1px solid var(--line-soft);margin:6px 4px}
 .pop .ph{font-size:12px;color:var(--muted);padding:6px 10px 2px}
-.scrim{position:fixed;inset:0;background:rgba(24,33,44,.25);z-index:30;display:none}
-.scrim.open{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--raised);z-index:31;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s ease-out;display:flex;flex-direction:column}
+.scrim{position:fixed;inset:0;background:light-dark(rgba(24,33,44,.25),rgba(0,0,0,.5));z-index:30;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(var(--queue),100%);background:var(--raised);z-index:31;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .38s var(--ease);display:flex;flex-direction:column}
 .drawer.open{transform:none}
 .drawer-h{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line-soft)}
 .drawer-h h2{font-size:18px;font-weight:600}
 .drawer-h button{margin-left:auto;padding:6px 10px;border-radius:var(--r-ctl);color:var(--muted)}
 .drawer-h button:hover{background:var(--panel)}
 .qlist{flex:1;overflow:auto;padding:8px 10px}
-.qi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 8px;border-bottom:1px solid var(--line-soft)}
+.qdel{padding:6px 8px;border-radius:var(--r-ctl);color:var(--muted);font-size:13px;transition:background-color .18s,color .18s}
+.qdel:hover{background:var(--panel);color:var(--ink)}
+.qi .qdel{grid-row:1/span 2;grid-column:3;align-self:center}
+#qClear{margin:10px 18px 16px;border:1px solid var(--line);height:36px}
+#qClear[hidden]{display:none}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;padding:12px 8px;border-bottom:1px solid var(--line-soft)}
 .qi b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qi span{font-size:12px;color:var(--muted)}
 .qi em{font-style:normal;font-size:12px;grid-row:span 2;align-self:center;padding:2px 8px;border-radius:var(--r-chip);background:var(--canvas);color:var(--muted)}
 .qi em.run{background:var(--green-wash);color:var(--green-ink)}
-.qi em.done{background:var(--ink);color:#fff}
-.qbar{grid-column:span 2;height:3px;background:var(--line-soft);border-radius:2px;margin-top:6px;overflow:hidden}
+.qi em.done{background:var(--ink);color:var(--on-ink)}
+.qbar{grid-column:1/-1;height:3px;background:var(--line-soft);border-radius:2px;margin-top:6px;overflow:hidden}
 .qbar div{height:100%;background:var(--green)}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r-ctl);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40}
+.toast{position:fixed;left:50%;bottom:calc(var(--strip) + 48px);transform:translateX(-50%) translateY(8px);background:var(--inv);color:#fff;padding:10px 16px;border-radius:var(--r-ctl);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
 @media (max-width:900px){
   .split{grid-template-columns:1fr}
-  .status{grid-template-columns:1fr}
-  body.bar-open main{padding-bottom:200px}
-  .stats{justify-content:space-between}
+  .grip{display:none!important}
+  .status{grid-template-columns:1fr auto auto;gap:8px 16px;padding:8px 16px}
+  .strip{grid-area:2/1/auto/-1;height:26px}
+  .strip .pct{font-size:18px}
+  .stat b{font-size:18px}
+  #pinLbl{display:none}
+  body.bar-open main{padding-bottom:120px}
   .srcname{display:none}
-  .tb .lbl{display:none}
+  .tb:not(.ask) .lbl{display:none}
+}
+@media (max-width:620px){
+  .status{grid-template-columns:1fr auto}
+  .stats{grid-area:3/1/auto/-1;justify-content:space-between}
+  body.bar-open main{padding-bottom:170px}
 }
 </style>
 </head>
@@ -251,28 +383,38 @@ body.bar-open main{padding-bottom:100px}
       <span class="lbl">Zdroj</span>
     </button>
   </div>
-  <button class="tb" id="btnAdd" title="Ctrl+B">
+  <div class="wrapgo">
+  <button class="tb" id="btnAdd" title="Ctrl+B" aria-haspopup="menu" aria-expanded="false">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h8M2 8h8M2 12h5M12 9v5M9.5 11.5h5"/></svg>
     <span class="lbl">Přidat do fronty</span>
   </button>
+  <div class="pop" id="popAdd"></div>
+  </div>
   <button class="tb go" id="btnGo" title="Ctrl+Enter">
     <svg viewBox="0 0 16 16" fill="currentColor" id="goIco"><path d="M4 2.5v11l9-5.5z"/></svg>
     <span class="lbl" id="goLbl">Začít kódovat</span>
   </button>
   <div class="srcname"><b id="srcName"></b><span id="srcMeta"></span></div>
   <div class="spacer"></div>
+  <button class="tb" id="btnPre" aria-haspopup="dialog" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 2h8v12l-4-3-4 3z"/></svg>
+    <span class="lbl">Presety</span>
+  </button>
   <button class="tb" id="btnQueue">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2.5" width="12" height="3" rx="1"/><rect x="2" y="6.5" width="12" height="3" rx="1"/><rect x="2" y="10.5" width="12" height="3" rx="1"/></svg>
     <span class="lbl">Fronta</span><span class="count" id="qCount"></span>
   </button>
+  <button class="tb" id="btnSet" aria-label="Nastavení" title="Nastavení" aria-haspopup="dialog" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="4.2"/><circle cx="8" cy="8" r="1.3"/><path stroke-width="2.2" d="M8 1v2.4M8 12.600v2.400M1 8h2.400M12.600 8H15M3.050 3.050l1.700 1.700M11.250 11.250l1.700 1.700M3.050 12.950l1.700-1.700M11.250 4.750l1.700-1.700"/></svg>
+  </button>
+  <div class="pop" id="popSet" role="dialog" aria-label="Nastavení"></div>
+  <div class="pop" id="popPre" role="dialog" aria-label="Presety"></div>
+  <div class="grip y" data-grip="top"></div>
 
   <div class="pop" id="pop" role="menu">
-    <button data-src-action="file"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2h7l3 3v11H4z"/><path d="M11 2v3h3"/></svg><div><b>Otevřít soubor</b><span>Jedno video. Můžeš ho sem i přetáhnout.</span></div></button>
-    <button data-src-action="folder"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5v9a1 1 0 001 1h12a1 1 0 001-1V7a1 1 0 00-1-1H9L7.5 4H3a1 1 0 00-1 1z"/></svg><div><b>Otevřít složku</b><span>Všechna videa ve složce půjdou do fronty se stejným nastavením.</span></div></button>
+    <button data-src-action="file"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 2h7l3 3v11H4z"/><path d="M11 2v3h3"/></svg><div><b>Otevřít soubor</b><span>Jedno nebo víc videí. Můžeš je sem i přetáhnout.</span></div></button>
+    <button data-src-action="folder"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5v9a1 1 0 001 1h12a1 1 0 001-1V7a1 1 0 00-1-1H9L7.5 4H3a1 1 0 00-1 1z"/></svg><div><b>Otevřít složku</b><span>Vybere všechna videa ve složce.</span></div></button>
     <button data-src-action="disc"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="7"/><circle cx="9" cy="9" r="2"/></svg><div><b>DVD nebo Blu-ray</b><span>Načte disk v mechanice nebo složku VIDEO_TS / BDMV.</span></div></button>
-    <hr>
-    <div class="ph">Naposledy otevřené</div>
-    <div id="recent"></div>
   </div>
 </header>
 
@@ -280,7 +422,7 @@ body.bar-open main{padding-bottom:100px}
 
 <main id="view"></main>
 
-<div class="barwrap collapsed" id="barwrap"><footer class="status" aria-live="polite">
+<div class="barwrap collapsed" id="barwrap"><div class="grip y" data-grip="bottom"></div><footer class="status" aria-live="polite">
   <div class="st-left"><b id="stTitle">Připraveno</b><span id="stSub"></span></div>
   <div class="strip" id="strip"><div class="head" id="head"></div><div class="pct" id="pct"></div></div>
   <div class="stats" id="stats"></div>
@@ -290,8 +432,10 @@ body.bar-open main{padding-bottom:100px}
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Fronta">
+  <div class="grip x" data-grip="queue"></div>
   <div class="drawer-h"><h2>Fronta</h2><button id="closeQ">Zavřít</button></div>
   <div class="qlist" id="qlist"></div>
+  <button class="qdel" id="qClear" hidden>Smazat celou frontu</button>
 </aside>
 <div class="toast" id="toast"></div>
 
@@ -402,11 +546,13 @@ const MIX=[['Mono',1],['Stereo',2],['Dolby Pro Logic II',2],['5.1',6],['7.1',8]]
 const RATES=['Auto','44,1 kHz','48 kHz','96 kHz'];
 
 /* ---------- state ---------- */
-const S={tab:'basic',src:0,sel:{video:'codec',dims:'resize',filters:'denoise',audio:0},
+const S={tab:'basic',src:0,picked:[0,1,2], // videa vybraná u zdroje, první je to, které se nastavuje
+  sel:{video:'codec',dims:'resize',filters:'denoise',audio:0,subs:'engine'},
+  t:{keep:'copy',engine:'off',lang:'Auto',who:'yes',count:'Auto',mark:'name',dest:'track',url:''},names:[],dir:'~/Videa/Export/',names2:{},
   fmt:'mp4',meta:true,web:true,chap:true,
   d:{crop:'auto',cropv:[0,0,0,0],mode:'down',limit:1080,method:'lanczos',ana:'auto',keep:true},
   f:{}, v:{codec:'x265',fps:0,fpsMode:'Proměnná',qmode:'rf',rf:24,br:4000,twopass:false,speed:4,profile:'Auto',level:'Auto',tune:'Žádné',depth:8,hdr:'keep',tonemap:'Hable',h10p:true,dv:true},
-  a:[], q:[], enc:null, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
+  a:[], q:[], enc:null, cmp:50, scrubT:0, pinned:localStorage.getItem('hbm-pin')==='1'};
 FILTERS.forEach(f=>S.f[f.id]={model:'off',level:1,tune:0});
 S.f.denoise={model:'nlmeans',level:1,tune:0};
 
@@ -415,7 +561,7 @@ function loadSource(i){
   S.d.cropv=[...s.crop];
   S.d.mode=s.h>1080?'down':'keep'; S.d.limit=1080;
   S.a=s.audio.map((t,k)=>({on:k===0,enc:k===0?'aac':'copy',br:160,mix:t.ch>=2?'Stereo':'Mono',rate:'Auto',gain:0,drc:0}));
-  S.sel.audio=0; S.scrubT=Math.round(s.dur*.25);
+  S.names=[];S.sel.audio=0; S.scrubT=Math.round(s.dur*.25);
   S.v.depth=s.hdr!=='SDR'?10:8; S.v.hdr='keep';
 }
 const src=()=>SOURCES[S.src];
@@ -426,15 +572,19 @@ const cz=(n,d=0)=>n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFract
 const tc=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s/60|0)%60,x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
 const dur=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.round(s/60);return m<60?m+' min':(m/60|0)+' h '+(m%60)+' min'};
 const size=kb=>kb>1e6?cz(kb/1e6,1)+' GB':cz(Math.max(1,kb/1e3))+' MB';
-const pctVar=(v,min,max)=>`--p:${(v-min)/(max-min)*100}%`;
+const videa=n=>n+(n===1?' video':n<5?' videa':' videí');
+const pctVar=(v,min,max)=>{const p=(v-min)/(max-min);return `--p:${p};--v:${p}`};
 const TIPS={
+ 'subsrc':'Co udělat s titulky, které už video má. Vypálené jsou součástí obrazu a nejdou vypnout.',
+ 'asr':'Vytvoří titulky z mluveného slova. V počítači to běží bez internetu, model si ale jednou musíš stáhnout.',
+ 'who':'Rozliší hlasy a označí, kdo co říká. V počítači to dělá model pyannote Community-1. Jména doplníš sám, program je nezná.',
+ 'subdest':'Stopu ve videu jde při přehrávání vypnout. Soubor SRT je samostatný. Vypálené titulky vypnout nejdou.',
+ 'apikey':'Něco jako heslo, podle kterého služba pozná, že jsi to ty. Vytvoříš ho na jejím webu ve svém účtu. Nikomu ho neposílej. V maketě se neukládá, po obnovení stránky zmizí.',
  'O videu':'Co HandBrake zjistil o zdrojovém souboru. Jen pro čtení.',
- 'Výstup':'Do jakého souboru se video uloží a co se do něj přenese.',
  'Kontejner':'Obal souboru, ve kterém je uložené video, zvuk a titulky. Například MP4 nebo MKV.',
  'Délka':'Celková délka videa.',
  'Rozlišení':'Počet pixelů na šířku a na výšku.',
  'Snímky':'Snímková frekvence zdroje, tedy kolik snímků za sekundu video má.',
- 'Video':'Kodek, kterým je zdrojové video zakódované.',
  'Rozsah':'SDR je běžný obraz. HDR má víc jasu a barev a pro zachování potřebuje 10-bit kodek.',
  'Zvuk':'Kolik zvukových stop zdroj obsahuje, třeba různé jazyky nebo komentář.',
  'Titulky':'Počet stop s titulky ve zdroji.',
@@ -443,12 +593,9 @@ const TIPS={
  'Přenést metadata':'Zkopíruje do výstupu informace jako datum natočení, název, model kamery nebo GPS polohu.',
  'Rychlý start na webu':'Přesune hlavičku MP4 na začátek souboru, takže video v prohlížeči začne hrát dřív.',
  'Zachovat kapitoly':'Kapitoly ze zdroje zůstanou i ve výstupu.',
- 'Uložit jako':'Cesta a název výstupního souboru. Přípona se mění podle formátu.',
  'Pixely':'Kolik pixelů se ořízne z každé strany. Musí být sudé číslo.',
  'Poměr pixelů':'Poměr šířky a výšky jednoho pixelu. 1 : 1 znamená čtvercové pixely.',
  'Zachovat poměr stran':'Při změně jednoho rozměru se druhý dopočítá, aby obraz nebyl natažený.',
- 'Model':'Algoritmus odšumění. Liší se kvalitou výsledku a rychlostí.',
- 'Režim':'Způsob, jakým se filtr nebo nastavení použije.',
  'Síla':'Jak výrazně filtr zasáhne. Silnější nastavení může smazat i jemné detaily.',
  'Ladění podle obsahu':'Přizpůsobí filtr typu videa, aby nepoškodil to, co má zůstat, třeba filmové zrno.',
  'Zrcadlení':'Převrátí obraz zleva doprava.',
@@ -457,23 +604,14 @@ const TIPS={
  'Úroveň':'Omezení rozlišení a datového toku, aby video šlo přehrát na konkrétním zařízení.',
  'Ladění':'Doladí kodek pro konkrétní typ obsahu, například animaci nebo zrnitý film.',
  'Formát':'Kodek zvuku. Originál bez úprav stopu jen zkopíruje, ostatní ji překódují.',
- 'Kanály':'Počet zvukových kanálů. Mono je jeden, stereo dva, 5.1 je prostorový zvuk.',
- 'Vzorkovací frekvence':'Kolikrát za sekundu se zvuk měří. 48 kHz je standard pro video.',
+ 'Kanály':'Počet zvukových kanálů. Mono je jeden, stereo dva, vhodné pro sluchátka a běžné reproduktory. Dolby Pro Logic II, 5.1 a 7.1 jsou prostorový zvuk pro domácí kino.',
+ 'Vzorkovací frekvence':'Kolikrát za sekundu se zvuk měří. Nech Auto, použije se stejná jako ve zdroji. 48 kHz je běžné pro video, 44,1 kHz pro hudbu. 96 kHz slyšitelný rozdíl nepřinese.',
  'Bitrate':'Kolik dat za sekundu zvuk zabere. Vyšší číslo zní lépe a zabere víc místa.',
  'Zesílení':'Zesílí nebo ztiší celou stopu. Příliš velké zesílení může zkreslovat.',
  'Komprese dynamiky (DRC)':'Zmenší rozdíl mezi tichými a hlasitými místy.',
  'Bitrate videa':'Průměrné množství dat za sekundu pro obraz. Určuje výslednou velikost souboru.',
  'RF':'Constant Rate Factor. Nižší číslo je lepší obraz a větší soubor. Změna o 6 zhruba zdvojnásobí nebo zpolovičí velikost.',
  'Rychlost':'Pomalejší preset najde úspornější kompresi. Rychlejší je hotový dřív, ale soubor je větší.',
- 'Zvukové stopy':'Zaškrtni stopy, které chceš ve výstupu. Kliknutím na stopu ji nastavíš.',
- 'Rozměry':'Ořez a změna rozlišení výstupního videa.',
- 'Filtry':'Úpravy obrazu, které se použijí před kódováním.',
- 'odhad velikosti':'Přibližná velikost výstupu podle aktuálního nastavení. Skutečná se může lišit podle obsahu videa.',
- 'odhad času':'Jak dlouho bude kódování přibližně trvat na tomhle počítači.',
- 'odhad fps':'Kolik snímků za sekundu by měl kodek zpracovat.',
- 'zbývá':'Odhad času do konce kódování podle průměrné rychlosti.',
- 'fps teď':'Kolik snímků za sekundu se kóduje právě teď.',
- 'fps průměr':'Průměrná rychlost od začátku kódování.',
  'Bitová hloubka':'Kolik odstínů má každá barevná složka. 8 bitů je 256 odstínů, 10 bitů 1024. 10-bit má plynulejší přechody bez pruhů a je nutný pro HDR.',
  'HDR':'HDR má větší rozsah jasu a barev. Zachovat ho jde jen v 10 bitech s kodekem H.265, AV1 nebo VP9. Jinak se převede na SDR pro běžné obrazovky.',
  'Mapování tónů':'Jak se jasný HDR obraz stlačí do rozsahu běžné obrazovky. Hable drží kontrast, Reinhard je měkčí, Mobius chrání barvy, BT.2390 je standard pro televize.',
@@ -483,11 +621,11 @@ const TIPS={
  depth:'Bitová hloubka a co se stane s HDR obrazem.',
  crop:'Odřízne černé pruhy kolem obrazu, aby se zbytečně nekódovaly.',
  resize:'Jestli se má rozlišení zmenšit, zvětšit, nebo zůstat stejné.',
- limit:'Maximální rozlišení výstupu při zmenšování, nebo cílové při zvětšování.',
+ limit:'Maximální rozlišení výstupu při zmenšování, nebo cílové při zvětšování. Číslo udává výšku obrazu v bodech: 1080p je Full HD, běžné pro televize a monitory.',
  method:'Algoritmus, který přepočítá pixely při změně velikosti.',
  aspect:'Poměr šířky a výšky obrazu a tvar pixelů.',
  codec:'Formát komprese videa. Určuje velikost, kvalitu, rychlost a na čem se video přehraje.',
- fps:'Počet snímků za sekundu ve výstupu.',
+ fps:'Kolik obrázků za sekundu video ukáže. Víc znamená plynulejší pohyb a větší soubor. Když nevíš, nech Jako zdroj. NTSC je norma z USA, PAL z Evropy.',
  quality:'Jak moc se video zkomprimuje.',
  speed:'Kolik času kodek stráví hledáním úspornější komprese.',
  adv:'Technické parametry kodeku. Většinou je nech na automatice.',
@@ -535,6 +673,14 @@ const HOW={
  'c:qsv_av1':['Kóduje Quick Sync v grafice Intel. AV1 umí Arc a procesory od 12. generace s grafikou Xe.',[1,2,1]],
  'c:qsv_h265':['Kóduje Quick Sync v grafice Intel, procesor skoro nezatíží.',[1,2,1]],
  'c:qsv_h264':['Kóduje Quick Sync v grafice Intel, procesor skoro nezatíží.',[1,2,1]],
+ 's:parakeet':['Model od NVIDIA. Jazyk pozná sám, česky umí. Vhodný první pokus pro evropské jazyky.',[1,2,1]],
+ 's:turbo':['Zmenšená verze modelu Whisper od OpenAI. Skoro stejně přesná, ale rychlejší.',[1,2,2]],
+ 's:whisper':['Otevřený model od OpenAI. Umí nejvíc jazyků z místních modelů, ale potřebuje kolem 10 GB paměti grafiky.',[1,3,3]],
+ 's:eleven':['Placená služba. Umí česky a rozliší až 32 mluvčích.'],
+ 's:soniox':['Placená služba. Umí česky a rozliší mluvčí.'],
+ 's:assembly':['Placená služba. Umí česky a rozliší mluvčí.'],
+ 's:deepgram':['Placená služba. Umí česky a rozliší mluvčí.'],
+ 's:server':['Tvůj vlastní počítač nebo server, na kterém běží přepis řeči.'],
  'a:copy':['Stopa se jen zkopíruje bajt po bajtu. Žádná ztráta kvality a nulová zátěž.',[1,0,1]],
  'a:aac':['Ztrátový kodek, který zahodí zvuky, jež ucho neslyší. Standard pro MP4.',[1,0,1]],
  'a:opus':['Moderní kodek, který při nízkém bitrate zní nejlépe. Ideální pro řeč i hudbu.',[1,0,1]],
@@ -545,7 +691,7 @@ const HOW={
 };
 const LOADN=['','nízká','střední','vysoká'];
 function load(arr){return `<div class="load" aria-label="Zátěž">${['CPU','GPU','RAM'].map((n,k)=>{const v=arr[k];return `<span class="l${v}" title="${n}: ${v?LOADN[v]:'nepoužívá'}"><em>${n}</em>${[1,2,3].map(x=>`<i class="${x<=v?'on':''}"></i>`).join('')}</span>`}).join('')}</div>`}
-function tileX(key){const h=HOW[key];return h?{i:I(h[0],false),l:load(h[1])}:{i:'',l:''}}
+function tileX(key){const h=HOW[key];return h?{i:I(h[0],false),l:h[1]?load(h[1]):''}:{i:'',l:''}}
 const I=(k,focus=true)=>{const t=TIPS[k]||k;return t?`<span class="info-i" data-tip="${esc(t)}" ${focus?'tabindex="0"':''} aria-label="Nápověda: ${esc(t)}">i</span>`:''};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chName=c=>c===1?'Mono':c===2?'Stereo':c===6?'5.1':c===8?'7.1':c+' kanálů';
@@ -578,7 +724,8 @@ function estimate(){
 }
 function filterSummary(f){
   const st=S.f[f.id];if(st.model==='off')return f.id==='rotate'?'Bez otočení':'Vypnuto';
-  const m=f.models.find(x=>x[0]===st.model)[1];
+  const [,l,n]=f.models.find(x=>x[0]===st.model),m=modelName(l,n);
+  if(!pro()&&f.levels)return f.levels[st.level];
   return f.levels?`${m}, ${f.levels[st.level].toLowerCase()}`:m;
 }
 function slider({id,min,max,step=1,val,label,value,ends,ticks,disabled,tip}){
@@ -587,23 +734,70 @@ function slider({id,min,max,step=1,val,label,value,ends,ticks,disabled,tip}){
   ${ends?`<div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>`:''}
   ${ticks?`<div class="ticks">${ticks.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</div>`;
 }
-const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(o=>{const [v,l,dis]=Array.isArray(o)?o:[o,o];return `<button data-set="${name}" data-val="${esc(v)}" aria-pressed="${String(v)===String(cur)}" ${dis?'disabled':''}>${l}</button>`}).join('')}</div>`;
+// vysvětlení jednotlivých voleb v přepínačích, klíč je „nastavení:hodnota“
+const OPT={
+ 'fmt:mp4':'Nejběžnější druh souboru. Přehraje ho skoro všechno: telefon, televize i prohlížeč. Když nevíš, vyber tenhle.',
+ 'fmt:mkv':'Unese víc zvukových stop a titulků najednou. Hodí se na archiv, ale některé televize a telefony ho nepřehrají.',
+ 'fmt:webm':'Soubor určený pro webové stránky. Mimo prohlížeč ho neumí všechno.',
+ 'crop:auto':'Program sám najde černé pruhy a odřízne je.',
+ 'crop:cons':'Odřízne o trochu méně, aby nezmizel kousek obrazu.',
+ 'crop:none':'Obraz zůstane celý i s černými pruhy.',
+ 'crop:custom':'Zadáš sám, kolik se má z každé strany odříznout.',
+ 'ana:auto':'Obraz bude vypadat stejně široký jako ve zdroji. Když nevíš, nech tohle.',
+ 'ana:none':'Každý bod obrazu bude čtverec. Hodí se pro stará DVD, která se jinde přehrávají roztažená.',
+ 'ana:custom':'Tvar bodu zadáš čísly. Jen když je obraz roztažený a automatika nepomohla.',
+ 'fpsMode:Proměnná':'Počet snímků se může během videa měnit, jako u záznamu z telefonu. Nejvěrnější zdroji.',
+ 'fpsMode:Konstantní':'Počet snímků je pořád stejný. Vyber, když se při střihu nebo přehrávání rozchází zvuk s obrazem.',
+ 'fpsMode:Špičková':'Počet snímků se může měnit, ale nikdy nepřekročí zvolené číslo.',
+ 'qmode:rf':'Obraz bude všude stejně pěkný, velikost souboru vyjde podle videa. Pro většinu lidí nejlepší volba.',
+ 'qmode:br':'Určíš, kolik dat za sekundu video zabere. Hodí se, když se soubor musí vejít do určité velikosti.',
+ 'depth:8':'Běžné barvy. Přehraje se všude.',
+ 'depth:10':'Jemnější přechody barev, třeba na obloze nejsou vidět pruhy. Starší zařízení ho nemusí přehrát.',
+ 't-keep:no':'Titulky ze zdroje ve výsledném videu nebudou.',
+ 't-keep:copy':'Titulky zůstanou součástí videa a v přehrávači je zapneš nebo vypneš.',
+ 't-keep:burn':'Text se nakreslí přímo do obrazu. Uvidíš ho všude, ale už nikdy nepůjde vypnout.',
+ 't-who:yes':'Program pozná, že mluví někdo jiný, a u titulků to označí.',
+ 't-who:no':'Titulky budou jen text, bez označení, kdo ho říká.',
+ 't-mark:name':'Před větou bude jméno, třeba „Katka: Ahoj“.',
+ 't-mark:color':'Každý člověk má jinou barvu textu. Některé přehrávače barvy neukážou.',
+ 't-dest:track':'Titulky budou uvnitř videa, takže máš jen jeden soubor. V přehrávači je zapneš nebo vypneš, stejně jako na DVD.',
+ 't-dest:srt':'Vedle videa vznikne malý textový soubor s titulky. Otevřeš a opravíš ho i v Poznámkovém bloku a jde nahrát třeba na YouTube. Musí zůstat ve stejné složce a jmenovat se jako video.',
+ 't-dest:burn':'Text se nakreslí přímo do obrazu. Uvidíš ho všude, třeba i na sociálních sítích, ale už nikdy nepůjde vypnout ani opravit.',
+};
+const optTip=(name,v)=>OPT[name+':'+v]?I(OPT[name+':'+v],false):'';
+const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(o=>{const [v,l,dis]=Array.isArray(o)?o:[o,o];return `<button data-set="${name}" data-val="${esc(v)}" aria-pressed="${String(v)===String(cur)}" ${dis?'disabled':''}>${l}${optTip(name,v)}</button>`}).join('')}</div>`;
 const rowsHTML=(rows,cur,key)=>rows.map(r=>`<button class="row ${r.off?'off':''}" data-sel="${key}" data-val="${r.id}" aria-current="${String(r.id)===String(cur)}"><b>${r.label}${I(r.tip||r.id,false)}</b><span>${r.value}</span></button>`).join('');
 
+/* ---------- profesionální režim ---------- */
+// vypnutý schová technické volby (pro:true), ale jen dokud jsou na výchozí hodnotě, a čísla nahradí slovy
+const pro=()=>UI.pro!==false;
+function simple(rows,key){const r=rows.filter(x=>pro()||!x.pro);if(!r.some(x=>x.id===S.sel[key]))S.sel[key]=r[0].id;return r}
+const modelName=(l,n)=>pro()||!n||['Jen barevný šum','BT.709','BT.2020'].includes(l)?l:n;
+const qualityName=()=>{const [mn,mx,def]=codec().rf,d=(S.v.rf-def)*51/(mx-mn);return d<-8?'Skoro jako originál':d<-3?'Výborná':d<=3?'Dobrá':d<=9?'Slabší':'Nízká'};
+function speedName(){const {labels,def}=SPEED[codec().sp],d=S.v.speed-def;
+  if(pro())return labels[S.v.speed];
+  return !d?'Střední':d<0?(-d/def>.5?'Velmi pomalá':'Pomalá'):d/(labels.length-1-def)>.5?'Velmi rychlá':'Rychlá'}
+
 /* ---------- tabs ---------- */
-const TABS=[['basic','Základ'],['dims','Rozměry'],['filters','Filtry'],['video','Video'],['audio','Audio']];
+const TABS=[['basic','Základ'],['dims','Rozměry'],['filters','Filtry'],['video','Video'],['audio','Audio'],['subs','Titulky']];
 function renderTabs(){
-  const fOn=FILTERS.filter(f=>S.f[f.id].model!=='off').length;
-  const aOn=S.a.filter(a=>a.on).length;
-  const extra={filters:fOn?fOn:'',audio:aOn+'/'+S.a.length};
-  $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="${S.tab===id}">${l}${extra[id]!==undefined&&extra[id]!==''?`<small>${extra[id]}</small>`:''}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="${S.tab===id}">${l}</button>`).join('');
 }
 
 /* ---------- basic ---------- */
+const suffix=()=>UI.named?`_${codec().name.replace('.','')}-${S.v.qmode==='rf'?S.v.rf:S.v.br+'k'}`:'';
+const outName=()=>(S.names2[S.src]||src().name.replace(/\.[^.]+$/,''))+suffix()+'.'+S.fmt;
+function setPath(v){ // přípona a kodek se doplňují samy, proto se z napsané cesty odeberou
+  const i=Math.max(v.lastIndexOf('/'),v.lastIndexOf('\\'))+1;let n=v.slice(i).trim().replace(/\.(mp4|mkv|webm)$/i,'');
+  if(suffix()&&n.endsWith(suffix()))n=n.slice(0,-suffix().length);
+  if(i)S.dir=v.slice(0,i);S.names2[S.src]=n.replace(/[<>:"|?*]/g,'')}
+async function pickDir(){
+  // shortcut: prohlížeč prozradí jen název složky, celou cestu bude znát až hotová aplikace
+  try{S.dir=window.showDirectoryPicker?(await showDirectoryPicker()).name+'/':'Hotová videa/';render()}catch{} // zavření okna bez výběru nic nemění
+}
 function viewBasic(){
   const s=src(),fmtNote={mp4:'Přehraje se skoro všude: telefony, TV, prohlížeče.',mkv:'Unese víc zvukových stop, titulků a kapitol. Ideální archiv.',webm:'Pro web. Podporuje jen video AV1 nebo VP9 a zvuk Opus.'};
   const c=codec();const bad=S.fmt==='webm'&&!['av1','vp9'].includes(c.fam);
-  const ext=S.fmt;
   return `<div class="split">
   <div style="display:flex;flex-direction:column;gap:16px">
     <section class="panel"><div class="panel-h">O videu</div>
@@ -619,7 +813,7 @@ function viewBasic(){
         <dt>Kapitoly</dt><dd>${s.chapters.length||'žádné'}</dd>
         <dt>Velikost</dt><dd>${s.size}</dd>
       </dl></section>
-    <section class="panel"><div class="panel-h">Výstup${I('Výstup')}</div>
+    <section class="panel"><div class="panel-h">Výstup</div>
       <div style="padding:0 16px 16px">
         ${seg('fmt',[['mp4','MP4'],['mkv','MKV'],['webm','WebM']],S.fmt)}
         
@@ -628,8 +822,9 @@ function viewBasic(){
         <label class="check"><input type="checkbox" data-chk="meta" ${S.meta?'checked':''}><div><b>Přenést metadata${I('Přenést metadata')}</b></div></label>
         <label class="check ${S.fmt!=='mp4'?'dis':''}"><input type="checkbox" data-chk="web" ${S.web&&S.fmt==='mp4'?'checked':''} ${S.fmt!=='mp4'?'disabled':''}><div><b>Rychlý start na webu${I('Rychlý start na webu')}</b></div></label>
         <label class="check ${!s.chapters.length?'dis':''}"><input type="checkbox" data-chk="chap" ${S.chap&&s.chapters.length?'checked':''} ${!s.chapters.length?'disabled':''}><div><b>Zachovat kapitoly${I('Zachovat kapitoly')}</b></div></label>
-        <div class="block" style="margin-top:14px"><label for="outpath">Uložit jako${I('Uložit jako')}</label>
-          <input class="input" id="outpath" style="width:100%" value="~/Videa/Export/${esc(s.name.replace(/\.[^.]+$/,''))}.${ext}"></div>
+        <div class="block" style="margin-top:14px"><label for="outpath">Uložit jako</label>
+          <div class="field"><input class="input" id="outpath" style="flex:1" value="${esc(S.dir+outName())}"><button class="tb ico" id="btnDir" aria-label="Vybrat složku" title="Vybrat složku"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 001 1h10a1 1 0 001-1V6a1 1 0 00-1-1H8L6.5 3H3a1 1 0 00-1 1.5z"/></svg></button></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" data-named ${UI.named?'checked':''}><div><b>Kodek v názvu${I('Přidá na konec názvu kodek a kvalitu, třeba video_AV1-35.mp4. Lomítko Windows v názvu nedovolí, proto je tam pomlčka.')}</b></div></label></div>
       </div></section>
   </div>
   <section class="panel preview">
@@ -653,10 +848,11 @@ function viewDims(){
   const rows=[
     {id:'crop',label:'Ořez',value:cropTxt+(d.crop!=='none'&&d.cropv.some(Boolean)?`, ${d.cropv[0]+d.cropv[1]} px na výšku`:'')},
     {id:'resize',label:'Změna velikosti',value:modeTxt},
-    {id:'limit',label:'Limit rozlišení',value:d.mode==='keep'?'Nepoužije se':`${lim[1]} (${lim[0]} řádků)`,off:d.mode==='keep'},
-    {id:'method',label:'Metoda škálování',value:d.mode==='keep'?'Nepoužije se':meth[1],off:d.mode==='keep'},
-    {id:'aspect',label:'Poměr stran',value:{auto:'Automaticky',none:'Čtvercové pixely',custom:'Vlastní'}[d.ana]},
+    {id:'limit',label:'Limit rozlišení',value:d.mode==='keep'?'Nepoužije se':lim[1]+(pro()?` (${lim[0]} řádků)`:''),off:d.mode==='keep'},
+    {id:'method',pro:d.method==='lanczos',label:'Metoda škálování',value:d.mode==='keep'?'Nepoužije se':meth[1],off:d.mode==='keep'},
+    {id:'aspect',pro:d.ana==='auto',label:'Poměr stran',value:{auto:'Automaticky',none:'Čtvercové pixely',custom:'Vlastní'}[d.ana]},
   ];
+  const list=simple(rows,'dims');
   const sc=200/Math.max(s.w,o.w,1),sh=s.h*sc,sw=s.w*sc,ow=o.w*sc,oh=o.h*sc;
   const c=d.crop==='none'?[0,0,0,0]:d.cropv;
   const diagram=`<div class="diagram">
@@ -675,8 +871,8 @@ function viewDims(){
   }
   if(S.sel.dims==='resize'){
     det=`<h2>Změna velikosti</h2>
-    <div class="block"><div class="tiles">
-      ${[['keep','Ponechat','Výstup bude '+o.cw+' × '+o.ch],['down','Zmenšit','Na zvolený limit, jen když je zdroj větší'],['up','Zvětšit','Na zvolený limit, jen když je zdroj menší']].map(([v,l,n])=>`<button class="tile" data-set="mode" data-val="${v}" aria-pressed="${d.mode===v}"><b>${l}</b><span>${n}</span></button>`).join('')}
+    <div class="block"><div class="tiles one">
+      ${[['keep','Ponechat','Výstup bude stejný jako vstup'],['down','Zmenšit','Na zvolený limit, jen když je zdroj větší'],['up','Zvětšit','Na zvolený limit, jen když je zdroj menší']].map(([v,l,n])=>`<button class="tile" data-set="mode" data-val="${v}" aria-pressed="${d.mode===v}"><b>${l}${I({keep:'',down:'Méně bodů znamená menší soubor. Na menší obrazovce rozdíl nepoznáš.',up:'Přidá body dopočítáním. Obraz nebude ostřejší, jen větší.'}[v],false)}</b><span>${n}</span></button>`).join('')}
     </div></div>
     ${d.mode==='up'?`<p class="warn">Zvětšení nepřidá detaily, které ve zdroji nejsou. Obraz bude větší a hladší, ne ostřejší. Soubor vyjde větší.</p>`:''}`;
   }
@@ -700,13 +896,13 @@ function viewDims(){
     ${d.ana==='custom'?`<div class="block"><span class="lbl">Poměr pixelů${I('Poměr pixelů')}</span><div class="field"><input class="input num" value="1" aria-label="Šířka pixelu"> : <input class="input num" value="1" aria-label="Výška pixelu"></div></div>`:''}
     <label class="check" style="margin-top:12px"><input type="checkbox" data-chk="keep" ${d.keep?'checked':''}><div><b>Zachovat poměr stran${I('Zachovat poměr stran')}</b></div></label>`;
   }
-  return `<div class="split"><section class="panel"><div class="panel-h">Rozměry${I('Rozměry')}</div><div class="list">${rowsHTML(rows,S.sel.dims,'dims')}</div></section>
-  <section class="panel detail dims-detail"><div>${det}</div>${diagram}</section></div>`;
+  return `<div class="split"><section class="panel"><div class="panel-h">Rozměry</div><div class="list">${rowsHTML(list,S.sel.dims,'dims')}</div></section>
+  ${S.sel.dims==='method'?`<section class="panel detail">${det}</section>`:`<section class="panel detail dims-detail"><div>${det}</div>${diagram}</section>`}</div>`;
 }
 
 /* ---------- filters ---------- */
 function viewFilters(){
-  const rows=FILTERS.map(f=>({id:f.id,tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'}));
+  const rows=simple(FILTERS.map(f=>({id:f.id,pro:S.f[f.id].model==='off'&&['detect','detelecine','chroma','color'].includes(f.id),tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'})),'filters');
   const f=FILTERS.find(x=>x.id===S.sel.filters),st=S.f[f.id],s=src();
   const tunes=f.tunes&&f.tunes[st.model];
   let css='';
@@ -716,14 +912,14 @@ function viewFilters(){
     if(f.fx==='gray')css=st.model==='gray'?'filter:grayscale(1)':st.model==='bt2020'?'filter:saturate(1.25)':'';
     if(f.fx==='rot')css=`transform:rotate(${st.model}deg) ${st.tune?'scaleX(-1)':''}`;
   } else if(f.fx==='rot'&&st.tune)css='transform:scaleX(-1)';
-  const cmp=f.fx?`<div class="compare" style="margin-top:20px"><img src="https://picsum.photos/seed/${s.seed}/960/540" alt="Snímek před filtrem"><img class="after" src="https://picsum.photos/seed/${s.seed}/960/540" style="${css}" alt="Snímek po filtru"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
+  const cmp=f.fx&&css?`<div class="compare" style="margin-top:20px;--c:${S.cmp}%"><img src="https://picsum.photos/seed/${s.seed}/960/540" alt="Snímek před filtrem"><div class="after"><img src="https://picsum.photos/seed/${s.seed}/960/540" style="${css}" alt="Snímek po filtru"></div><input type="range" id="cmp" min="0" max="100" value="${S.cmp}" aria-label="Porovnání před a po"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2>
-  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}${I(f.id==='denoise'?'Model':'Režim')}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${l}${tileX('f:'+f.id+':'+v).i}</b>${n?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
+  <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}"><b>${modelName(l,n)}${tileX('f:'+f.id+':'+v).i}</b>${n&&modelName(l,n)===l?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
   
   ${f.levels&&st.model!=='off'?`<div class="block">${slider({id:'flevel',min:0,max:f.levels.length-1,val:st.level,label:'Síla',value:f.levels[st.level],ends:['Šetrněji','Výrazněji']})}</div>`:''}
   ${tunes?`<div class="block"><span class="lbl">${f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu'}${I(f.id==='rotate'?'Zrcadlení':'Ladění podle obsahu')}</span><div class="chips">${tunes.map((t,i)=>`<button class="chip" data-filt="tune" data-val="${i}" aria-pressed="${st.tune===i}">${t}</button>`).join('')}</div></div>`:''}
   ${cmp}`;
-  return `<div class="split"><section class="panel"><div class="panel-h">Filtry${I('Filtry')}<span>${rows.filter(r=>!r.off).length} zapnuto</span></div><div class="list">${rowsHTML(rows,f.id,'filters')}</div></section>
+  return `<div class="split"><section class="panel"><div class="panel-h">Filtry<span>${rows.filter(r=>!r.off).length} zapnuto</span></div><div class="list">${rowsHTML(rows,f.id,'filters')}</div></section>
   <section class="panel detail">${det}</section></div>`;
 }
 
@@ -731,39 +927,39 @@ function viewFilters(){
 function viewVideo(){
   const c=codec(),v=S.v,sp=SPEED[c.sp],e=estimate();
   const rows=[
-    {id:'codec',label:'Kodek',value:`${c.name}, ${c.enc}${c.group!=='Procesor'?' ('+c.group.split(' ')[0]+')':''}`},
-    {id:'fps',label:'Snímková frekvence',value:(v.fps===0?'Jako zdroj ('+cz(src().fps,src().fps%1?2:0)+')':FPS[v.fps]+' fps')+', '+v.fpsMode.toLowerCase()},
-    {id:'quality',label:'Kvalita',value:v.qmode==='rf'?`Konstantní, ${c.q} ${v.rf}`:`Průměrný bitrate ${cz(v.br)} kb/s${v.twopass?', 2 průchody':''}`},
+    {id:'codec',label:'Kodek',value:pro()?`${c.name}, ${c.enc}${c.group!=='Procesor'?' ('+c.group.split(' ')[0]+')':''}`:c.name+(c.group==='Procesor'?', procesor':', grafika')},
+    {id:'fps',label:'Snímková frekvence',value:(v.fps===0?'Jako zdroj ('+cz(src().fps,src().fps%1?2:0)+')':FPS[v.fps]+' fps')+(pro()||v.fpsMode!=='Proměnná'?', '+v.fpsMode.toLowerCase():'')},
+    {id:'quality',label:'Kvalita',value:v.qmode==='rf'?(pro()?`Konstantní, ${c.q} ${v.rf}`:qualityName()):`Průměrný bitrate ${cz(v.br)} kb/s${v.twopass?', 2 průchody':''}`},
     {id:'depth',label:'Barevná hloubka',value:`${effDepth()}-bit`+(srcHDR()?(hdrKeep()?`, zachovat ${src().hdr}`:', převést na SDR'):'')},
-    {id:'speed',label:'Rychlost kódování',value:sp.labels[v.speed]},
-    {id:'adv',label:'Profil, úroveň, ladění',value:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné')?'Automaticky':`${v.profile}, ${v.level}, ${v.tune}`},
+    {id:'speed',label:'Rychlost kódování',value:speedName()},
+    {id:'adv',pro:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné'),label:'Profil, úroveň, ladění',value:[v.profile,v.level,v.tune].every(x=>x==='Auto'||x==='Žádné')?'Automaticky':`${v.profile}, ${v.level}, ${v.tune}`},
   ];
+  const list=simple(rows,'video');
   let det='';
   if(S.sel.video==='codec'){
     det=`<h2>Kodek</h2>
     ${codecGroups().map(g=>`<div class="group"><div class="group-h"><b>${g.g}</b><span class="dev">${g.dev}</span></div>
-      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}"><b>${i.name}${tileX('c:'+i.id).i}</b><span>${i.enc}${i.note?'. '+i.note:''}</span>${tileX('c:'+i.id).l}</button>`).join('')}</div></div>`).join('')}`;
+      <div class="tiles">${g.items.map(i=>`<button class="tile" data-set="codec" data-val="${i.id}" aria-pressed="${v.codec===i.id}"><b>${i.name}${tileX('c:'+i.id).i}</b><span>${pro()?i.enc+(i.note?'. '+i.note:''):i.note||'Rychlé, o něco větší soubor'}</span>${tileX('c:'+i.id).l}</button>`).join('')}</div></div>`).join('')}`;
   }
   if(S.sel.video==='fps'){
     det=`<h2>Snímková frekvence</h2>
     <div class="block"><div class="tiles">${FPS.map((f,i)=>`<button class="tile" data-set="fps" data-val="${i}" aria-pressed="${v.fps===i}"><b>${i===0?'Jako zdroj':f}</b><span>${i===0?cz(src().fps,src().fps%1?2:0)+' fps':['','Film (NTSC)','Kino','PAL, Evropa','NTSC, USA','Web','PAL plynulé','NTSC plynulé','Hry, sport','Zpomalené záběry'][i]}</span></button>`).join('')}</div></div>
-    <div class="block"><span class="lbl">Režim${I('Režim')}</span>${seg('fpsMode',[['Proměnná','Proměnná'],['Konstantní','Konstantní'],['Špičková','Špičková',v.fps===0]],v.fpsMode)}
-    </div>`;
+    ${pro()||v.fpsMode!=='Proměnná'?`<div class="block"><span class="lbl">Režim</span>${seg('fpsMode',[['Proměnná','Proměnná'],['Konstantní','Konstantní'],['Špičková','Špičková',v.fps===0]],v.fpsMode)}</div>`:''}`;
   }
   if(S.sel.video==='quality'){
     const [mn,mx]=c.rf, inv=mx+mn-v.rf;
     det=`<h2>Kvalita</h2>
-    <div class="block">${seg('qmode',[['rf','Konstantní kvalita'],['br','Průměrný bitrate']],v.qmode)}</div>
-    ${v.qmode==='rf'?`<div class="block">${slider({id:'rf',min:mn,max:mx,val:inv,label:`${c.q} (nižší číslo = lepší obraz)`,tip:'RF',value:`${c.q} ${v.rf}`,ends:['Menší soubor','Lepší obraz']})}
-      <p class="hint">Doporučeno pro ${c.name}: ${c.q} ${c.rf[2]-3} až ${c.rf[2]+3}. Odhad výsledku ${size(e.kb)}, průměrně ${cz(e.vk)} kb/s.</p></div>`
+    ${pro()||v.qmode!=='rf'?`<div class="block">${seg('qmode',[['rf','Konstantní kvalita'],['br','Průměrný bitrate']],v.qmode)}</div>`:''}
+    ${v.qmode==='rf'?`<div class="block">${slider({id:'rf',min:mn,max:mx,val:inv,label:pro()?`${c.q} (nižší číslo = lepší obraz)`:'Kvalita obrazu',tip:pro()?'RF':'Lepší obraz znamená větší soubor. Když nevíš, nech Dobrá.',value:pro()?`${c.q} ${v.rf}`:qualityName(),ends:['Menší soubor','Lepší obraz']})}
+      <p class="hint">${pro()?`Doporučeno pro ${c.name}: ${c.q} ${c.rf[2]-3} až ${c.rf[2]+3}. Odhad výsledku ${size(e.kb)}, průměrně ${cz(e.vk)} kb/s.`:`Odhad velikosti ${size(e.kb)}.`}</p></div>`
     :`<div class="block">${slider({id:'br',min:500,max:40000,step:100,val:v.br,label:'Bitrate videa',value:cz(v.br)+' kb/s',ends:['500 kb/s','40 000 kb/s']})}
       <div class="field" style="margin-top:10px"><input class="input num" type="number" id="brn" value="${v.br}" step="100" min="100" aria-label="Bitrate v kb/s"><span class="hint" style="margin:0">kb/s, odhad ${size(e.kb)}</span></div>
       <label class="check" style="margin-top:10px"><input type="checkbox" data-chk="twopass" ${v.twopass?'checked':''}><div><b>Dva průchody${I('Dva průchody')}</b></div></label></div>`}`;
   }
   if(S.sel.video==='speed'){
     det=`<h2>Rychlost kódování</h2>
-    <div class="block">${slider({id:'speed',min:0,max:sp.labels.length-1,val:v.speed,label:`${c.enc}`,tip:'Rychlost',value:sp.labels[v.speed],ends:['Pomalé, menší soubor','Rychlé, větší soubor']})}
-    <p class="hint">Odhadovaná rychlost ${cz(e.fps)} fps, celé video asi ${dur(e.secs)}. Výchozí: ${sp.labels[sp.def]}.</p></div>`;
+    <div class="block">${slider({id:'speed',min:0,max:sp.labels.length-1,val:v.speed,label:pro()?c.enc:'Rychlost',tip:'Rychlost',value:speedName(),ends:['Pomalé, menší soubor','Rychlé, větší soubor']})}
+    <p class="hint">${pro()?`Odhadovaná rychlost ${cz(e.fps)} fps, celé video asi ${dur(e.secs)}. Výchozí: ${sp.labels[sp.def]}.`:`Celé video asi ${dur(e.secs)}.`}</p></div>`;
   }
   if(S.sel.video==='depth'){
     const s=src(),want=v.hdr==='keep',forced=srcHDR()&&want&&!hdrKeep();
@@ -772,10 +968,10 @@ function viewVideo(){
     ${!can10(c)?`<div class="warn">${c.name} přes ${c.enc} neumí 10-bit. Vyber H.265 nebo AV1.</div>`:''}
     ${c.fam==='avc'&&effDepth()===10?`<div class="warn">H.264 v 10 bitech přehraje jen málo zařízení.</div>`:''}</div>
     ${srcHDR()?`<div class="block"><span class="lbl">HDR${I('HDR')}</span><div class="tiles">
-      <button class="tile" data-set="hdr" data-val="keep" aria-pressed="${hdrKeep()}" ${effDepth()!==10||!canHDR(c)?'disabled':''}><b>Zachovat ${s.hdr}</b><span>Pro HDR televize a monitory</span></button>
-      <button class="tile" data-set="hdr" data-val="sdr" aria-pressed="${!hdrKeep()}"><b>Převést na SDR</b><span>Pro běžné obrazovky</span></button></div>
+      <button class="tile" data-set="hdr" data-val="keep" aria-pressed="${hdrKeep()}" ${effDepth()!==10||!canHDR(c)?'disabled':''}><b>Zachovat ${s.hdr}${I('Nechá výrazný jas a barvy. Na obrazovce bez HDR ale může být obraz šedivý.',false)}</b><span>Pro HDR televize a monitory</span></button>
+      <button class="tile" data-set="hdr" data-val="sdr" aria-pressed="${!hdrKeep()}"><b>Převést na SDR${I('Přepočítá jas a barvy, aby video vypadalo dobře na obyčejné obrazovce. Když nevíš, kde se bude přehrávat, vyber tohle.',false)}</b><span>Pro běžné obrazovky</span></button></div>
       ${forced?`<div class="warn">HDR se převede na SDR. Zachovat jde jen v 10 bitech s H.265, AV1 nebo VP9.</div>`:''}</div>
-    ${hdrKeep()?`<div class="block"><span class="lbl">Dynamická metadata${I('Dynamická metadata')}</span>
+    ${!pro()?'':hdrKeep()?`<div class="block"><span class="lbl">Dynamická metadata${I('Dynamická metadata')}</span>
       <label class="check ${!canDyn(c)||!s.hdr.includes('+')?'dis':''}"><input type="checkbox" data-chk="h10p" ${v.h10p&&canDyn(c)&&s.hdr.includes('+')?'checked':''} ${!canDyn(c)||!s.hdr.includes('+')?'disabled':''}><div><b>HDR10+${I('HDR10+')}</b></div></label>
       <label class="check dis"><input type="checkbox" disabled><div><b>Dolby Vision${I('Dolby Vision')}</b></div></label>
       ${!canDyn(c)?`<div class="warn">${c.enc} dynamická metadata nepřenese, zůstane jen základní HDR10.</div>`:''}</div>`
@@ -790,7 +986,7 @@ function viewVideo(){
     <button class="tb" data-reset-adv style="margin-top:20px">Vrátit na automatiku</button>`;
   }
   const bad=S.fmt==='webm'&&!['av1','vp9'].includes(c.fam);
-  return `<div class="split"><section class="panel"><div class="panel-h">Video${I('Video')}</div><div class="list">${rowsHTML(rows,S.sel.video,'video')}</div></section>
+  return `<div class="split"><section class="panel"><div class="panel-h">Video</div><div class="list">${rowsHTML(list,S.sel.video,'video')}</div></section>
   <section class="panel detail">${det}${bad?`<div class="warn">Formát WebM s ${c.name} nefunguje. Vyber AV1 nebo VP9, nebo v záložce Základ přepni na MP4 či MKV.</div>`:''}</section></div>`;
 }
 
@@ -809,22 +1005,113 @@ function viewAudio(){
   <div class="block">${slider({id:'abr',min:e[3]?e[3][0]:0,max:e[3]?e[3][1]:1,step:e[3]&&e[3][1]>700?32:16,val:e[3]?a.br:0,label:'Bitrate',value:copy?cz(t.br)+' kb/s':lossless?'Bezztrátově':a.br+' kb/s',ends:e[3]?[e[3][0]+' kb/s',e[3][1]+' kb/s']:null,disabled:copy||lossless})}</div>
   <div class="block"><span class="lbl">Kanály${I('Kanály')}</span>${seg('mix',MIX.map(([l,n])=>[l,l,copy||n>t.ch&&!(l==='Dolby Pro Logic II'&&t.ch>=6)&&n>t.ch||(l==='Dolby Pro Logic II'&&t.ch<6)]),a.mix)}
     </div>
-  <div class="block"><span class="lbl">Vzorkovací frekvence${I('Vzorkovací frekvence')}</span>${seg('rate',RATES.map(r=>[r,r,copy]),a.rate)}</div>
+  ${pro()||a.rate!=='Auto'?`<div class="block"><span class="lbl">Vzorkovací frekvence${I('Vzorkovací frekvence')}</span>${seg('rate',RATES.map(r=>[r,r,copy]),a.rate)}</div>`:''}
   <div class="block">${slider({id:'gain',min:-20,max:20,val:a.gain,label:'Zesílení',value:(a.gain>0?'+':'')+a.gain+' dB',ends:['Tišeji','Hlasitěji'],disabled:copy})}</div>
-  <div class="block">${slider({id:'drc',min:0,max:4,step:.5,val:a.drc,label:'Komprese dynamiky (DRC)',value:a.drc?cz(a.drc,1):'Vypnuto',ends:['Původní dynamika','Vyrovnaná hlasitost'],disabled:copy})}
-    </div>`;
-  return `<div class="split"><section class="panel"><div class="panel-h">Zvukové stopy${I('Zvukové stopy')}<span>${S.a.filter(x=>x.on).length} z ${s.audio.length}</span></div>
+  ${pro()||a.drc?`<div class="block">${slider({id:'drc',min:0,max:4,step:.5,val:a.drc,label:'Komprese dynamiky (DRC)',value:a.drc?cz(a.drc,1):'Vypnuto',ends:['Původní dynamika','Vyrovnaná hlasitost'],disabled:copy})}</div>`:''}`;
+  return `<div class="split"><section class="panel"><div class="panel-h">Zvukové stopy<span>${S.a.filter(x=>x.on).length} z ${s.audio.length}</span></div>
     <div class="list">${rows}</div>${s.audio.length===1?'<p class="empty">Zdroj má jen jednu zvukovou stopu.</p>':''}</section>
   <section class="panel detail">${det}</section></div>`;
 }
 
+/* ---------- pohyb ---------- */
+// render() staví obsah znovu, proto si před ním zapamatuje polohu výběru a po něm ho plynule posune
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.16,1,.3,1)';
+const anim=(el,frames,ms=280,o={})=>{if(el&&!calm.matches)el.animate(frames,{duration:ms,easing:EASE,...o})};
+const groupKey=e=>JSON.stringify({...e.dataset,val:0}),boxKey=e=>e.querySelector('input')?.id||e.textContent;
+const all=q=>[...document.querySelectorAll('#view '+q)];
+function snap(){
+  const box=q=>$(q)?.getBoundingClientRect();
+  return {view:motion.view,sel:motion.sel,tab:box('.tab[aria-selected=true]'),row:box('#view .row[aria-current=true]'),
+    on:new Map(all('[aria-pressed=true]').map(e=>[groupKey(e),{val:e.dataset.val,r:e.getBoundingClientRect()}])),
+    chk:new Map(all('input[type=checkbox]').map(e=>[JSON.stringify(e.dataset),e.defaultChecked])),
+    rng:new Map(all('input[type=range]').map(e=>[e.id,getComputedStyle(e).getPropertyValue('--p')])),
+    box:new Set(all(':is(.warn,.slider,.compare)').map(boxKey))};
+}
+function motion(b){
+  motion.view=S.tab+S.src;motion.sel=S.sel[S.tab];
+  const t=$('.tab[aria-selected=true]'),r=$('#view .row[aria-current=true]');
+  if(b.view!==motion.view){
+    if(b.tab&&t){const n=t.getBoundingClientRect(),w=n.width-20;
+      anim(t,[{transform:`translateX(${b.tab.left-n.left}px) scaleX(${(b.tab.width-20)/w})`,transformOrigin:'0 50%'},{transform:'none',transformOrigin:'0 50%'}],320,{pseudoElement:'::after'})}
+    anim($('#view .split'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],320);
+  }else if(b.sel!==motion.sel){
+    if(b.row&&r)anim(r,[{transform:`translateY(${b.row.top-r.getBoundingClientRect().top}px)`},{transform:'none'}],300,{pseudoElement:'::before'});
+    anim($('#view .detail'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],280);
+  }else{
+    for(const e of all('[aria-pressed=true]')){const o=b.on.get(groupKey(e));if(!o||o.val===e.dataset.val)continue;
+      const n=e.getBoundingClientRect(),bx=e.clientLeft;
+      anim(e,[{left:o.r.left-n.left-bx+'px',top:o.r.top-n.top-bx+'px',width:o.r.width+'px',height:o.r.height+'px'},{}],280,{pseudoElement:'::before'});
+      if(e.matches('.chip'))anim(e,[{color:'var(--ink)'},{}]);}
+    for(const e of all('input[type=checkbox]')){const o=b.chk.get(JSON.stringify(e.dataset));if(o===undefined||o===e.checked)continue;
+      anim(e,[e.checked?{backgroundColor:'var(--raised)',borderColor:'var(--faint)'}:{backgroundColor:'#1E9E57',borderColor:'#1E9E57'},{}]);
+      anim(e,[{transform:e.checked?'scale(0)':'none'},{}],280,{pseudoElement:'::before'});}
+    for(const e of all('input[type=range]'))if(b.rng.has(e.id))anim(e,[{'--p':b.rng.get(e.id)},{'--p':e.style.getPropertyValue('--v')}]);
+    for(const e of all(':is(.warn,.slider,.compare)'))if(!b.box.has(boxKey(e)))anim(e,[{opacity:0,transform:'translateY(6px)'},{}]);
+  }
+}
+// velikosti části se při obnovení vrátí plynule, při tažení se mění hned
+function ease(){const c=document.documentElement.classList;c.add('easing');clearTimeout(ease.t);ease.t=setTimeout(()=>c.remove('easing'),400)}
+
+/* ---------- titulky ---------- */
+const ASR=[
+  {g:'V počítači',tip:'Běží přímo u tebe, bez internetu a zdarma. Video nikam neodchází. Model si jednou stáhneš sám, protože je velký a v programu není. Potřebuje výkonnější grafiku.',items:[['parakeet','Parakeet TDT 0.6B v3','Rychlý, 25 evropských jazyků'],['turbo','Whisper large-v3-turbo','Rychlejší Whisper'],['whisper','Whisper large-v3','Nejvíc jazyků, pomalejší']]},
+  {g:'Online služba',tip:'Zvuk se pošle firmě na internetu a vrátí se text. Počítač to nezatíží, ale platí se a potřebuješ účet s API klíčem.',items:[['eleven','ElevenLabs','Scribe v3'],['soniox','Soniox','STT v6'],['assembly','AssemblyAI','STT 3.7'],['deepgram','Deepgram','Nova-3']]},
+  {g:'Vlastní server',tip:'Pro pokročilé. Přepis běží na jiném počítači, který sis k tomu nastavil.',items:[['server','Vlastní server','Adresa v síti nebo na internetu']]}];
+const asr=()=>ASR.flatMap(g=>g.items.map(i=>({id:i[0],name:i[1],where:g.g}))).find(i=>i.id===S.t.engine);
+// klíče jsou jen v paměti: nesmí do localStorage ani do presetů
+const KEYS={};
+const TALK=['Tak kudy teď půjdeme?','Nahoru po červené, za hodinu jsme na chatě.','A stihneme to, než začne pršet?'],WHO=[0,1,0],HUE=['light-dark(#1E9E57,#4CC585)','light-dark(#B4590F,#EDA468)'];
+// modely nejsou součástí aplikace, uživatel je stáhne sám; cesta patří k počítači, proto není v presetech
+const HF='https://huggingface.co/';
+const DL={
+  parakeet:{file:'parakeet-tdt-0.6b-v3.nemo',size:'2,5 GB',url:HF+'nvidia/parakeet-tdt-0.6b-v3/resolve/main/parakeet-tdt-0.6b-v3.nemo'},
+  turbo:{file:'ggml-large-v3-turbo.bin',size:'1,6 GB',url:HF+'ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin'},
+  whisper:{file:'ggml-large-v3.bin',size:'3,1 GB',url:HF+'ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin'},
+  who:{file:'speaker-diarization-community-1',url:HF+'pyannote/speaker-diarization-community-1',account:true}};
+const PATHS={};
+const link=(url,text)=>`<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const getModel=id=>{const m=DL[id];return PATHS[id]?`<div class="get"><span class="lbl">Používaný model${I('Stažený soubor, se kterým program pracuje. Když jsi omylem ukázal jiný, klikni na Změnit a vyber ho znovu.')}</span><div class="field"><input class="input" readonly value="${esc(PATHS[id])}" aria-label="Umístění modelu"><button data-model="${id}">Změnit</button></div></div>`:`<div class="get"><b>Model si jednou stáhni</b><ol>
+  ${m.account?`<li>${link(m.url,'Otevři stránku modelu')}, založ si účet zdarma a potvrď podmínky.</li><li>Stáhni celou složku s modelem.</li>`:`<li>${link(m.url,'Stáhni '+m.file)} (${m.size}).</li>`}
+  <li>Ukaž programu, kde ${m.account?'složka':'soubor'} je.<div class="field"><input class="input" readonly placeholder="Zatím nevybráno" aria-label="Umístění modelu"><button data-model="${id}">Vybrat ${m.account?'složku':'soubor'}</button></div></li></ol></div>`};
+const KEYURL={eleven:'https://elevenlabs.io/app/settings/api-keys',soniox:'https://console.soniox.com',assembly:'https://www.assemblyai.com/dashboard',deepgram:'https://console.deepgram.com'};
+const whoName=i=>S.names[i]||`Mluvčí ${i+1}`;
+const talkText=()=>TALK.map((x,k)=>{const i=WHO[k];return S.t.who==='no'?x:S.t.mark==='name'?`<b>${esc(whoName(i))}:</b> ${x}`:`<span style="color:${HUE[i]}">${x}</span>`}).map(x=>`<p>${x}</p>`).join('');
+function viewSubs(){
+  const s=src(),t=S.t,a=asr(),on=!!a;
+  const rows=[{id:'source',label:'Ze zdroje',tip:'subsrc',value:!s.subs?'Zdroj titulky nemá':{no:'Nepřenášet',copy:'Přenést',burn:'Vypálit do obrazu'}[t.keep],off:!s.subs||t.keep==='no'},
+    {id:'engine',label:'Přepis řeči',tip:'asr',value:!on?'Vypnuto':a.name+(DL[a.id]&&!PATHS[a.id]?', chybí model':''),off:!on},
+    {id:'who',label:'Kdo mluví',tip:'who',value:!on?'Vypnuto':t.who==='no'?'Nerozlišovat':(t.count==='Auto'?'Počet automaticky':t.count+' mluvčí')+(DL[a.id]&&!PATHS.who?', chybí model':''),off:!on||t.who==='no'},
+    {id:'dest',label:'Jazyk a výstup',tip:'subdest',value:!on?'Vypnuto':({Auto:'Jazyk automaticky'}[t.lang]||t.lang)+', '+{track:'stopa ve videu',srt:'soubor SRT',burn:'vypálit'}[t.dest],off:!on}];
+  const cur=S.sel.subs,off=on?'':'<div class="warn">Nejdřív vyber, čím se má řeč přepsat.</div><button class="tb" data-sel="subs" data-val="engine" style="margin-top:12px">Vybrat model</button>';
+  const blk=(l,h)=>`<div class="block"><span class="lbl">${l}</span>${h}</div>`;
+  let det;
+  if(cur==='source')det=`<h2>Titulky ze zdroje</h2>${s.subs?`<div class="block">${seg('t-keep',[['no','Nepřenášet'],['copy','Přenést'],['burn','Vypálit do obrazu']],t.keep)}</div>`:'<div class="warn">Zdroj žádné titulky nemá.</div>'}`;
+  if(cur==='engine')det=`<h2>Přepis řeči</h2><div class="block"><div class="tiles"><button class="tile" data-set="t-engine" data-val="off" aria-pressed="${!on}"><b>Vypnuto</b></button></div></div>
+    ${ASR.map(g=>`<div class="group"><div class="group-h"><b>${g.g}${I(g.tip)}</b></div><div class="tiles">${g.items.map(([v,l,n])=>`<button class="tile" data-set="t-engine" data-val="${v}" aria-pressed="${t.engine===v}"><b>${l}${tileX('s:'+v).i}</b><span>${n}</span>${tileX('s:'+v).l}</button>`).join('')}</div>${on&&a.where===g.g&&DL[a.id]?`<div class="block">${getModel(a.id)}</div>`:''}${on&&a.where===g.g&&!DL[a.id]?`<div class="block keyrow">${a.id==='server'?`<label><span>Adresa serveru${I('Kde server najít. Dostaneš ji od toho, kdo ho nastavil.')}</span><input class="input" id="asrUrl" type="url" placeholder="http://192.168.1.10:8000" value="${esc(t.url)}"></label>`:''}
+      <label><span>API klíč${a.id==='server'?' (když ho server chce)':''}${I('apikey')}</span><input class="input" id="asrKey" type="password" autocomplete="off" spellcheck="false" value="${esc(KEYS[a.id]||'')}"></label>${KEYURL[a.id]?`<span>${link(KEYURL[a.id],'Získat klíč na webu '+a.name)}</span>`:''}</div>
+      <div class="warn">Zvuk z videa se odešle ${a.id==='server'?'na zadaný server':'službě '+a.name}.</div>`:''}</div>`).join('')}`;
+  if(cur==='who')det=`<h2>Kdo mluví</h2>${off}${on?`<div class="block">${seg('t-who',[['yes','Rozlišit mluvčí'],['no','Nerozlišovat']],t.who)}</div>${t.who==='yes'&&DL[a.id]?`<div class="block">${getModel('who')}</div>`:''}
+    ${t.who==='yes'?blk('Počet mluvčích'+I('Kolik lidí ve videu mluví. Když to víš, vyber číslo, rozlišení bude přesnější. Jinak nech Auto.'),seg('t-count',['Auto','2','3','4','5','6'],t.count))+blk('Označit'+I('Jak v titulcích poznáš, kdo mluví.'),seg('t-mark',[['name','Jménem'],['color','Barvou']],t.mark))
+      +blk('Jména'+I('Program pozná jen to, že jde o různé lidi. Podle věty vpravo poznáš, kdo to je, a napíšeš jméno.'),`<div class="talk">${[0,1].map(i=>`<div><input class="input" data-name="${i}" maxlength="40" value="${esc(S.names[i]||'')}" placeholder="Mluvčí ${i+1}" aria-label="Jméno mluvčího ${i+1}"><span style="color:${HUE[i]}">${TALK[i]}</span></div>`).join('')}</div>`):''}
+    ${blk('Ukázka titulků'+I('Takhle budou titulky vypadat. Věty jsou jen příklad.'),`<div class="talk" id="talk">${talkText()}</div>`)}`:''}`;
+  if(cur==='dest')det=`<h2>Jazyk a výstup</h2>${off}${on?blk('Jazyk řeči'+I('Jakým jazykem se ve videu mluví. Titulky budou ve stejném jazyce, nepřekládají se. Auto ho pozná samo.'),seg('t-lang',['Auto','Čeština','Slovenština','Angličtina','Němčina'],t.lang))+blk('Kam titulky uložit'+I('Když nevíš, nech Stopa ve videu.'),seg('t-dest',[['track','Stopa ve videu'],['srt','Soubor SRT'],['burn','Vypálit do obrazu']],t.dest)):''}`;
+  return `<div class="split"><section class="panel"><div class="panel-h">Titulky</div><div class="list">${rowsHTML(rows,cur,'subs')}</div></section><section class="panel detail">${det}</section></div>`;
+}
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='asrKey')KEYS[S.t.engine]=t.value;
+  if(t.id==='asrUrl')S.t.url=t.value;
+  if(t.dataset.name){S.names[t.dataset.name]=t.value.trim();$('#talk').innerHTML=talkText()}});
+
 /* ---------- render ---------- */
 function render(){
-  const s=src();
+  const s=src(),before=snap();
   $('#srcName').textContent=s.name;
-  $('#srcMeta').textContent=`${s.w} × ${s.h}, ${tc(s.dur)}, ${s.size}`;
+  $('#srcMeta').textContent=`${s.w} × ${s.h}, ${tc(s.dur)}, ${s.size}${S.picked.length>1?`, vybráno ${videa(S.picked.length)}`:''}`;
   renderTabs();
-  $('#view').innerHTML={basic:viewBasic,dims:viewDims,filters:viewFilters,video:viewVideo,audio:viewAudio}[S.tab]();
+  $('#view').innerHTML={basic:viewBasic,dims:viewDims,filters:viewFilters,video:viewVideo,audio:viewAudio,subs:viewSubs}[S.tab]();
+  $('#view .split')?.insertAdjacentHTML('beforeend','<div class="grip x" data-grip="side"></div>');applyUI();
+  const path=$('#outpath');if(path)path.scrollLeft=path.scrollWidth; // u dlouhé cesty je důležitý konec s názvem
+  motion(before);
   renderStatus();
   $('#qCount').textContent=S.q.filter(j=>j.status!=='done').length||'';
 }
@@ -845,25 +1132,41 @@ function renderStatus(){
   if(!enc){
     $('#stTitle').textContent='Připraveno';
     $('#stSub').textContent=S.q.length?`${S.q.filter(j=>j.status==='wait').length} úloh ve frontě`:'';
-    $('#head').style.left='0';$('#head').style.opacity=0;$('#pct').textContent='';
+    $('#head').style.width='0';$('#head').style.opacity=0;$('#pct').textContent='';
     imgs.forEach(i=>i.classList.remove('lit'));
-    $('#stats').innerHTML=`<div class="stat"><b>${size(e.kb)}</b><span>odhad velikosti${I('odhad velikosti')}</span></div><div class="stat"><b>${dur(e.secs)}</b><span>odhad času${I('odhad času')}</span></div><div class="stat"><b>${cz(e.fps)}</b><span>odhad fps${I('odhad fps')}</span></div>`;
-    $('#btnGo').classList.remove('stop');$('#goLbl').textContent='Začít kódovat';$('#goIco').innerHTML='<path d="M4 2.5v11l9-5.5z"/>';
+    $('#stats').innerHTML=`<div class="stat"><b>${size(e.kb)}</b><span>odhad velikosti</span></div><div class="stat"><b>${dur(e.secs)}</b><span>odhad času</span></div>${pro()?`<div class="stat"><b>${cz(e.fps)}</b><span>odhad fps</span></div>`:''}`;
+    $('#btnGo').classList.remove('stop','ask');$('#goLbl').textContent='Začít kódovat';$('#goIco').innerHTML='<path d="M4 2.5v11l9-5.5z"/>';
     return;
   }
   const p=enc.p;
   $('#stTitle').textContent=enc.paused?'Pozastaveno':'Kóduji '+enc.name;
   $('#stSub').textContent=enc.pass?`Průchod ${enc.pass} ze 2`:`${cz(Math.round(enc.frames*p/100))} z ${cz(Math.round(enc.frames))} snímků`;
-  $('#head').style.opacity=1;$('#head').style.left=`calc(${p}% - 1px)`;
-  $('#pct').textContent=Math.floor(p)+' %';
+  $('#head').style.opacity=1;$('#head').style.width=$('#pct').style.left=p+'%';
+  $('#pct').textContent=Math.floor(p)+' %';$('#pct').classList.toggle('start',p<20); // na začátku se vlevo od konce čáry nevejde
   imgs.forEach((im,i)=>im.classList.toggle('lit',(i+.5)/imgs.length*100<=p));
-  $('#stats').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá${I('zbývá')}</span></div><div class="stat"><b>${cz(enc.cur,1)}</b><span>fps teď${I('fps teď')}</span></div><div class="stat"><b>${cz(enc.avg,1)}</b><span>fps průměr${I('fps průměr')}</span></div>
+  $('#stats').innerHTML=`<div class="stat"><b>${dur(enc.left)}</b><span>zbývá</span></div>${pro()?`<div class="stat"><b>${cz(enc.cur,1)}</b><span>fps teď</span></div><div class="stat"><b>${cz(enc.avg,1)}</b><span>fps průměr</span></div>`:''}
     <button class="st-btn" id="pause">${enc.paused?'Pokračovat':'Pozastavit'}</button>`;
-  $('#btnGo').classList.add('stop');$('#goLbl').textContent='Zastavit';$('#goIco').innerHTML='<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>';
+  $('#btnGo').classList.add('stop');$('#btnGo').classList.toggle('ask',!!enc.ask);$('#goLbl').textContent=enc.ask?'Opravdu?':'Zastavit';$('#goIco').innerHTML='<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>';
 }
 
 /* ---------- encoding sim ---------- */
-function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims();return {name:src().name,src:S.src,summary:`${c.name} ${c.enc} ${effDepth()}-bit${hdrKeep()?' HDR':''}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}`,est:e,status:'wait',p:0}}
+function jobFromCurrent(){const e=estimate(),c=codec(),o=outDims();return {name:src().name,src:S.src,summary:`${c.name} ${c.enc} ${effDepth()}-bit${hdrKeep()?' HDR':''}, ${o.w} × ${o.h}, ${S.fmt.toUpperCase()}${asr()?', titulky '+asr().name:''}`,est:e,status:'wait',p:0}}
+/* úloha pro jiné vybrané video se stejným nastavením; ořez a zvukové stopy se berou podle něj */
+const cropFor=(d,s)=>d.crop==='auto'?[...s.crop]:d.crop==='cons'?s.crop.map(x=>Math.max(0,x-8)):d.crop==='none'?[0,0,0,0]:[...d.cropv];
+function jobFor(i){
+  if(i===S.src)return jobFromCurrent();
+  const {src:s0,a,d}=S,s=SOURCES[i];
+  S.src=i;S.a=s.audio.map((_,k)=>a[k]||{on:false});
+  S.d={...d,cropv:cropFor(d,s)};
+  const job=jobFromCurrent();
+  Object.assign(S,{src:s0,a,d});
+  return job;
+}
+function addJobs(list){
+  S.q.push(...list.map(jobFor));renderQueue();renderStatus();
+  anim($('#qCount'),[{transform:'scale(1.5)'},{transform:'none'}],400);
+  toast('Přidáno do fronty: '+(list.length>1?videa(list.length):SOURCES[list[0]].name));
+}
 function startEncode(){
   let job=S.q.find(j=>j.status==='wait');
   if(!job){job=jobFromCurrent();S.q.push(job)}
@@ -879,21 +1182,37 @@ function startEncode(){
       if(en.pass===1&&en.p>=100){en.pass=2;en.p=0}
       job.p=en.pass===1?en.p/2:en.pass===2?50+en.p/2:en.p;
       if(en.p>=100&&en.pass!==1){job.status='done';job.p=100;S.enc=null;toast(`Hotovo: ${job.name}`);
-        render();renderQueue();if(S.q.some(j=>j.status==='wait'))setTimeout(startEncode,600);return}
+        render();renderQueue();setTimeout(nextJob,600);return}
     }
-    renderStatus();renderQueue();en.t=setTimeout(tick,80)};
-  render();tick();
+    // celý seznam nepřekreslovat, klik na Odebrat by se ztratil
+    renderStatus();const bar=$('#qlist .run~.qbar div');if(bar)bar.style.width=job.p+'%';en.t=setTimeout(tick,80)};
+  render();renderQueue();tick();
 }
+const nextJob=()=>{if(!S.enc&&S.q.some(j=>j.status==='wait'))startEncode()};
 function stopEncode(){if(!S.enc)return;clearTimeout(S.enc.t);S.enc.job.status='wait';S.enc.job.p=0;S.enc=null;toast('Kódování zastaveno');render();renderQueue()}
 
 /* ---------- queue ---------- */
 function renderQueue(){
-  $('#qlist').innerHTML=S.q.length?S.q.map(j=>`<div class="qi"><b>${esc(j.name)}</b><em class="${j.status}">${{wait:'Čeká',run:'Kóduje se',done:'Hotovo'}[j.status]}</em><span>${j.summary}, asi ${size(j.est.kb)}</span>${j.status!=='wait'?`<div class="qbar"><div style="width:${j.p}%"></div></div>`:''}</div>`).join('')
+  $('#qlist').innerHTML=S.q.length?S.q.map((j,i)=>`<div class="qi"><b>${esc(j.name)}</b><em class="${j.status}">${{wait:'Čeká',run:'Kóduje se',done:'Hotovo'}[j.status]}</em><span>${j.summary}, asi ${size(j.est.kb)}</span><button class="qdel" data-qdel="${i}" aria-label="Odebrat ${esc(j.name)}">Odebrat</button>${j.status!=='wait'?`<div class="qbar"><div style="width:${j.p}%"></div></div>`:''}</div>`).join('')
     :'<p class="empty">Fronta je prázdná. Nastav video a klikni na Přidat do fronty.</p>';
   $('#qCount').textContent=S.q.filter(j=>j.status!=='done').length||'';
+  $('#qClear').hidden=!S.q.length;$('#qClear').textContent='Smazat celou frontu';delete $('#qClear').dataset.sure;
 }
+// první klik se jen zeptá, když by se přišlo o rozdělanou práci
+const sure=b=>b.dataset.sure||(b.dataset.sure=1,b.textContent='Opravdu?',false);
+function removeJob(i,b){
+  const job=S.q[i],run=job.status==='run';
+  if(run&&!sure(b))return;
+  const old=[...document.querySelectorAll('#qlist .qi')].map(e=>e.getBoundingClientRect().top);
+  if(run)stopEncode();
+  S.q.splice(i,1);old.splice(i,1);renderQueue();renderStatus();
+  document.querySelectorAll('#qlist .qi').forEach((e,k)=>{const d=old[k]-e.getBoundingClientRect().top;if(d)anim(e,[{transform:`translateY(${d}px)`},{transform:'none'}])});
+  if(run)nextJob();
+}
+$('#qlist').addEventListener('click',ev=>{const b=ev.target.closest('[data-qdel]');if(b)removeJob(+b.dataset.qdel,b)});
+$('#qClear').onclick=ev=>{const b=ev.currentTarget;if(!sure(b))return;if(S.enc)stopEncode();S.q=[];renderQueue();renderStatus();toast('Fronta je smazaná')};
 function openQ(o){$('#drawer').classList.toggle('open',o);$('#scrim').classList.toggle('open',o);if(o){renderQueue();$('#closeQ').focus()}}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200)}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.bottom=$('.status').offsetHeight+16+'px';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
@@ -901,7 +1220,8 @@ document.addEventListener('click',ev=>{
   if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
   if(t.dataset.sel&&!ev.target.matches('input')){S.sel[t.dataset.sel]=t.dataset.sel==='audio'?+t.dataset.val:t.dataset.val;render();return}
   if(t.dataset.set){const k=t.dataset.set,v=t.dataset.val;
-    if(k==='fmt'){S.fmt=v}
+    if(k.startsWith('t-'))S.t[k.slice(2)]=v;
+    else if(k==='fmt'){S.fmt=v}
     else if(['crop','mode','method','ana'].includes(k)){S.d[{crop:'crop',mode:'mode',method:'method',ana:'ana'}[k]]=v;
       if(k==='crop'){S.d.cropv=v==='auto'?[...src().crop]:v==='cons'?src().crop.map(x=>Math.max(0,x-8)):v==='none'?[0,0,0,0]:S.d.cropv}
       if(k==='mode'){const s=src();if(v==='down'&&S.d.limit>=s.h)S.d.limit=LIMITS.find(l=>l[0]<s.h)?.[0]||480;if(v==='up'&&S.d.limit<=s.h)S.d.limit=[...LIMITS].reverse().find(l=>l[0]>s.h)?.[0]||4320;
@@ -916,7 +1236,13 @@ document.addEventListener('click',ev=>{
   if(t.dataset.filt){const st=S.f[S.sel.filters];st[t.dataset.filt]=t.dataset.filt==='model'?t.dataset.val:+t.dataset.val;if(t.dataset.filt==='model')st.tune=0;render();return}
   if(t.dataset.aud){const a=S.a[S.sel.audio];a.enc=t.dataset.val;const e=AENC.find(x=>x[0]===a.enc);if(e[3])a.br=e[3][2];a.on=true;render();return}
   if('resetAdv' in t.dataset){Object.assign(S.v,{profile:'Auto',level:'Auto',tune:'Žádné'});render();return}
-  if(t.dataset.srcAction){closePop();if(t.dataset.srcAction==='recent'){loadSource(+t.dataset.val);buildStrip();S.tab='basic';render()}else toast({file:'Tady se otevře dialog pro výběr souboru',folder:'Tady se otevře dialog pro výběr složky',disc:'Hledám disk v mechanice…'}[t.dataset.srcAction]);return}
+  if(t.dataset.srcAction){closePop();const pick={file:[0,1],folder:[0,1,2]}[t.dataset.srcAction]; // dialogy maketa jen simuluje
+    if(pick){S.picked=pick;loadSource(pick[0]);buildStrip();S.tab='basic';render()}else toast('Hledám disk v mechanice…');return}
+  if(t.dataset.add==='choose'){chooseAdd();return}
+  if(t.dataset.add){closePop();addJobs({all:S.picked,first:[S.picked[0]],chosen:chosen()}[t.dataset.add]);$('#btnAdd').focus();return}
+  if(PATHS[t.dataset.model]){delete PATHS[t.dataset.model];render();return}
+  if(t.dataset.model){PATHS[t.dataset.model]='C:/Modely/'+DL[t.dataset.model].file;render();toast('Model je připravený');return} // dialog maketa jen simuluje
+  if(t.id==='btnDir'){pickDir();return}
   if(t.id==='clip'){toast('Kóduji 15s ukázku od '+tc(S.scrubT));return}
   if(t.id==='pause'&&S.enc){S.enc.paused=!S.enc.paused;renderStatus();return}
 });
@@ -924,13 +1250,16 @@ document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.chk){const k=t.dataset.chk;if(k==='keep')S.d.keep=t.checked;else if(k==='twopass'||k==='h10p'||k==='dv')S.v[k]=t.checked;else S[k]=t.checked;render()}
   if(t.dataset.trk!==undefined){S.a[+t.dataset.trk].on=t.checked;S.sel.audio=+t.dataset.trk;render()}
+  if(t.dataset.pick){const n=chosen().length,b=$('#popAdd .tb');b.disabled=!n;b.textContent=n?'Přidat '+videa(n):'Přidat'}
   if(t.dataset.selV){S.v[t.dataset.selV]=t.value;render()}
   if(t.dataset.crop!==undefined){S.d.cropv[+t.dataset.crop]=Math.max(0,Math.round((+t.value||0)/2)*2);render()}
+  if(t.id==='outpath'){setPath(t.value);render()}
   if(t.id==='brn'){S.v.br=Math.max(100,+t.value||100);render()}
 });
 document.addEventListener('input',ev=>{
   const t=ev.target;if(t.type!=='range')return;
-  t.style.setProperty('--p',(t.value-t.min)/(t.max-t.min)*100+'%');
+  if(t.id==='cmp'){S.cmp=+t.value;t.parentElement.style.setProperty('--c',t.value+'%');return}
+  t.style.cssText=pctVar(t.value,t.min,t.max);
   const v=+t.value,c=codec();
   if(t.id==='scrub'){S.scrubT=v;$('#ptc').textContent=`${tc(v)} / ${tc(src().dur)}`;return}
   if(t.id==='rf')S.v.rf=c.rf[1]+c.rf[0]-v;
@@ -940,14 +1269,14 @@ document.addEventListener('input',ev=>{
   const a=S.a[S.sel.audio];
   if(t.id==='abr')a.br=v; if(t.id==='gain')a.gain=v; if(t.id==='drc')a.drc=v;
   const f=FILTERS.find(x=>x.id===S.sel.filters);
-  const txt={rf:()=>`${c.q} ${S.v.rf}`,br:()=>cz(S.v.br)+' kb/s',speed:()=>SPEED[c.sp].labels[S.v.speed],flevel:()=>f.levels[v],
+  const txt={rf:()=>pro()?`${c.q} ${S.v.rf}`:qualityName(),br:()=>cz(S.v.br)+' kb/s',speed:speedName,flevel:()=>f.levels[v],
     abr:()=>a.br+' kb/s',gain:()=>(a.gain>0?'+':'')+a.gain+' dB',drc:()=>a.drc?cz(a.drc,1):'Vypnuto'}[t.id];
   const out=t.closest('.slider')?.querySelector('.slider-top b');
   if(txt&&out)out.textContent=txt();
   renderStatus();
 });
 document.addEventListener('change',ev=>{
-  const t=ev.target;if(t.type!=='range'||t.id==='scrub')return;
+  const t=ev.target;if(t.type!=='range'||t.id==='scrub'||t.id==='cmp')return;
   const keep=t.id;render();document.getElementById(keep)?.focus();
 });
 document.addEventListener('keydown',ev=>{
@@ -959,16 +1288,144 @@ document.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'){ev.preventDefault();$('#btnGo').click()}
   }
 });
-function togglePop(){const p=$('#pop'),o=!p.classList.contains('open');p.classList.toggle('open',o);$('#btnSrc').setAttribute('aria-expanded',o);
-  $('#recent').innerHTML=SOURCES.map((s,i)=>`<button data-src-action="recent" data-val="${i}"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M7.5 7v4l3.5-2z" fill="currentColor"/></svg><div><b>${s.name}</b><span>${s.w} × ${s.h}, ${tc(s.dur)}, ${s.audio.length} ${s.audio.length===1?'zvuková stopa':'zvukové stopy'}</span></div></button>`).join('')}
-function closePop(){$('#pop').classList.remove('open');$('#btnSrc').setAttribute('aria-expanded','false')}
+// přepis řeči bez modelu, klíče nebo adresy by selhal až během kódování
+function missing(){const a=asr();if(!a)return;
+  if(DL[a.id])return !PATHS[a.id]?['engine','Nejdřív vyber soubor s modelem']:S.t.who==='yes'&&!PATHS.who&&['who','Rozlišení mluvčích potřebuje ještě jeden model'];
+  if(a.id==='server')return !S.t.url.trim()&&['engine','Nejdřív vyplň adresu serveru'];
+  return !KEYS[a.id]&&['engine','Nejdřív vyplň API klíč']}
+function ready(){const m=missing();if(!m)return true;S.tab='subs';S.sel.subs=m[0];render();toast(m[1]);return false}
+function toggleAdd(){
+  if(!ready())return;
+  if(S.picked.length<2){addJobs(S.picked);return}
+  const p=$('#popAdd'),o=!p.classList.contains('open');closePop();if(!o)return;
+  p.innerHTML=`<button data-add="first"><div><b>První video</b><span>${esc(SOURCES[S.picked[0]].name)}</span></div></button><button data-add="choose"><div><b>Vybrat určité</b></div></button><button data-add="all"><div><b>Všechno vybrané</b><span>${videa(S.picked.length)} se stejným nastavením</span></div></button>`;
+  p.classList.add('open');$('#btnAdd').setAttribute('aria-expanded','true');p.querySelector('button').focus({focusVisible:false});
+}
+function chooseAdd(){
+  const p=$('#popAdd');
+  p.innerHTML=S.picked.map(i=>`<label class="check"><input type="checkbox" data-pick="${i}"><div><b>${esc(SOURCES[i].name)}</b><span>${SOURCES[i].w} × ${SOURCES[i].h}, ${tc(SOURCES[i].dur)}</span></div></label>`).join('')+'<button class="tb go" data-add="chosen" disabled>Přidat</button>';
+  p.querySelector('input').focus({focusVisible:false});
+}
+const chosen=()=>[...document.querySelectorAll('#popAdd [data-pick]:checked')].map(x=>+x.dataset.pick);
+function togglePop(){const p=$('#pop'),o=!p.classList.contains('open');closePop();p.classList.toggle('open',o);$('#btnSrc').setAttribute('aria-expanded',o);}
+function closePop(){for(const [p,b] of [['#pop','#btnSrc'],['#popAdd','#btnAdd'],['#popSet','#btnSet'],['#popPre','#btnPre']]){$(p).classList.remove('open');$(b).setAttribute('aria-expanded','false')}}
 $('#btnSrc').onclick=ev=>{ev.stopPropagation();togglePop()};
-document.addEventListener('click',ev=>{if(!ev.target.closest('#pop,#btnSrc'))closePop()},true);
-$('#btnAdd').onclick=()=>{S.q.push(jobFromCurrent());renderQueue();toast('Přidáno do fronty: '+src().name)};
-$('#btnGo').onclick=()=>S.enc?stopEncode():startEncode();
+document.addEventListener('click',ev=>{if(!ev.target.closest('.pop,#btnSrc,#btnAdd,#btnSet,#btnPre'))closePop()},true);
+$('#btnAdd').onclick=ev=>{ev.stopPropagation();toggleAdd()};
+$('#btnGo').onclick=()=>{const en=S.enc;
+  if(!en){if(S.q.some(j=>j.status==='wait')||ready())startEncode();return}
+  if(en.ask){stopEncode();return}
+  en.ask=setTimeout(()=>{en.ask=0;if(S.enc===en)renderStatus()},4000);renderStatus()};
 $('#btnQueue').onclick=()=>openQ(true);
 addEventListener('hashchange',()=>{if(!codecGroups().some(g=>g.items.some(i=>i.id===S.v.codec)))S.v.codec='x265';render()});
 $('#pin').onclick=()=>{S.pinned=!S.pinned;localStorage.setItem('hbm-pin',S.pinned?'1':'0');renderStatus()};
+/* ---------- nastavení a změna velikosti ---------- */
+// název, CSS proměnná, výchozí, min, max, osa, směr tažení
+const PANES={top:['Horní lišta','--top',60,48,96,'y',1],bottom:['Dolní lišta','--strip',48,32,160,'y',-1],
+  side:['Levý seznam','--side',320,240,520,'x',1],queue:['Fronta','--queue',420,320,720,'x',-1]};
+const SHOW={tips:'Nápověda „i“',load:'Zátěž CPU, GPU a RAM'};
+let UI={on:{},size:{},hide:{}};
+try{const u=JSON.parse(localStorage.getItem('hbm-ui'));if(u)UI={...UI,...u}}catch{}
+const paneSize=k=>UI.size[k]??PANES[k][2];
+function applyUI(){
+  document.documentElement.classList.toggle('dark',!!UI.dark);
+  for(const k in SHOW)document.body.classList.toggle('hide-'+k,!!UI.hide[k]);
+  for(const k in PANES){
+    const [n,v,,min,max,ax]=PANES[k];
+    document.documentElement.style.setProperty(v,paneSize(k)+'px');
+    document.body.classList.toggle('grip-'+k,!!UI.on[k]);
+    const g=$(`[data-grip=${k}]`);if(!g)continue;
+    for(const [a,x] of Object.entries({role:'separator',tabindex:0,'aria-label':'Velikost: '+n,'aria-orientation':ax==='y'?'horizontal':'vertical','aria-valuemin':min,'aria-valuemax':max,'aria-valuenow':paneSize(k)}))g.setAttribute(a,x);
+  }
+}
+const saveUI=()=>localStorage.setItem('hbm-ui',JSON.stringify(UI));
+function setPane(k,px){const [,,,min,max]=PANES[k];UI.size[k]=Math.round(Math.min(max,Math.max(min,px)));applyUI()}
+$('#btnSet').onclick=ev=>{ev.stopPropagation();
+  const p=$('#popSet'),o=!p.classList.contains('open');closePop();if(!o)return;
+  p.innerHTML=`<div class="ph">Vzhled</div><label class="check sw"><b>Noční režim</b><input type="checkbox" data-dark ${UI.dark?'checked':''}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z"/></svg></label><hr><div class="ph">Zobrazit</div><label class="check"><input type="checkbox" data-promode ${pro()?'checked':''}><div><b>Profesionální režim${I('Ukáže technické hodnoty a nastavení, třeba RF. Vypnutý nechá jen to hlavní a popíše to běžnými slovy.')}</b></div></label>`
+    +Object.keys(SHOW).map(k=>`<label class="check"><input type="checkbox" data-show="${k}" ${UI.hide[k]?'':'checked'}><div><b>${SHOW[k]}</b></div></label>`).join('')
+    +`<hr><div class="ph">Měnit velikost${I('Na okraji zapnuté části se objeví úchyt. Táhni za něj, dvojklik vrátí výchozí velikost. Po vypnutí velikost zůstane, jak je.')}</div>`
+    +Object.keys(PANES).map(k=>`<label class="check"><input type="checkbox" data-pane="${k}" ${UI.on[k]?'checked':''}><div><b>${PANES[k][0]}</b></div></label>`).join('')
+    +'<hr><button id="resetUI"><b>Obnovit výchozí velikosti</b></button>';
+  p.classList.add('open');$('#btnSet').setAttribute('aria-expanded','true');
+  $('#resetUI').onclick=()=>{ease();UI.size={};applyUI();saveUI()};
+};
+document.addEventListener('change',ev=>{const t=ev.target,{pane,show,dark,promode,named}=t.dataset;
+  if(named!==undefined){UI.named=t.checked;saveUI();render();return}
+  if(dark!==undefined||promode!==undefined){if(promode===undefined)UI.dark=t.checked;else UI.pro=t.checked;saveUI();
+    if(!document.startViewTransition||calm.matches){render();return}
+    // celé okno se prolne najednou, jinak by tlačítka chvíli svítila bíle ve tmě
+    const c=document.documentElement.classList;c.add('swap');
+    document.startViewTransition(render).finished.finally(()=>c.remove('swap'));return}
+  if(!pane&&!show)return;
+  if(pane)UI.on[pane]=t.checked;else UI.hide[show]=!t.checked;applyUI();saveUI()});
+let drag=null;
+// prohlížeč by jinak mohl začít přetahovat označený text nebo obrázek a tažení úchytu by skončilo
+document.addEventListener('mousedown',ev=>{const g=ev.target.closest('.grip');if(g){ev.preventDefault();g.focus({focusVisible:false})}});
+document.addEventListener('pointerdown',ev=>{const g=ev.target.closest('.grip');if(!g||ev.button)return;
+  const k=g.dataset.grip;drag={k,g,from:PANES[k][5]==='y'?ev.clientY:ev.clientX,size:paneSize(k)};
+  g.setPointerCapture(ev.pointerId);g.classList.add('drag');document.body.classList.add('dragging')});
+document.addEventListener('pointermove',ev=>{if(!drag)return;const [,,,,,ax,dir]=PANES[drag.k];
+  setPane(drag.k,drag.size+((ax==='y'?ev.clientY:ev.clientX)-drag.from)*dir)});
+for(const e of ['pointerup','pointercancel'])document.addEventListener(e,()=>{if(!drag)return;drag.g.classList.remove('drag');document.body.classList.remove('dragging');drag=null;saveUI()});
+document.addEventListener('dblclick',ev=>{const g=ev.target.closest('.grip');if(g){ease();delete UI.size[g.dataset.grip];applyUI();saveUI()}});
+document.addEventListener('keydown',ev=>{const k=ev.target.dataset?.grip;if(!k)return;
+  const [,,,,,ax,dir]=PANES[k],d={x:{ArrowRight:1,ArrowLeft:-1},y:{ArrowDown:1,ArrowUp:-1}}[ax][ev.key];
+  if(d){ev.preventDefault();setPane(k,paneSize(k)+d*dir*8);saveUI()}});
+/* ---------- presety ---------- */
+// části presetu: get vrátí současné nastavení, fit přizpůsobí uložené aktuálnímu zdroji a počítači, set ho použije
+const PARTS={
+  dims:{name:'Rozměry',get:()=>S.d,fit:d=>({...d,cropv:cropFor(d,src())}),set:d=>S.d=d},
+  filters:{name:'Filtry',get:()=>S.f,fit:f=>f,set:f=>S.f=f},
+  video:{name:'Video',get:()=>S.v,set:v=>S.v=v,
+    fit:v=>codecGroups().some(g=>g.items.some(i=>i.id===v.codec))?v:{...v,codec:'x265',rf:24,speed:SPEED.x26x.def,profile:'Auto',level:'Auto',tune:'Žádné'}},
+  audio:{name:'Audio',get:()=>S.a,set:a=>S.a=a,fit:a=>src().audio.map((t,k)=>{
+    const x=a[k]||{...a[0],on:false},n=MIX.find(m=>m[0]===x.mix)[1];
+    return {...x,mix:n>t.ch||(x.mix==='Dolby Pro Logic II'&&t.ch<6)?(t.ch>=2?'Stereo':'Mono'):x.mix}})},
+  subs:{name:'Titulky',get:()=>S.t,fit:t=>t,set:t=>S.t=t},
+  out:{name:'Výstup',get:()=>({fmt:S.fmt,meta:S.meta,web:S.web,chap:S.chap}),fit:o=>o,set:o=>Object.assign(S,o)},
+};
+let PRE=[];
+try{const p=JSON.parse(localStorage.getItem('hbm-presets'));if(Array.isArray(p))PRE=p}catch{}
+const savePre=()=>localStorage.setItem('hbm-presets',JSON.stringify(PRE));
+const preParts=p=>Object.keys(PARTS).filter(k=>p.parts[k]);
+const fitPart=(p,k)=>PARTS[k].fit(structuredClone(p.parts[k]));
+const isOn=(p,k)=>JSON.stringify(PARTS[k].get())===JSON.stringify(fitPart(p,k));
+function applyPre(p,keys){
+  for(const k of keys)PARTS[k].set(fitPart(p,k));
+  render();
+  document.querySelectorAll('#popPre [data-pre-part]').forEach(b=>b.setAttribute('aria-pressed',isOn(PRE[b.dataset.pre],b.dataset.prePart)));
+  toast(`${p.name}: ${keys.map(k=>PARTS[k].name).join(', ')}`);
+}
+function listPre(){
+  $('#popPre').innerHTML=`<div class="ph">Presety${I('Klik na název použije celý preset. Klik na část použije jen ji, takže jde vzít audio z jednoho a video z druhého. Tmavě jsou části, které odpovídají současnému nastavení.')}</div>`
+    +PRE.map((p,i)=>`<div class="pre"><div class="pre-h"><button data-pre-all="${i}"><b>${esc(p.name)}</b></button><button class="del" data-pre-del="${i}" aria-label="Smazat ${esc(p.name)}">Smazat</button></div>
+      <div class="chips">${preParts(p).map(k=>`<button class="chip" data-pre="${i}" data-pre-part="${k}" aria-pressed="${isOn(p,k)}">${PARTS[k].name}</button>`).join('')}</div></div>`).join('')
+    +'<button data-pre-new><b>Uložit současné nastavení</b></button>';
+}
+function formPre(){
+  $('#popPre').innerHTML=`<div class="ph">Nový preset</div><input class="input" id="preName" maxlength="60" placeholder="Název" aria-label="Název presetu">`
+    +Object.keys(PARTS).map(k=>`<label class="check"><input type="checkbox" data-keep="${k}" checked><div><b>${PARTS[k].name}</b></div></label>`).join('')
+    +'<button class="tb go" data-pre-save disabled>Uložit</button>';
+  $('#preName').focus();
+}
+const keepParts=()=>[...document.querySelectorAll('#popPre [data-keep]:checked')].map(e=>e.dataset.keep);
+$('#btnPre').onclick=ev=>{ev.stopPropagation();const p=$('#popPre'),o=!p.classList.contains('open');closePop();if(!o)return;
+  listPre();p.classList.add('open');$('#btnPre').setAttribute('aria-expanded','true')};
+$('#popPre').addEventListener('input',()=>{const b=$('[data-pre-save]'),n=$('#preName')?.value.trim();if(!b)return;
+  b.disabled=!n||!keepParts().length;b.textContent=PRE.some(p=>p.name===n)?'Přepsat':'Uložit'});
+$('#popPre').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='preName')$('[data-pre-save]').click()});
+$('#popPre').addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.prePart)applyPre(PRE[d.pre],[d.prePart]);
+  else if(d.preAll)applyPre(PRE[d.preAll],preParts(PRE[d.preAll]));
+  else if('preNew' in d)formPre();
+  else if(d.preDel){if(t.textContent==='Smazat'){t.textContent='Opravdu smazat?';return}PRE.splice(d.preDel,1);savePre();listPre()}
+  else if('preSave' in d){
+    const name=$('#preName').value.trim(),p={name,parts:structuredClone(Object.fromEntries(keepParts().map(k=>[k,PARTS[k].get()])))},i=PRE.findIndex(x=>x.name===name);
+    if(i<0)PRE.push(p);else PRE[i]=p;
+    savePre();listPre();toast('Uloženo: '+name)}
+});
 /* tooltips */
 const tip=$('#tip');
 function showTip(el){tip.textContent=el.dataset.tip;tip.classList.add('show');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;

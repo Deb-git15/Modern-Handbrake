@@ -5,6 +5,214 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Profesionální režim, kodek v názvu a opravy
+Commit: zatím není
+
+**Co se změnilo**
+- **Profesionální režim** v nastavení (výchozí zapnutý). Vypnutý schová technické volby a místo RF 24 nebo medium píše Dobrá a Střední. Technická volba zůstane vidět, když už je změněná.
+- **Kodek v názvu** (Základ, Výstup): přidá na konec názvu kodek a kvalitu, třeba `video_AV1-35.mp4`. Lomítko Windows v názvu souboru nedovolí.
+- **Uložit jako** má ikonu složky, která otevře výběr složky. Cesta i název jdou přepsat a zůstanou.
+- **Filtry:** porovnání Před/Po má posuvník a u vypnutého filtru se neukazuje. Otočený obraz se už ořezává správně.
+- **Rozměry:** volby velikosti jsou pod sebou, u metody škálování není náčrtek rozměrů.
+- **Titulky:** tlačítko Vybrat model tam, kde model chybí.
+- Pryč jsou Naposledy otevřené a zbytečná „i“ (nadpisy panelů, Uložit jako, Model, Režim, dolní lišta). Vybrat určité je uprostřed nabídky.
+- **Opravy:** Zastavit se ptá „Opravdu?“, přepis řeči bez modelu, klíče nebo adresy nejde spustit, u záložek není posuvník, dolní lišta je v malém okně nízká a hlášky se přes ni nepíšou, „Vypnuto“ je čitelné.
+
+**Jak**
+- `pro()` a `simple()` schovávají řádky s `pro:true`, `qualityName()` a `speedName()` převádějí čísla na slova. `missing()` a `ready()` hlídají přepis řeči. `outName()` a `setPath()` skládají a čtou cestu.
+
+**Výsledek**
+- Otestováno v prohlížeči v obou režimech a ve třech velikostech okna, bez chyb v konzoli. Systémové okno pro výběr složky se testovalo jen náhradou.
+- Pro jádro: prohlížeč prozradí jen název vybrané složky, celou cestu ukáže až hotová aplikace. Odhad velikosti a času je v maketě jen vzorec.
+
+---
+
+## 2026-12-20 – Sluníčko a měsíček
+Commit: zatím není
+
+**Co se změnilo**
+- Noční režim se v nastavení přepíná sluníčkem a měsíčkem místo políčka. „i“ u něj není, je to jasné i bez něj.
+
+**Jak**
+- Pořád je to zaškrtávátko (`.sw input`), jen vypadá jako přepínač, takže funguje i z klávesnice.
+
+**Výsledek**
+- Otestováno v prohlížeči v obou režimech, bez chyb v konzoli.
+
+---
+
+## 2026-12-20 – Noční režim a změna modelu
+Commit: zatím není
+
+**Co se změnilo**
+- V nastavení (ozubené kolečko) je přepínač **Noční režim**. Volba se pamatuje.
+- Po vybrání modelu zůstane jeden řádek s cestou k souboru a tlačítkem **Změnit** pro případ, že byl vybraný špatný soubor.
+
+**Jak**
+- Tmavé barvy jsou v `:root.dark`, přepíná je `UI.dark` v `hbm-ui`. Nové proměnné: `--inv` (bublina, toast), `--bar` (dolní lišta), `--on-ink` (text na `--ink`). Krátký skript v hlavičce nastaví režim hned, aby stránka při startu neblikla bíle.
+
+**Výsledek**
+- Otestováno v prohlížeči v obou režimech, i po obnovení stránky. Bez chyb v konzoli.
+- Pro jádro: aplikace musí po vybrání zkontrolovat, jestli je to opravdu model, a hned to říct.
+
+---
+
+## 2026-12-20 – Mazání ve frontě, čistší záložky
+Commit: zatím není
+
+**Co se změnilo**
+- Ve frontě má každé video tlačítko **Odebrat** a dole je **Smazat celou frontu**. Smazání celé fronty nebo právě kódovaného videa se potvrzuje druhým klikem.
+- Po odebrání právě kódovaného videa se začne kódovat další.
+- Ze záložek zmizela čísla (Audio 1/3, Filtry 1).
+- Návod ke stažení modelu po vybrání souboru zmizí.
+
+**Jak**
+- `removeJob()` a `nextJob()`. Při kódování se už nepřekresluje celý seznam, jen pruh průběhu, jinak by se klik na Odebrat ztrácel.
+
+**Výsledek**
+- Otestováno v prohlížeči: odebrání čekajícího i kódovaného videa, smazání celé fronty, dokončení a přechod na další. Bez chyb v konzoli.
+- Pro jádro: cestu k modelu si musí aplikace pamatovat, maketa ji po obnovení stránky zapomene.
+
+---
+
+## 2026-12-20 – Vysvětlivky pro laika a stažení modelů
+Commit: zatím není
+
+**Co se změnilo**
+- „i“ mají i jednotlivé volby v přepínačích (třeba Stopa ve videu, Soubor SRT, MP4, 10-bit) a všechny popisky v Titulcích. Texty jsou bez odborných slov a říkají, co vybrat, když nevíš.
+- Modely nejsou součástí aplikace. Po výběru modelu v počítači se ukáže návod: odkaz ke stažení, velikost a výběr souboru. Dokud chybí, je to vidět v levém seznamu.
+- U online služeb je odkaz, kde získat API klíč.
+
+**Jak**
+- Texty voleb jsou v `OPT` pod klíčem „nastavení:hodnota“, `seg()` je přidá samo. Odkazy na modely jsou v `DL`, na klíče v `KEYURL`.
+
+**Výsledek**
+- Automaticky prošlé všechny záložky: žádný popisek ani přepínač bez „i“. Odkazy odpovídají, bez chyb v konzoli. Výběr souboru maketa jen simuluje.
+- Pro jádro: Parakeet je ve formátu `.nemo`, možná bude potřeba jiný formát podle toho, čím se bude spouštět.
+
+---
+
+## 2026-12-20 – Záložka Titulky s přepisem řeči
+Commit: zatím není
+
+**Co se změnilo**
+- Nová záložka **Titulky**: titulky ze zdroje (nepřenášet, přenést, vypálit), přepis řeči, kdo mluví, jazyk a výstup (stopa ve videu, SRT, vypálit).
+- Přepis jde v počítači (Parakeet TDT 0.6B v3, Whisper large-v3-turbo, Whisper large-v3), přes službu s vlastním API klíčem (ElevenLabs, Soniox, AssemblyAI, Deepgram) nebo přes vlastní server.
+- Mluvčí se rozliší a označí jménem nebo barvou, jména se dopisují ručně.
+- Čárky zátěže mají jen modely v počítači, online služby a vlastní server ne.
+- Titulky jsou i jako část presetu. Zelená čára průběhu je dvakrát tlustší (8 px).
+
+**Jak**
+- Nastavení je v `S.t`, seznam modelů v `ASR`. API klíče jsou jen v paměti (`KEYS`), neukládají se do `localStorage` ani do presetů.
+- Modely ověřené na webu 20. 12. 2026. Vynechané: OpenAI `gpt-4o-transcribe-diarize` (končí 26. 2. 2027) a Voxtral (čeština není v seznamu jazyků).
+
+**Výsledek**
+- Otestováno v prohlížeči: všechny volby, oddělené klíče služeb, jména v ukázce, zdroj bez titulků. Bez chyb v konzoli.
+- Je to jen maketa, nic se nepřepisuje ani neodesílá. Pro jádro: FFmpeg 8 má filtr `whisper`, rozlišení mluvčích by se muselo doprogramovat (pyannote Community-1).
+
+---
+
+## 2026-12-20 – Zelená čára průběhu s procenty
+Commit: zatím není
+
+**Co se změnilo**
+- Při kódování roste pod filmovým pásem v dolní liště zelená čára. Procenta jsou na jejím konci a posouvají se s ní.
+
+**Jak**
+- `#head` má místo polohy šířku podle průběhu. Do 20 % jsou procenta vpravo od konce čáry, potom vlevo, aby se vešla.
+
+**Výsledek**
+- Otestováno v prohlížeči na 4, 63 a 99 %, bez chyb v konzoli.
+
+---
+
+## 2026-12-20 – Presety po částech
+Commit: zatím není
+
+**Co se změnilo**
+- V horní liště je tlačítko **Presety**. Uložit současné nastavení se zeptá na název a na části: Rozměry, Filtry, Video, Audio, Výstup.
+- Klik na název použije celý preset, klik na část jen ji. Tak jde vzít audio z jednoho a video z druhého a výsledek uložit jako nový preset.
+- Tmavě jsou části, které odpovídají současnému nastavení. Stejný název preset přepíše (tlačítko se změní na Přepsat), smazání se potvrzuje druhým klikem.
+
+**Jak**
+- Objekt `PARTS` říká, jak každou část načíst, přizpůsobit a použít. Presety jsou v `localStorage` (`hbm-presets`).
+- `fit` přizpůsobí preset zdroji a počítači: automatický ořez a počet stop podle videa, kanály podle stopy. Kodek, který počítač neumí, nahradí x265.
+
+**Výsledek**
+- Otestováno v prohlížeči: uložení vybraných částí, kombinace dvou presetů, přepsání, smazání a použití audia na všech třech zdrojích. Bez chyb v konzoli. AV1 NVENC z notebooku se na hlavním PC správně nahradí x265.
+
+---
+
+## 2026-12-20 – Stejný pohyb u všech ovládacích prvků
+Commit: zatím není
+
+**Co se změnilo**
+- Přepínače (třeba Vzorkovací frekvence, Kanály, formát), štítky i dlaždice mají stejný pohyb: zvýraznění přejede z předchozí volby na novou.
+- Posuvníky plynule dojedou na zvolenou hodnotu, i po kliknutí do dráhy.
+- Zaškrtávátka mají vlastní vzhled a plynulé zaškrtnutí. Varování a nově zobrazené posuvníky se prolnou.
+
+**Jak**
+- Zvýraznění je vrstva `::before` na vybrané volbě. `motion()` ji posune z místa, které si zapamatoval `snap()`.
+- Posuvník má `--v` (skutečná hodnota) a `--p` (animovaná). Táhlo se o rozdíl posune přes `cqw`.
+
+**Výsledek**
+- Automaticky proklikáno 26 přepnutí voleb ve všech záložkách, u všech se zvýraznění posunulo. Posuvník a zaškrtávátko ověřené zvlášť, bez chyb v konzoli.
+
+---
+
+## 2026-12-20 – Plynulé animace
+Commit: zatím není
+
+**Co se změnilo**
+- Při přepnutí záložky se podtržení posune a obsah jemně najede. Při výběru v levém seznamu se posune zelený proužek a prolne se detail.
+- Nabídky, fronta a ztmavení pozadí se plynule otevírají i zavírají. Tlačítka a dlaždice reagují na najetí a stisk.
+- Obnovení výchozí velikosti je plynulé, tažení úchytem zůstává okamžité. Počet u Fronty po přidání krátce poskočí.
+
+**Jak**
+- `render()` staví obsah znovu, proto si `snap()` před ním zapamatuje polohu výběru a `motion()` ho po něm posune. Animuje se jen to, co se opravdu změnilo.
+- Nabídky používají `@starting-style` a `allow-discrete`, velikosti registrované proměnné přes `@property`.
+- Animace trvají 0,2 až 0,4 s. Kdo má ve Windows vypnuté animace, neuvidí žádné.
+
+**Výsledek**
+- Otestováno v prohlížeči: záložky, seznam, dlaždice, nabídka, fronta a obnovení velikosti. Bez chyb v konzoli.
+
+---
+
+## 2026-12-20 – Nastavení: velikost částí a vypínání nápovědy
+Commit: zatím není
+
+**Co se změnilo**
+- Úplně vpravo v horní liště je ozubené kolečko s panelem Nastavení.
+- **Zobrazit:** jde vypnout nápověda „i“ a čárky zátěže CPU, GPU a RAM.
+- **Měnit velikost:** pro horní lištu, dolní lištu, levý seznam a frontu jde zvlášť povolit úchyt, za který se velikost mění tažením. Výchozí stav je vypnuto.
+- Dvojklik na úchyt vrátí výchozí velikost jedné části, Obnovit výchozí velikosti vrátí všechny.
+
+**Jak**
+- Velikosti jsou CSS proměnné `--top`, `--strip`, `--side` a `--queue`. Meze jsou v objektu `PANES`, přepínače zobrazení v `SHOW`.
+- Vše se ukládá do `localStorage` (`hbm-ui`). Úchyty jdou ovládat i šipkami. V úzkém okně (do 900 px) jsou skryté.
+- Na úchytu je zakázané výchozí chování myši. Prohlížeč jinak začal přetahovat označený obsah a tažení skončilo dřív.
+
+**Výsledek**
+- Otestováno v prohlížeči: tažení všech čtyř částí, meze, šipka, dvojklik, obnovení, vypnutí úchytu, skrytí „i“ a čárek a uložení po obnovení stránky. Bez chyb v konzoli.
+
+---
+
+## 2026-12-20 – Přidat do fronty: první video, všechno, nebo určité
+Commit: zatím není
+
+**Co se změnilo**
+- Když je u zdroje vybráno víc videí, tlačítko Přidat do fronty otevře nabídku **První video** / **Všechno vybrané** / **Vybrat určité** (seznam k zaškrtnutí). Při jednom videu přidá rovnou.
+- U názvu zdroje je vidět, kolik videí je vybráno.
+
+**Jak**
+- Výběr u zdroje je v `S.picked`. Dialogy maketa simuluje: Otevřít soubor vybere dvě videa, Otevřít složku tři, Naposledy otevřené jedno. Po spuštění jsou vybraná tři.
+- `jobFor()` vytvoří úlohu pro každé video se stejným nastavením. Automatický ořez a počet zvukových stop se berou podle daného videa.
+
+**Výsledek**
+- Otestováno v prohlížeči: první video, všechna tři, zaškrtnutá videa, jedno video bez nabídky, zavření klávesou Esc. Nastavení se přidáním nezmění.
+
+---
+
 ## 2026-12-19 – 10-bit režim a HDR
 Commit `3e5c024`
 
