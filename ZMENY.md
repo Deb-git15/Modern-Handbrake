@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Funkční aplikace
-Commit: 2613666 (hotový návrh), 417e3c8 (úklid), aplikace zatím není
+Commit: 2613666 (hotový návrh), 417e3c8 (úklid), 53f2e22 (aplikace)
 
 **Co se změnilo**
 - Z návrhu je skutečná aplikace pro Windows: `Aplikace\HandBrake Modern.exe`. Otevře soubor, složku i přetažené video, ukáže skutečné údaje a obrázky, kóduje frontu, umí pozastavit, zastavit a udělat 15s ukázku.
