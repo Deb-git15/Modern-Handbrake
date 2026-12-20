@@ -2,7 +2,7 @@
 
 Modern video conversion for Windows, built for speed. AV1, H.265, VP9 and HDR, encoding on your graphics card, and a queue that works on several videos at once. Free, in English and Czech.
 
-**[Website](https://deb-git15.github.io/Modern-Handbrake/) · [Download](https://github.com/Deb-git15/Modern-Handbrake/releases/latest) · [Česky](https://deb-git15.github.io/Modern-Handbrake/cs/)**
+**[Website](https://deb-git15.github.io/Modern-Handbrake/) · [Download](https://github.com/Deb-git15/Modern-Handbrake/releases/latest)**
 
 ![HandBrake Modern converting a video](docs/dark-en.webp)
 
