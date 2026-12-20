@@ -31,7 +31,17 @@ pub enum Ev {
     Tray(u32),
     Menu(u32),
     CloseAnswer(u64, String),
-    SessionEnd,
+}
+
+static JOBS: OnceLock<Arc<Jobs>> = OnceLock::new();
+
+// Windows is shutting down and may end the process as soon as this returns, so it cannot wait for the event loop.
+pub fn session_end() {
+    if let Some(jobs) = JOBS.get() {
+        files::log("Konec, vypínání Windows");
+        jobs.kill_all();
+        files::remove(&files::temp());
+    }
 }
 
 static PROXY: OnceLock<Mutex<EventLoopProxy<Ev>>> = OnceLock::new();
@@ -93,6 +103,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut context = WebContext::new(Some(files::app_data()));
     let webview = WebViewBuilder::new_with_web_context(&mut context)
         .with_browser_accelerator_keys(false) // F5 would wipe the queue
+        .with_hotkeys_zoom(true) // Ctrl + wheel enlarges the page
         .with_navigation_handler(|url| url.starts_with(PAGE) || url == "about:blank")
         .build(&window)?;
     let core = unsafe { webview.controller().CoreWebView2()? };
@@ -100,7 +111,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     window.set_visible(true);
     let _ = webview.focus();
 
-    let mut app = App { window, core, webview, jobs: Arc::default(), en: false, told: false, quitting: false, asked: 0, asks: 0 };
+    let mut app = App { window, core, webview, jobs: JOBS.get_or_init(Arc::default).clone(), en: false, told: false, quitting: false, asked: 0, asks: 0 };
 
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
@@ -209,7 +220,6 @@ impl App {
                     self.close_answer(&answer);
                 }
             }
-            Ev::SessionEnd => self.shut_down(),
         }
     }
 
@@ -379,9 +389,9 @@ fn work(cmd: &str, m: &Value, dropped: Vec<String>, jobs: &Jobs, job: Option<&Ar
         "dir" => json!(files::pick_folder(hwnd, t("Vybrat složku", "Choose folder"), text("dir"))),
         "drop" => json!(files::videos(&dropped)),
         "scan" => engine::scan(jobs, text("path"), if !m["few"].is_null() && Path::new(text("path")).is_file() { 10 } else { 30 })?,
-        "sample" => engine::sample(jobs, m, job.ok_or("sample")?)?,
+        "sample" => engine::sample(m, job.ok_or("sample")?)?,
         "clip" => engine::clip(m, job.ok_or("clip")?)?,
-        "encode" => engine::encode(jobs, m, job.ok_or("encode")?)?,
+        "encode" => engine::encode(m, job.ok_or("encode")?)?,
         "stop" => {
             jobs.stop(m["run"].as_i64().unwrap_or_default());
             Value::Null

@@ -23,7 +23,7 @@ const EN={__proto__:null,
 'WebM potřebuje kodek AV1 nebo VP9':'WebM needs the AV1 or VP9 codec',
 'Log je prázdný':'The log is empty','Soubor nejde otevřít jako video':'This file cannot be opened as a video','Na disku není dost místa':'Not enough disk space',
 'Motor toto nastavení nepřijal, zkontroluj hlavně ořez a rozměry':'The engine rejected these settings. Check the crop and dimensions first.',
-'Motor skončil s chybou':'The engine stopped with an error','Stránku otevírá aplikace HandBrake Modern':'This page is opened by the HandBrake Modern app',
+'Motor skončil s chybou':'The engine stopped with an error','Motor nejde spustit':'The engine cannot be started','Vnitřní chyba aplikace':'Internal error of the app','Stránku otevírá aplikace HandBrake Modern':'This page is opened by the HandBrake Modern app',
 /* karty */
 'Základ':'Basic','Rozměry':'Dimensions','Filtry':'Filters','Titulky':'Subtitles','Výstup':'Output','Zvuk':'Audio',
 'O videu':'About the video','Kontejner':'Container','Délka':'Length','Rozlišení':'Resolution','Snímky':'Frame rate','Rozsah':'Range','Kapitoly':'Chapters','Velikost':'Size','žádné':'none',

@@ -126,7 +126,10 @@ fn run(args: &[String], line: impl FnMut(&str), temp: Option<&Path>, job: &Job) 
     if let Some(t) = temp {
         command.env("TEMP", t).env("TMP", t);
     }
-    let mut child = command.spawn().map_err(|e| format!("Motor nejde spustit: {e}"))?;
+    let mut child = command.spawn().map_err(|e| {
+        files::log(&format!("Motor nejde spustit: {e}"));
+        "Motor nejde spustit"
+    })?;
     let (out, err) = (child.stdout.take().unwrap(), child.stderr.take().unwrap());
     *job.child.lock().unwrap() = Some(child);
     if job.stopped() {
@@ -262,10 +265,9 @@ fn args(m: &Value, output: &Path) -> Vec<String> {
 }
 
 // one frame after filtering: encodes a tenth of a second and the window shows a frame from it
-pub fn sample(jobs: &Jobs, m: &Value, job: &Arc<Job>) -> Result<Value, String> {
+pub fn sample(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
     let name = format!("{}.mp4", files::unique());
     let file = files::temp().join(&name);
-    let _ = jobs;
     let (code, log) = run(&args(m, &file), |_| {}, None, job)?;
     if job.stopped() {
         files::remove(&file);
@@ -288,8 +290,7 @@ pub fn clip(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
     Ok(Value::Null)
 }
 
-pub fn encode(jobs: &Jobs, m: &Value, job: &Arc<Job>) -> Result<Value, String> {
-    let _ = jobs;
+pub fn encode(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
     let id = m["run"].as_i64().unwrap_or_default();
     let want = std::path::absolute(m["out"].as_str().unwrap_or_default()).map_err(|e| e.to_string())?;
     let dir = want.parent().unwrap_or(Path::new("")).to_path_buf();

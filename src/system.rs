@@ -92,7 +92,7 @@ unsafe extern "system" fn watcher(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _:
     match msg {
         TRAY => send(Ev::Tray(l as u32)),
         WM_ACTIVATE if (w & 0xffff) != 0 => send(Ev::Activated),
-        WM_ENDSESSION if w != 0 => send(Ev::SessionEnd),
+        WM_ENDSESSION if w != 0 => crate::session_end(),
         // Explorer restarted and forgot the icon
         _ if msg as usize == taskbar && SHOWN.load(std::sync::atomic::Ordering::SeqCst) => {
             SHOWN.store(false, std::sync::atomic::Ordering::SeqCst);
