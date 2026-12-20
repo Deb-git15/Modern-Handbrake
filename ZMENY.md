@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Dolní lišta zůstává vidět i s otevřenou frontou
-Commit: zatím není
+Commit: 2c36735
 
 **Co se změnilo**
 - Při kódování (nebo když je připnutá) dolní lišta zůstane nahoře i po otevření fronty. Dřív ji fronta překryla.
