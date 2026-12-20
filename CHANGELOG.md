@@ -4,6 +4,24 @@ Every successful change has three parts: **what changed**, **how** and the **res
 Newest changes come first.
 
 ---
+## 2026-12-20 – Everything on GitHub in English, website about modern and fast
+Commit: 9d02d74
+
+**What changed**
+- The website and README lead with modern formats and speed. Ease of use comes after that.
+- The page has a dark opening, a chart of the measured queue speed, and a new row in the comparison.
+- The changelog, release descriptions, code comments and project notes are in English.
+
+**How**
+- Speed numbers come from the measurements below (Two queued videos at once); the page states the conditions next to them.
+- Renamed: `ZMENY.md` → `CHANGELOG.md`, `vydat.ps1` → `release.ps1`, `instalator.iss` → `installer.iss`, and the installer is now `…-setup.exe`.
+- Release descriptions are in `.github/release-notes`. Editing a file there updates the release on GitHub.
+
+**Result**
+- The page fits desktop and phone widths in both languages. In the app only comments changed, and the queue test passed.
+
+---
+
 
 ## 2026-12-20 – New website, mainly in English
 Commit: cec54b3
