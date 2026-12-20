@@ -5,6 +5,20 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Dolní lišta zůstává vidět i s otevřenou frontou
+Commit: zatím není
+
+**Co se změnilo**
+- Při kódování (nebo když je připnutá) dolní lišta zůstane nahoře i po otevření fronty. Dřív ji fronta překryla.
+
+**Jak**
+- Fronta končí nad lištou, výšku lišty hlídá `ResizeObserver` v proměnné `--bar-h`.
+
+**Výsledek**
+- Vyzkoušeno v aplikaci při skutečném kódování, Pozastavit jde kliknout i s otevřenou frontou.
+
+---
+
 ## 2026-12-20 – Funkční aplikace
 Commit: 2613666 (hotový návrh), 417e3c8 (úklid), 53f2e22 (aplikace)
 
