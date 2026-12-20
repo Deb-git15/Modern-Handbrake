@@ -34,6 +34,8 @@ Get the installer or `portable.zip` from [Releases](https://github.com/Deb-git15
 
 It needs Windows 10 or 11 with the Microsoft Edge WebView2 Runtime, which Windows 11 and up-to-date Windows 10 already have.
 
+The released version 0.3 also needs the .NET 10 Desktop Runtime; Windows offers to download it. The next version will not.
+
 If something goes wrong, the log helps: gear icon → Log. It stays on your computer.
 
 ## Build

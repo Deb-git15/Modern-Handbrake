@@ -19,8 +19,8 @@ Commit: 9b3e486
 **Result**
 - The same x264, x265 and SVT-AV1 jobs in the old and new build: identical engine arguments, files of the same size differing only in 12 to 49 bytes of metadata.
 - The existing tests give the same results. Also checked: drag and drop, tray icon, second launch, closing while encoding, cleanup after a kill, 40 immediate stops, 8 encodes at once, the portable ZIP.
-- Ctrl+wheel zoom works as before, a Windows shutdown during an encode leaves nothing behind, and the installer installs, starts and uninstalls.
-- Not checked: choosing a file in the open dialog (test automation failed with both builds), Smart App Control with the unsigned program, notification balloons, real discs.
+- Ctrl+wheel zoom works as before, a Windows shutdown during an encode leaves nothing behind, and the installer installs, starts and uninstalls. Choosing a file in the open dialog was checked by hand.
+- Not checked: Smart App Control with the unsigned program, notification balloons, real discs.
 - Windows only. Linux needs its own system layer.
 
 ---
