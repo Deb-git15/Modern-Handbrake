@@ -1,0 +1,34 @@
+# Odeslání značky v* sestaví aplikaci a vydá ji jako ZIP v Releases
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish -c Release
+      - run: |
+          V=${GITHUB_REF_NAME#v}
+          (cd Aplikace && test -f HandBrakeCLI.exe && 7z a "../HandBrake-Modern-$V.zip" .)
+          cat > notes.md <<'TXT'
+          Aplikace pro Windows 10 a 11.
+
+          **Spuštění:** stáhni ZIP níže, rozbal ho a spusť `HandBrake Modern.exe`. Potřebuje .NET 10 Desktop Runtime, když chybí, Windows nabídne stažení.
+
+          Co je nového, je v souboru `ZMENY.md`. Přepis řeči na titulky zatím není hotový.
+
+          Video převádí nezměněný HandBrakeCLI 1.11.2 (GPL 2), zdrojový kód: https://github.com/HandBrake/HandBrake/releases/tag/1.11.2
+          TXT
+          gh release create "$GITHUB_REF_NAME" "HandBrake-Modern-$V.zip" --title "HandBrake Modern $V" --notes-file notes.md

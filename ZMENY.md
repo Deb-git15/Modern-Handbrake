@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Ořez při otočení se zrcadlením
-Commit: zatím není
+Commit: c3faacd
 
 **Co se změnilo**
 - Otočení o 90° nebo 270° spolu se zrcadlením ořízne správné strany. Dřív ořízlo opačné, a to i u automatického ořezu nestejných pruhů.
