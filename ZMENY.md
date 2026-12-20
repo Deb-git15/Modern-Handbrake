@@ -5,6 +5,22 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Portable a instalační verze
+Commit: zatím není
+
+**Co se změnilo**
+- Když je vedle programu složka `Data`, aplikace ukládá nastavení, presety i log do ní. Složku s programem jde přenést třeba na flashce i s nastavením.
+- Instalátor přidá aplikaci do nabídky Start a jde normálně odinstalovat. Nechce heslo správce.
+
+**Jak**
+- Složku `Data` hledá `App.cs` při startu. Obě verze sestaví `vydat.ps1` do `bin\vydani`, instalátor popisuje `instalator.iss` (Inno Setup 6). Potřebují .NET 10 Desktop Runtime.
+
+**Výsledek**
+- Po přesunutí složky nastavení zůstalo a mimo ni se neuložilo žádné nastavení ani log.
+- Instalace, spuštění, kódování, přeinstalování i odinstalování prošly. Zapnutý Smart App Control instalátor blokuje, protože není podepsaný.
+
+---
+
 ## 2026-12-20 – Ořez při otočení se zrcadlením
 Commit: c3faacd
 

@@ -17,7 +17,9 @@ class App : Form
 {
     const string Page = "https://app.hbm/", Pictures = "https://img.hbm/";
     static readonly string[] VideoExt = ".mp4 .m4v .mov .mkv .webm .avi .wmv .flv .ts .m2ts .mts .mpg .mpeg .vob .ogv .3gp .mxf .divx .asf".Split(' ');
-    static readonly string AppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HandBrakeModern");
+    // portable verze má vedle programu složku Data a nastavení i log drží v ní
+    static readonly string Portable = Path.Combine(AppContext.BaseDirectory, "Data");
+    static readonly string AppData = Directory.Exists(Portable) ? Portable : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HandBrakeModern");
     static readonly string TempRoot = Path.Combine(Path.GetTempPath(), "HandBrakeModern"), Temp = Path.Combine(TempRoot, Environment.ProcessId.ToString());
 
     readonly WebView2 web = new() { Dock = DockStyle.Fill };
