@@ -1,26 +1,44 @@
 # HandBrake Modern
 
-Moderní, rychlá a jednoduchá aplikace pro Windows na převod videa, v češtině i angličtině. Vzhled je vlastní, video převádí oficiální motor [HandBrake](https://handbrake.fr) 1.11.2.
+A modern, fast and simple video converter for Windows, in English and Czech. It makes videos smaller and converts them to MP4, MKV or WebM, and explains every technical setting in plain words.
 
-## Spuštění
+**[Website](https://deb-git15.github.io/Modern-Handbrake/) · [Download](https://github.com/Deb-git15/Modern-Handbrake/releases/latest) · [Česky](https://deb-git15.github.io/Modern-Handbrake/cs/)**
 
-Stáhni `portable.zip` nebo instalátor z [Releases](https://github.com/Deb-git15/Modern-Handbrake/releases). ZIP rozbal a spusť `HandBrake Modern.exe`. Po vlastním sestavení je aplikace ve složce `Aplikace`.
+![HandBrake Modern converting a video](docs/basic-en.webp)
 
-Potřebuje Windows 10 nebo 11 a .NET 10 Desktop Runtime. Když chybí, Windows při spuštění nabídne stažení. Složku `Aplikace` jde zkopírovat kamkoli.
+## Why
 
-Když něco nefunguje, pomůže log: ozubené kolečko → Log. Zůstává jen v počítači.
+[HandBrake](https://handbrake.fr) is excellent, but it expects you to know what RF, a codec or interlacing is. This app keeps the official HandBrakeCLI 1.11.2 engine and puts a clearer interface around it:
 
-## Sestavení
+- settings in plain words, or technical values in professional mode
+- filters compared before and after with a slider
+- CPU, GPU and memory load shown for each codec
+- presets you can use whole or in parts
+- a queue that can run several videos at once
 
-Potřebuje .NET SDK 10. Motor se stáhne sám a ověří se jeho kontrolní součet.
+Mac, Linux, DVD and Blu-ray are better served by the original for now.
+
+## Install
+
+Get the installer or `portable.zip` from [Releases](https://github.com/Deb-git15/Modern-Handbrake/releases/latest). Unpack the ZIP and run `HandBrake Modern.exe`.
+
+It needs Windows 10 or 11 and the .NET 10 Desktop Runtime. If the runtime is missing, Windows offers to download it.
+
+If something goes wrong, the log helps: gear icon → Log. It stays on your computer.
+
+## Build
+
+Needs .NET SDK 10. The engine is downloaded automatically and its checksum verified.
 
     dotnet publish -c Release
 
-## Soubory
+The result is in the `Aplikace` folder.
 
-- `app.html` – vzhled a nastavení, skládá přepínače pro motor
-- `en.js` – anglické texty, klíčem je české znění z `app.html`
-- `App.cs` – okno, výběr souborů a spouštění motoru
-- `HandBrakeModern.csproj` – sestavení a verze motoru
+- `app.html` – interface and settings, builds the engine arguments
+- `en.js` – English texts, keyed by the Czech wording in `app.html`
+- `App.cs` – window, file dialogs and running the engine
+- `HandBrakeModern.csproj` – build and engine version (`EngineVersion`, `EngineSha256`)
 
-Novější motor: změň v `HandBrakeModern.csproj` řádky `EngineVersion` a `EngineSha256`.
+## Licence
+
+GPL 2. Unofficial project, not affiliated with the HandBrake team. Icon: HandBrake Team, CC BY-SA 4.0. The screenshot shows Big Buck Bunny, © Blender Foundation, CC BY 3.0.

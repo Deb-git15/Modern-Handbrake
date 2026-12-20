@@ -1,148 +1,134 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HandBrake Modern – rychlý a jednoduchý převod videa v češtině</title>
-<meta name="description" content="Moderní, rychlý a jednoduchý program na převod a zmenšení videa pro Windows. Česky, zdarma, do MP4, MKV i WebM. Videa zůstanou v počítači.">
+<title>HandBrake Modern – a simple, fast video converter for Windows</title>
+<meta name="description" content="Free, modern video converter for Windows. Shrink or convert video to MP4, MKV and WebM with the HandBrake engine, with every setting explained in plain words.">
 <link rel="canonical" href="https://deb-git15.github.io/Modern-Handbrake/">
+<link rel="alternate" hreflang="en" href="https://deb-git15.github.io/Modern-Handbrake/">
+<link rel="alternate" hreflang="cs" href="https://deb-git15.github.io/Modern-Handbrake/cs/">
+<link rel="alternate" hreflang="x-default" href="https://deb-git15.github.io/Modern-Handbrake/">
 <link rel="icon" href="app.ico">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="cs_CZ">
-<meta property="og:title" content="HandBrake Modern – rychlý a jednoduchý převod videa">
-<meta property="og:description" content="Moderní, rychlý a jednoduchý program na převod videa pro Windows. Česky a zdarma.">
+<meta property="og:title" content="HandBrake Modern – video conversion made simple">
+<meta property="og:description" content="Free, modern and fast video converter for Windows, with every setting explained in plain words.">
 <meta property="og:url" content="https://deb-git15.github.io/Modern-Handbrake/">
-<meta property="og:image" content="https://deb-git15.github.io/Modern-Handbrake/zaklad.webp">
-<style>
-@font-face{font-family:'Instrument Sans';font-weight:400 700;font-display:swap;src:url(font-ext.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}
-@font-face{font-family:'Instrument Sans';font-weight:400 700;font-display:swap;src:url(font.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-:root{color-scheme:light dark;--canvas:#E6E9ED;--raised:#FFF;--ink:#18212C;--muted:#4F5B69;--line:#CFD6DE;--green:#17803F;--green-hover:#126B34;--link:#0F6B38}
-@media (prefers-color-scheme:dark){:root{--canvas:#11161C;--raised:#202933;--ink:#E1E6EB;--muted:#9EAAB6;--line:#34404C;--link:#74D19D}}
-*{box-sizing:border-box;margin:0}
-body{background:var(--canvas);color:var(--ink);font:17px/1.6 'Instrument Sans',system-ui,sans-serif}
-.w{max-width:1080px;margin:0 auto;padding:0 24px}
-header{padding:24px 0;font-weight:600}
-h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;letter-spacing:-.025em;font-weight:600;max-width:17ch;text-wrap:balance}
-h2{font-size:28px;line-height:1.2;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
-h3{font-size:18px;font-weight:600}
-p,dd,li{max-width:62ch}
-a{color:var(--link)}
-:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
-.hero{padding:40px 0 56px;display:grid;gap:24px}
-.hero p{font-size:19px;color:var(--muted)}
-.btn{display:inline-block;background:var(--green);color:#fff;font-weight:600;text-decoration:none;padding:14px 22px;border-radius:6px}
-.btn:hover{background:var(--green-hover)}
-.btn+span{display:inline-block;margin:8px 0 0 16px;color:var(--muted);font-size:15px}
-img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
-section{padding:56px 0;display:grid;gap:20px}
-.two{grid-template-columns:1fr 1.7fr;gap:40px;align-items:center}
-.two>div{display:grid;gap:16px}
-.muted{color:var(--muted)}
-dl{display:grid;grid-template-columns:minmax(180px,1fr) 2.4fr;border-top:1px solid var(--line)}
-dt,dd{padding:16px 0;border-bottom:1px solid var(--line)}
-dt{font-weight:600;padding-right:24px}
-dd{max-width:none;color:var(--muted)}
-ol,ul{padding-left:1.3em;display:grid;gap:8px}
-.get{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:40px;margin:40px 0}
-details{border-bottom:1px solid var(--line);padding:16px 0}
-details:first-of-type{border-top:1px solid var(--line)}
-summary{cursor:pointer}
-summary h3{display:inline}
-details p{padding-top:8px;color:var(--muted)}
-footer{padding:40px 0 64px;color:var(--muted);font-size:15px;display:grid;gap:8px}
-footer p{max-width:80ch}
-@media (max-width:760px){.two{grid-template-columns:1fr;gap:24px}dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}dd{padding-top:4px}.get{padding:24px}section{padding:40px 0}.btn+span{display:block;margin:12px 0 0}}
-</style>
+<meta property="og:image" content="https://deb-git15.github.io/Modern-Handbrake/basic-en.webp">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="w">
-<header>HandBrake Modern</header>
+<header class="w">
+  <a class="brand" href="#"><img src="app.ico" alt="">HandBrake Modern</a>
+  <nav><a href="#why">Why it exists</a><a href="#better">What’s better</a><a href="https://github.com/Deb-git15/Modern-Handbrake">GitHub</a><a href="cs/" hreflang="cs" lang="cs">Čeština</a></nav>
+</header>
+
 <main>
+<div class="w">
 <div class="hero">
-  <h1>Moderní, rychlý a&nbsp;jednoduchý převod videa</h1>
-  <p>Přetáhni video do okna a&nbsp;klikni na Začít kódovat. HandBrake Modern ho zmenší nebo převede do MP4, MKV či WebM. Je zdarma, česky a&nbsp;pro Windows.</p>
-  <div><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Stáhnout pro Windows</a><span>Windows 10 a&nbsp;11, zdarma, otevřený kód</span></div>
-  <img src="zaklad.webp" width="1600" height="1000" alt="Hlavní okno HandBrake Modern s&nbsp;náhledem videa, údaji o&nbsp;souboru a&nbsp;volbou formátu MP4, MKV nebo WebM" fetchpriority="high">
+  <h1>Video conversion made simple</h1>
+  <p>HandBrake Modern is a free Windows app that makes videos smaller and converts them to MP4, MKV or WebM. Modern, fast, and clear even if you have never heard of a codec.</p>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>Windows 10 and 11. Free and open source.</span></div>
+  <picture><source srcset="dark-en.webp" media="(prefers-color-scheme:dark)"><img class="shot" src="basic-en.webp" width="1600" height="1000" fetchpriority="high" alt="HandBrake Modern converting a video: file details on the left, a preview on the right and a film strip showing progress at the bottom"></picture>
 </div>
 
-<section>
-  <dl>
-    <dt>Moderní</dt><dd>Přehledné okno, noční režim a&nbsp;nejnovější formáty včetně AV1 a&nbsp;HDR.</dd>
-    <dt>Rychlý</dt><dd>Využije grafickou kartu i&nbsp;celý procesor a&nbsp;zvládne převádět víc videí najednou.</dd>
-    <dt>Jednoduchý</dt><dd>Všechno je předem nastavené. U&nbsp;technických voleb najdeš vysvětlení běžnými slovy a&nbsp;profesionální režim jde vypnout.</dd>
-  </dl>
-</section>
-
-<section>
-  <h2>Proč to vzniklo</h2>
-  <p>HandBrake je výborný program na převod videa, jenže počítá s&nbsp;tím, že víš, co je RF, kodek nebo prokládání. HandBrake Modern používá stejný motor, ale má vlastní okno, ve kterém se dá vyznat i&nbsp;bez těchhle znalostí.</p>
-  <p>Video tedy převádí oficiální HandBrakeCLI 1.11.2. Jiné je ovládání kolem něj.</p>
-</section>
-
-<section class="two">
-  <div>
-    <h2>Výsledek filtru vidíš předem</h2>
-    <p>Odšumění nebo doostření porovnáš posuvníkem před a&nbsp;po, ještě než začneš převádět celé video. Krátkou ukázku s&nbsp;celým nastavením si můžeš pustit taky.</p>
-  </div>
-  <img src="filtry.webp" width="1600" height="1000" loading="lazy" alt="Odšumění videa s&nbsp;posuvníkem pro porovnání obrazu před a&nbsp;po">
-</section>
-
-<section class="two">
-  <div>
-    <h2>Víš, co si vybíráš</h2>
-    <p>U&nbsp;kodeků vidíš, na co se hodí a&nbsp;jak moc zatíží procesor, grafiku a&nbsp;paměť. Program ukáže jen ty, které tvůj počítač umí.</p>
-  </div>
-  <img src="kodeky.webp" width="1600" height="1000" loading="lazy" alt="Výběr kodeku AV1, H.265, H.264 a&nbsp;VP9 s&nbsp;ukazatelem zátěže procesoru, grafiky a&nbsp;paměti">
-</section>
-
-<section>
-  <h2>Proč ho používat</h2>
-  <dl>
-    <dt>Videa zůstanou u&nbsp;tebe</dt><dd>Převod běží v&nbsp;tvém počítači. Nic se nenahrává na internet jako u&nbsp;online převodníků.</dd>
-    <dt>Fronta</dt><dd>Přidáš víc videí, každé si ponechá svůj ořez a&nbsp;rozměry. Převádět můžeš až čtyři najednou.</dd>
-    <dt>Běh na pozadí</dt><dd>V&nbsp;nastavení jde zapnout, aby převod pokračoval i&nbsp;po zavření okna. Program dá vědět, až bude hotovo.</dd>
-    <dt>Grafická karta</dt><dd>Umí převádět na grafikách NVIDIA, Intel a&nbsp;AMD, což je rychlejší než na procesoru. Na AMD to ale zatím nikdo nevyzkoušel.</dd>
-    <dt>Čeština a&nbsp;angličtina</dt><dd>Jazyk si vybereš při prvním spuštění a&nbsp;kdykoli ho přepneš v&nbsp;nastavení.</dd>
-    <dt>Presety po částech</dt><dd>Uložíš si třeba jen nastavení zvuku a&nbsp;spojíš ho s&nbsp;jiným nastavením obrazu.</dd>
-    <dt>Bez instalace</dt><dd>Portable verze má nastavení ve své složce, takže ji můžeš nosit na flashce.</dd>
-  </dl>
-</section>
-
-<section>
-  <h2>Kdy si vzít radši původní HandBrake</h2>
-  <p>HandBrake Modern je ve verzi 0.2. <a href="https://handbrake.fr">Oficiální HandBrake</a> bude lepší volba, když:</p>
-  <ul>
-    <li>máš Mac nebo Linux,</li>
-    <li>převádíš DVD nebo Blu-ray, to tady ještě není vyzkoušené,</li>
-    <li>potřebuješ program prověřený lety používání.</li>
-  </ul>
-</section>
-
-<div class="get"><section style="padding:0">
-  <h2>Jak začít</h2>
-  <ol>
-    <li>Na stránce ke stažení vyber soubor s&nbsp;koncovkou <b>portable.zip</b> a&nbsp;rozbal ho.</li>
-    <li>Spusť <b>HandBrake Modern.exe</b>. Když chybí .NET 10 Desktop Runtime, Windows nabídne stažení.</li>
-    <li>Přetáhni do okna video a&nbsp;klikni na <b>Začít kódovat</b>.</li>
+<section id="what">
+  <h2>What it is</h2>
+  <p class="lead">A new window around a proven engine. The conversion itself is done by the official HandBrakeCLI 1.11.2. HandBrake Modern gives it a clean interface that is ready to go the moment you open a video.</p>
+  <ol class="steps">
+    <li><h3>Drop a video</h3>One file, or a whole folder at once.</li>
+    <li><h3>Change what you want</h3>Or nothing. Sensible settings are already chosen.</li>
+    <li><h3>Click Start</h3>You see the time left, and a notification when it is done.</li>
   </ol>
-  <div><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Stáhnout pro Windows</a></div>
+</section>
+</div>
+
+<div class="band"><section class="w">
+  <h2>The same setting, in plain words or in numbers</h2>
+  <p class="lead">With professional mode off, quality is simply “Good”. Turn it on and you get RF 24, bitrate and everything else.</p>
+  <div class="swap">
+    <div class="seg" role="radiogroup" aria-label="Wording of the settings"><label><input type="radio" name="mode" value="plain" checked>Plain words</label><label><input type="radio" name="mode" value="pro">Professional</label></div>
+    <div class="duo"><img class="a" src="simple-en.webp" width="1600" height="1000" loading="lazy" alt="Quality screen in plain words: picture quality is Good, estimated size 4 MB"><img class="b" src="pro-en.webp" width="1600" height="1000" loading="lazy" alt="The same screen in professional mode: RF 24, constant quality or average bitrate, recommended range"></div>
+  </div>
 </section></div>
 
-<section>
-  <h2>Časté otázky</h2>
+<div class="w">
+<section id="why" class="two top">
+  <h2>Why it exists</h2>
   <div>
-  <details><summary><h3>Jak zmenšit velikost videa?</h3></summary><p>Přetáhni video do okna a&nbsp;nech kodek H.265. Na kartě Video → Kvalita posuň hodnotu RF výš, soubor bude menší a&nbsp;obraz o&nbsp;něco horší. Hodně pomůže i&nbsp;menší rozlišení, třeba 1080p místo 4K.</p></details>
-  <details><summary><h3>Jak převést MKV na MP4?</h3></summary><p>Otevři soubor MKV, na kartě Základ vyber MP4 a&nbsp;klikni na Začít kódovat. Když má video jít přehrát i&nbsp;na starší televizi, vyber na kartě Video kodek H.264.</p></details>
-  <details><summary><h3>Je to oficiální HandBrake?</h3></summary><p>Ne. Je to samostatný projekt, který tým HandBrake nevytvořil ani neschválil. Používá jeho nezměněný motor HandBrakeCLI.</p></details>
-  <details><summary><h3>Proč Windows před programem varuje nebo ho zablokuje?</h3></summary><p>Program zatím nemá placený digitální podpis, takže ho Windows nezná. Ochrana Smart App Control může zablokovat hlavně instalátor. Nevypínej ji kvůli tomu, zkus portable verzi.</p></details>
-  <details><summary><h3>Kolik to stojí?</h3></summary><p>Nic. Program nemá reklamy ani placenou verzi a&nbsp;jeho kód je volně dostupný pod licencí GPL 2.</p></details>
+  <p>HandBrake is excellent, but it expects you to know what RF, a codec or interlacing is. Most people just want a smaller file that still looks good and plays on their TV.</p>
+  <p>So this app keeps the engine and rebuilds everything around it. Every technical option has a small “i” that says, in everyday language, what it does and what to pick if you are unsure.</p>
   </div>
 </section>
-</main>
-<footer>
-  <p><a href="https://github.com/Deb-git15/Modern-Handbrake">Zdrojový kód na GitHubu</a></p>
-  <p>Neoficiální projekt, není spojený s&nbsp;týmem HandBrake. Ikona: HandBrake Team, CC BY-SA 4.0. Na snímcích je film Big Buck Bunny, © Blender Foundation, CC BY 3.0.</p>
-</footer>
+
+<section class="two">
+  <div>
+    <h2>See a filter before you commit</h2>
+    <p class="lead">Compare a frame before and after with a slider. You can also make a 15 second sample with all your settings.</p>
+  </div>
+  <img class="shot" src="filters-en.webp" width="1600" height="1000" loading="lazy" alt="Denoise filter with a before and after slider over the video frame">
+</section>
+
+<section class="two flip">
+  <div>
+    <h2>Know what each codec costs you</h2>
+    <p class="lead">Each one says what it is good for and how hard it works your processor, graphics card and memory. Only those your computer supports are listed.</p>
+  </div>
+  <img class="shot" src="codecs-en.webp" width="1600" height="1000" loading="lazy" alt="Codec choices AV1, H.265, H.264 and VP9 with load indicators for CPU, GPU and RAM">
+</section>
+
+<section id="better">
+  <h2>What’s better, and what isn’t</h2>
+  <p class="lead">Both use the same engine, so the picture is not better. What changes is how easily you get there.</p>
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">HandBrake Modern</th><th scope="col">Original HandBrake</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Settings in plain words</th><td class="yes">Yes, or switch to technical</td><td>Technical terms</td></tr>
+      <tr><th scope="row">Judging a filter</th><td class="yes">Before and after slider</td><td>Preview clip</td></tr>
+      <tr><th scope="row">CPU, GPU and memory load of each codec</th><td class="yes">Shown as you choose</td><td>Not shown</td></tr>
+      <tr><th scope="row">Presets</th><td class="yes">Use a whole one or just its audio, filters…</td><td>Whole preset, many ready-made</td></tr>
+      <tr><th scope="row">Mac and Linux</th><td>Not yet</td><td>Yes</td></tr>
+      <tr><th scope="row">DVD and Blu-ray</th><td>Not tested yet</td><td>Yes</td></tr>
+      <tr><th scope="row">Maturity</th><td>New, version 0.2</td><td>Over twenty years of use</td></tr>
+    </tbody>
+  </table>
+  <p class="small">If the last three rows matter to you, get the <a href="https://handbrake.fr">original HandBrake</a>.</p>
+</section>
+
+<section>
+  <h2>Made for everyday use</h2>
+  <dl>
+    <div><dt>Fast</dt><dd>Converts on NVIDIA, Intel and AMD graphics cards, or on the processor. AMD has not been tested yet.</dd></div>
+    <div><dt>Private</dt><dd>Everything runs on your computer. Your videos are never uploaded.</dd></div>
+    <div><dt>Queue</dt><dd>Add many videos. Each keeps its own crop and size, and suitable ones run up to four at once.</dd></div>
+    <div><dt>Runs in the background</dt><dd>Close the window and the queue carries on, if you turn that on in settings.</dd></div>
+    <div><dt>Modern formats</dt><dd>AV1, H.265 and VP9 with HDR, plus H.264 for older devices.</dd></div>
+    <div><dt>Night mode, English and Czech</dt><dd>Pick the language on first launch and switch any time.</dd></div>
+  </dl>
+</section>
+
+<div class="get">
+  <h2>Try it on one video</h2>
+  <p>Download the installer, or the portable ZIP that runs without installing. If .NET 10 Desktop Runtime is missing, Windows will offer to download it.</p>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>About 20 to 30 MB</span></div>
 </div>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <div>
+  <details><summary><h3>How do I make a video file smaller?</h3></summary><p>Open the video and keep the H.265 codec. On the Video tab, open Quality and move the slider towards Smaller file. Choosing a lower resolution, such as 1080p instead of 4K, helps a lot too.</p></details>
+  <details><summary><h3>How do I convert MKV to MP4?</h3></summary><p>Open the MKV file, choose MP4 on the Basic tab and click Start. If it has to play on an older TV, pick H.264 on the Video tab.</p></details>
+  <details><summary><h3>Is this the official HandBrake?</h3></summary><p>No. It is an independent project, not made or endorsed by the HandBrake team. It uses their unmodified HandBrakeCLI engine.</p></details>
+  <details><summary><h3>Why does Windows warn me about the app?</h3></summary><p>The app does not have a paid digital signature yet, so Windows does not recognise it. Smart App Control may block it, the installer in particular. Do not turn that protection off for this; try the portable version instead.</p></details>
+  <details><summary><h3>What does it cost?</h3></summary><p>Nothing. There are no ads and no paid version, and the source code is available under the GPL 2 licence.</p></details>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="w">
+  <p><a href="https://github.com/Deb-git15/Modern-Handbrake">Source code on GitHub</a></p>
+  <p>Unofficial project, not affiliated with the HandBrake team. Icon: HandBrake Team, CC BY-SA 4.0. Screenshots show the film Big Buck Bunny, © Blender Foundation, CC BY 3.0.</p>
+</footer>
 </body>
 </html>
