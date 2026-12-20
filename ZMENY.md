@@ -5,6 +5,23 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Angličtina a verze 0.2
+Commit: a649a8a
+
+**Co se změnilo**
+- Aplikace je i v angličtině. Při úplně prvním spuštění se zeptá na jazyk, pak jde přepnout v nastavení, i během kódování. Kdo už aplikaci používá, tomu zůstane čeština bez ptaní.
+- Web i README začínají tím, že je převod moderní, rychlý a jednoduchý.
+- Instalátor se řídí jazykem Windows (čeština nebo angličtina).
+
+**Jak**
+- Anglické texty jsou v `en.js`, klíčem je přesné české znění. `app.html` je dosadí až do hotové stránky, takže uložené presety fungují v obou jazycích. Nový český text potřebuje i řádek v `en.js`.
+- Ikona u hodin a systémová okna dostanou jazyk od stránky příkazem `lang`.
+
+**Výsledek**
+- Průchod všemi kartami, filtry, kodeky a hláškami v angličtině nenašel žádný český text. Přepnutí tam i zpět nemění nastavení pro motor.
+
+---
+
 ## 2026-12-20 – Webová stránka
 Commit: f42d938
 
