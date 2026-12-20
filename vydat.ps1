@@ -7,8 +7,8 @@ $out = "$PSScriptRoot\bin\vydani"; $dir = "$out\HandBrake Modern"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 & $dotnet publish -c Release "-p:PublishDir=$dir\"
 if ($LASTEXITCODE) { throw 'Sestaveni selhalo' }
-$iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-if (Test-Path $iscc) { & $iscc /Q "/DVerze=$v" instalator.iss; if ($LASTEXITCODE) { throw 'Instalator se nesestavil' } } else { 'Inno Setup 6 chybi, instalator se preskocil' }
+$iscc = Get-Item "$env:LOCALAPPDATA\Programs\Inno Setup *\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction Ignore | Select-Object -First 1
+if ($iscc) { & $iscc /Q "/DVerze=$v" instalator.iss; if ($LASTEXITCODE) { throw 'Instalator se nesestavil' } } else { 'Inno Setup chybi, instalator se preskocil' }
 New-Item -ItemType Directory "$dir\Data" | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($dir, "$out\HandBrake-Modern-$v-portable.zip", 'Optimal', $true)
