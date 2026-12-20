@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Portable a instalační verze
-Commit: zatím není
+Commit: 7ad8a7d
 
 **Co se změnilo**
 - Když je vedle programu složka `Data`, aplikace ukládá nastavení, presety i log do ní. Složku s programem jde přenést třeba na flashce i s nastavením.
