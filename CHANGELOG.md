@@ -5,6 +5,25 @@ Newest changes come first.
 
 ---
 
+## 2026-12-20 – The Windows shell rewritten in Rust
+Commit: 9b3e486
+
+**What changed**
+- The window, file dialogs, tray icon and engine runner are written in Rust (`src/`) instead of C#. The interface (`app.html`) and the engine are the same.
+- The .NET Desktop Runtime is no longer needed. The program itself has about 1.5 MB.
+
+**How**
+- tao and wry show the page in WebView2, with the same data folder and address as before, so settings and learned estimates stay.
+- `build.ps1` replaces the .NET project file; `release.ps1` and the release workflow use it.
+
+**Result**
+- The same x264, x265 and SVT-AV1 jobs in the old and new build: identical engine arguments, files of the same size differing only in 12 to 49 bytes of metadata.
+- The existing tests give the same results. Also checked: drag and drop, tray icon, second launch, closing while encoding, cleanup after a kill, 40 immediate stops, 8 encodes at once, the portable ZIP.
+- Not checked: choosing a file in the open dialog (test automation failed with both builds), running the installer, Smart App Control with the unsigned program, notification balloons, real discs.
+- Windows only. Linux needs its own system layer.
+
+---
+
 ## 2026-12-20 – Estimates that learn, 43 fixes from a full audit
 Commit: 4a772cd
 
