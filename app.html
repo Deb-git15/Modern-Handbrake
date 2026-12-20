@@ -60,16 +60,19 @@ button{cursor:pointer;background:none;border:0}
 .tb.go{background:var(--green);border-color:var(--green);color:#fff;padding:0 18px 0 14px}
 .tb.go:hover{background:var(--green-hover)}
 .tb.go.stop{background:var(--inv);border-color:var(--inv)}
-#bye{margin:auto;width:min(400px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--r-panel);background:var(--raised);color:var(--ink);box-shadow:0 12px 32px rgba(24,33,44,.14);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .28s var(--ease),display .18s allow-discrete,overlay .18s allow-discrete}
-#bye[open]{opacity:1;transform:none}
-@starting-style{#bye[open]{opacity:0;transform:translateY(8px)}}
-#bye::backdrop{background:rgba(24,33,44,.35)}
-#bye h2{font-size:18px;font-weight:600}
-#bye p{margin:8px 0 20px;color:var(--muted)}
-#bye div{display:flex;gap:8px;justify-content:flex-end}
-#bye .tb{height:38px}
+dialog{margin:auto;width:min(400px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--r-panel);background:var(--raised);color:var(--ink);box-shadow:0 12px 32px rgba(24,33,44,.14);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .28s var(--ease),display .18s allow-discrete,overlay .18s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(8px)}}
+dialog::backdrop{background:rgba(24,33,44,.35)}
+dialog h2{font-size:18px;font-weight:600}
+dialog p{margin:8px 0 20px;color:var(--muted)}
+dialog div{display:flex;gap:8px;justify-content:flex-end}
+dialog .tb{height:38px}
 #byeStay{background:var(--canvas)}
 #byeGo{background:var(--red);border-color:var(--red);color:#fff}
+#first{width:min(340px,calc(100vw - 32px))}
+#first div{margin-top:16px}
+#first .tb{flex:1;justify-content:center;background:var(--canvas)}
 #byeGo:hover{background:var(--red-hover)}
 .tb .count{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--on-ink);font-size:12px;display:grid;place-items:center;padding:0 6px}
 .tb .count:empty{display:none}
@@ -306,10 +309,11 @@ body.bar-open main{padding-bottom:calc(var(--strip) + 52px)}
 #popSet .check:hover{background:var(--panel)}
 .logs{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px}
 #popSet .logs .tb{width:auto;height:32px;padding:0 10px;align-items:center;border-radius:var(--r-ctl)}
-.many{display:flex;align-items:center}
+.many,.langs{display:flex;align-items:center}
+.langs{justify-content:space-between;padding:4px 0 4px 10px}
 .many .check{flex:1}
-#popSet .many .seg{flex-wrap:nowrap;margin-right:8px}
-#popSet .many .seg button{width:auto;padding:4px 9px}
+#popSet :is(.many,.langs) .seg{flex-wrap:nowrap;margin-right:8px}
+#popSet :is(.many,.langs) .seg button{width:auto;padding:4px 9px}
 #popSet .many b span{font:inherit;color:inherit}
 .many:has([data-pair]:not(:checked)) .seg{opacity:.55}
 #popSet:has([data-promode]:checked) .lay,#popSet:has([data-promode]:not(:checked)) :is(.pro,.many .seg){display:none}
@@ -429,7 +433,7 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
     <svg viewBox="0 0 16 16" fill="currentColor" id="goIco"><path d="M4 2.5v11l9-5.5z"/></svg>
     <span class="lbl" id="goLbl">Začít kódovat</span>
   </button>
-  <div class="srcname"><b id="srcName"></b><span id="srcMeta"></span></div>
+  <div class="srcname"><b id="srcName" translate="no"></b><span id="srcMeta"></span></div>
   <div class="spacer"></div>
   <button class="tb" id="btnPre" aria-haspopup="dialog" aria-expanded="false">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 2h8v12l-4-3-4 3z"/></svg>
@@ -466,6 +470,8 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
 <div id="tip" role="tooltip"></div>
 <dialog id="bye" aria-labelledby="byeT" aria-describedby="byeP"><h2 id="byeT">Opravdu zavřít?</h2><p id="byeP"></p><div><button class="tb" id="byeStay" autofocus>Zůstat</button><button class="tb" id="byeGo">Zavřít</button></div></dialog>
 
+<dialog id="first" aria-labelledby="firstT" translate="no"><h2 id="firstT">Jazyk / Language</h2><div><button class="tb" data-first="cs" lang="cs">Čeština</button><button class="tb" data-first="en" lang="en">English</button></div></dialog>
+
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Fronta">
   <div class="grip x" data-grip="queue"></div>
@@ -475,7 +481,45 @@ body.bar-open:has(.drawer.open) .barwrap{z-index:32}
 </aside>
 <div class="toast" id="toast"></div>
 
+<script src="en.js"></script>
 <script>
+/* ---------- jazyk ---------- */
+// aplikace se skládá česky a angličtina se dosadí až do hotové stránky, protože české texty jsou i klíče v uložených presetech
+const en=()=>UI.lang==='en';
+function toEn(s){
+  const t=s.trim();if(!t)return s;
+  const big=t[0].toUpperCase()+t.slice(1);let r=EN[t]??(EN[big]&&EN[big][0].toLowerCase()+EN[big].slice(1));
+  if(r===undefined)for(const [re,to] of EN_RULES){const m=re.exec(t);if(m){r=typeof to==='function'?to(m):to.replace(/([$@])(\d)/g,(_,k,n)=>k==='@'?toEn(m[n]):m[n]);break}}
+  if(r===undefined&&t.includes(', '))r=t.split(', ').map(toEn).join(', ');
+  return r===undefined?s:s.replace(t,()=>r);
+}
+const tr=s=>en()?toEn(s):s;
+const TRATTR=['data-tip','title','aria-label','placeholder','alt'],was=new WeakMap(); // was: co bylo na místě překladu, kvůli přepnutí zpět
+function trNode(n,back){ // uzel s textem nebo atribut
+  const v=n.value??n.nodeValue,w=was.get(n);
+  if(back){if(w&&w[1]===v)n.nodeValue=w[0];return}
+  const e=toEn(v);if(e!==v){n.nodeValue=e;was.set(n,[v,e])}
+}
+function trTree(root,back){
+  if(root.nodeType===3){if(!root.parentElement?.closest('[translate=no],script'))trNode(root,back);return}
+  if(root.nodeType!==1||root.closest('[translate=no],script'))return;
+  for(const a of TRATTR)if(root.hasAttribute(a))trNode(root.getAttributeNode(a),back);
+  for(const c of root.childNodes)trTree(c,back);
+}
+const trWatch=new MutationObserver(trNew);
+function trNew(list=trWatch.takeRecords()){
+  for(const r of list){if(r.type==='childList')r.addedNodes.forEach(n=>n.isConnected&&trTree(n));
+    else if(r.type==='attributes'){const a=r.target.getAttributeNode(r.attributeName);if(a&&!r.target.closest('[translate=no]'))trNode(a)}
+    else trTree(r.target)}
+  trWatch.takeRecords(); // vlastní úpravy znovu neprocházet
+}
+function applyLang(){
+  trWatch.disconnect();document.documentElement.lang=en()?'en':'cs';
+  trTree(document.body,true);
+  if(en()){trTree(document.body);trWatch.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TRATTR})}
+  api('lang',{en:en()}).catch(()=>{}); // ikona u hodin a systémová okna
+}
+
 /* ---------- data ---------- */
 let SOURCES=[]; // otevřená videa, plní je openPaths()
 
@@ -496,7 +540,7 @@ host?.addEventListener('message',({data:m})=>{
 const VNAME={h264:'H.264',hevc:'H.265',av1:'AV1',libdav1d:'AV1',vp9:'VP9',vp8:'VP8',mpeg2video:'MPEG-2',mpeg1video:'MPEG-1',mpeg4:'MPEG-4',vc1:'VC-1',prores:'ProRes',theora:'Theora',ffv1:'FFV1',mjpeg:'MJPEG',wmv3:'WMV'};
 const BOX={mp4:'MPEG-4',m4v:'MPEG-4',mov:'QuickTime (MOV)',mkv:'Matroska (MKV)',webm:'WebM',avi:'AVI',ts:'MPEG-TS',m2ts:'MPEG-TS',mts:'MPEG-TS',mpg:'MPEG',vob:'MPEG',wmv:'Windows Media',flv:'Flash Video'};
 function langName(c){if(!c||c==='und')return 'Neznámý jazyk';
-  try{const n=new Intl.DisplayNames(['cs'],{type:'language'}).of(c);return n[0].toUpperCase()+n.slice(1)}catch{return c}}
+  try{const n=new Intl.DisplayNames([en()?'en':'cs'],{type:'language'}).of(c);return n[0].toUpperCase()+n.slice(1)}catch{return c}}
 // titul z motoru → to, co ukazuje a používá rozhraní
 function toSource(t,r){
   const file=r.path.split(/[\\/]/).filter(Boolean).pop(),ext=/\.(\w+)$/.exec(file)?.[1].toLowerCase(),{Width:w,Height:h,PAR:par}=t.Geometry,c=t.Color;
@@ -504,9 +548,9 @@ function toSource(t,r){
   let at=0;const marks=t.ChapterList.map(x=>{const s=at;at+=x.Duration.Ticks/9e4;return s});
   return {path:r.path,title:t.Index,name:r.titles.length>1?`${file.replace(/[:\\]/g,'')} ${t.Index}`:file,container:BOX[ext]||t.Container||'Disk',
     dur:t.Duration.Ticks/9e4,w,h,par:[par.Num||1,par.Den||1],fps:t.FrameRate.Num/t.FrameRate.Den,vcodec:(VNAME[t.VideoCodec]||t.VideoCodec)+(c.BitDepth>8?` ${c.BitDepth}-bit`:''),
-    hdr,dv,h10p,size:r.size?size(r.size/1e3):'',crop:t.Crop,loose:t.LooseCrop,chapters:marks.length>1?marks:[],pics:r.pics&&`${r.pics}${t.Index}_`,count:r.count,
-    audio:t.AudioList.map(a=>({lang:langName(a.LanguageCode)+(a.Name?` (${a.Name})`:''),codec:a.CodecName.replace(/float$|^pcm_.*/,m=>m==='float'?'':'pcm').toUpperCase(),ch:a.ChannelCount,br:a.BitRate>1e3?Math.round(a.BitRate/1e3):0})),
-    subs:t.SubtitleList.map(x=>({n:x.TrackNumber,lang:langName(x.LanguageCode)+(x.Name?` (${x.Name})`:''),kind:x.SourceName}))};
+    hdr,dv,h10p,get size(){return r.size?size(r.size/1e3):''},crop:t.Crop,loose:t.LooseCrop,chapters:marks.length>1?marks:[],pics:r.pics&&`${r.pics}${t.Index}_`,count:r.count,
+    audio:t.AudioList.map(a=>({get lang(){return langName(a.LanguageCode)+(a.Name?` (${a.Name})`:'')},codec:a.CodecName.replace(/float$|^pcm_.*/,m=>m==='float'?'':'pcm').toUpperCase(),ch:a.ChannelCount,br:a.BitRate>1e3?Math.round(a.BitRate/1e3):0})),
+    subs:t.SubtitleList.map(x=>({n:x.TrackNumber,get lang(){return langName(x.LanguageCode)+(x.Name?` (${x.Name})`:'')},kind:x.SourceName}))};
 }
 const picture=(s,t)=>s.pics?`${s.pics}${Math.min(s.count-1,Math.max(0,Math.round(t/s.dur*(s.count+1))-1))}.jpg`:'';
 async function openPaths(paths){
@@ -662,7 +706,7 @@ const webmAudio=()=>{if(S.fmt==='webm')for(const a of S.a)if(!['opus','copy'].in
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
-const cz=(n,d=0)=>n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cz=(n,d=0)=>n.toLocaleString(en()?'en-US':'cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
 const tc=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s/60|0)%60,x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
 const dur=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.round(s/60);return m<60?m+' min':(m/60|0)+' h '+(m%60)+' min'};
 const size=kb=>kb>1e6?cz(kb/1e6,1)+' GB':cz(Math.max(1,kb/1e3))+' MB';
@@ -1130,7 +1174,7 @@ function viewVideo(){
     :`<div class="block"><span class="lbl">Mapování tónů${I('Mapování tónů')}</span><div class="chips">${['Hable','Reinhard','Mobius'].map(t=>`<button class="chip" data-set="tonemap" data-val="${t}" aria-pressed="${v.tonemap===t}">${t}</button>`).join('')}</div></div>`}`:''}`;
   }
   if(S.sel.video==='adv'){
-    const sel=(id,opts,cur)=>`<select class="input" data-sel-v="${id}" style="min-width:200px">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
+    const sel=(id,opts,cur)=>`<select class="input" data-sel-v="${id}" style="min-width:200px">${opts.map(o=>`<option value="${o}" ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
     det=`<h2>Profil, úroveň, ladění</h2>
     ${hasProfile()?`<div class="block"><label>Profil${I('Profil')}</label>${sel('profile',PROFILES,v.profile)}</div>`:''}
     ${c.fam!=='vp9'?`<div class="block"><label>Úroveň${I('Úroveň')}</label>${sel('level',LEVELS,v.level)}</div>`:''}
@@ -1182,6 +1226,7 @@ function snap(){
     box:new Set(all(':is(.warn,.slider,.compare)').map(boxKey))};
 }
 function motion(b){
+  trNew(); // před měřením, anglické texty jsou jinak dlouhé
   motion.view=S.tab+S.src;motion.sel=S.sel[S.tab];
   const t=$('.tab[aria-selected=true]'),r=$('#view .row[aria-current=true]');
   if(b.view!==motion.view){
@@ -1366,7 +1411,7 @@ async function startEncode(){
   S.batch.push(job);
   if(!S.enc){ // celá fronta doběhla
     const b=S.batch,bad=b.filter(j=>j.status==='fail').length;S.batch=[];
-    if(UI.note!==false)api('notify',b.length===1?{title:bad?'Nepovedlo se':'Hotovo',text:job.name}:{title:'Fronta doběhla',text:'Hotovo: '+videa(b.length-bad)+(bad?', nepovedlo se: '+bad:'')}).catch(()=>{})}
+    if(UI.note!==false)api('notify',b.length===1?{title:tr(bad?'Nepovedlo se':'Hotovo'),text:job.name}:{title:tr('Fronta doběhla'),text:tr('Hotovo: '+videa(b.length-bad)+(bad?', nepovedlo se: '+bad:''))}).catch(()=>{})}
 }
 startEncode.n=0;
 // okno se má zavřít (křížek, u force Ukončit z ikony u hodin): vrací hide, ask, nebo quit a okno se podle toho zachová
@@ -1401,7 +1446,7 @@ function stopEncode(list=S.runs){if(!list.length)return;
 
 /* ---------- queue ---------- */
 function renderQueue(){
-  $('#qlist').innerHTML=S.q.length?S.q.map((j,i)=>`<div class="qi"><b>${esc(j.name)}</b><em class="${j.status}">${{wait:'Čeká',run:'Kóduje se',done:'Hotovo',fail:'Nepovedlo se'}[j.status]}</em><span>${j.summary}, ${j.size?size(j.size/1e3):'asi '+size(j.est.kb)}</span><button class="qdel" data-qdel="${i}" aria-label="Odebrat ${esc(j.name)}">Odebrat</button>${j.status==='done'?`<button class="qdel" data-show-file="${i}" style="grid-area:auto/1/auto/-1;justify-self:start;padding-left:0">Ukázat ve složce</button>`:''}${j.err?`<span class="err">${esc(j.err)}</span>`:''}${['run','done'].includes(j.status)?`<div class="qbar"><div style="width:${j.p}%"></div></div>`:''}</div>`).join('')
+  $('#qlist').innerHTML=S.q.length?S.q.map((j,i)=>`<div class="qi"><b translate="no">${esc(j.name)}</b><em class="${j.status}">${{wait:'Čeká',run:'Kóduje se',done:'Hotovo',fail:'Nepovedlo se'}[j.status]}</em><span>${j.summary}, ${j.size?size(j.size/1e3):'asi '+size(j.est.kb)}</span><button class="qdel" data-qdel="${i}" aria-label="Odebrat ${esc(j.name)}">Odebrat</button>${j.status==='done'?`<button class="qdel" data-show-file="${i}" style="grid-area:auto/1/auto/-1;justify-self:start;padding-left:0">Ukázat ve složce</button>`:''}${j.err?`<span class="err">${esc(j.err)}</span>`:''}${['run','done'].includes(j.status)?`<div class="qbar"><div style="width:${j.p}%"></div></div>`:''}</div>`).join('')
     :'<p class="empty">Fronta je prázdná. Nastav video a klikni na Přidat do fronty.</p>';
   $('#qCount').textContent=S.q.filter(j=>j.status!=='done').length||'';
   $('#qClear').hidden=!S.q.length;$('#qClear').textContent='Smazat celou frontu';delete $('#qClear').dataset.sure;
@@ -1435,6 +1480,7 @@ document.addEventListener('click',ev=>{
       if(k==='mode'){const h=short(src());if(v==='down'&&S.d.limit>=h)S.d.limit=LIMITS.find(l=>l[0]<h)?.[0]||480;if(v==='up'&&S.d.limit<=h)S.d.limit=[...LIMITS].reverse().find(l=>l[0]>h)?.[0]||4320}}
     else if(k==='many'){UI.many=+v;UI.pair=$('[data-pair]').checked=true;saveUI(); // volba počtu zároveň zapne vypínač
       for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b===t);if(S.enc)nextJob()}
+    else if(k==='lang'){setLang(v,t);return}
     else if(k==='limit')S.d.limit=+v;
     else if(k==='codec'){S.v.codec=v;const c=codec();S.v.rf=c.rf[2];S.v.speed=SPEED[c.sp].def;S.v.profile='Auto';S.v.level='Auto';S.v.tune='Žádné'}
     else if(k==='fps'){S.v.fps=+v;if(+v===0&&S.v.fpsMode==='Špičková')S.v.fpsMode='Proměnná';if(+v&&S.v.fpsMode==='Proměnná')S.v.fpsMode='Špičková'} // proměnná znamená časy ze zdroje
@@ -1519,12 +1565,12 @@ function toggleAdd(){
   if(!ready())return;
   if(S.picked.length<2){addJobs(S.picked);return}
   const p=$('#popAdd'),o=!p.classList.contains('open');closePop();if(!o)return;
-  p.innerHTML=`<button data-add="first"><div><b>První video</b><span>${esc(SOURCES[S.picked[0]].name)}</span></div></button><button data-add="choose"><div><b>Vybrat určité</b></div></button><button data-add="all"><div><b>Všechno vybrané</b><span>${videa(S.picked.length)} se stejným nastavením</span></div></button>`;
+  p.innerHTML=`<button data-add="first"><div><b>První video</b><span translate="no">${esc(SOURCES[S.picked[0]].name)}</span></div></button><button data-add="choose"><div><b>Vybrat určité</b></div></button><button data-add="all"><div><b>Všechno vybrané</b><span>${videa(S.picked.length)} se stejným nastavením</span></div></button>`;
   p.classList.add('open');$('#btnAdd').setAttribute('aria-expanded','true');p.querySelector('button').focus({focusVisible:false});
 }
 function chooseAdd(){
   const p=$('#popAdd');
-  p.innerHTML=S.picked.map(i=>`<label class="check"><input type="checkbox" data-pick="${i}"><div><b>${esc(SOURCES[i].name)}</b><span>${SOURCES[i].w} × ${SOURCES[i].h}, ${tc(SOURCES[i].dur)}</span></div></label>`).join('')+'<button class="tb go" data-add="chosen" disabled>Přidat</button>';
+  p.innerHTML=S.picked.map(i=>`<label class="check"><input type="checkbox" data-pick="${i}"><div><b translate="no">${esc(SOURCES[i].name)}</b><span>${SOURCES[i].w} × ${SOURCES[i].h}, ${tc(SOURCES[i].dur)}</span></div></label>`).join('')+'<button class="tb go" data-add="chosen" disabled>Přidat</button>';
   p.querySelector('input').focus({focusVisible:false});
 }
 const chosen=()=>[...document.querySelectorAll('#popAdd [data-pick]:checked')].map(x=>+x.dataset.pick);
@@ -1547,6 +1593,7 @@ const PANES={top:['Horní lišta','--top',60,48,96,'y',1],bottom:['Dolní lišta
 const SHOW={tips:'Nápověda „i“',load:'Zátěž CPU, GPU a RAM'};
 let UI={on:{},size:{},hide:{}};
 try{const u=JSON.parse(localStorage.getItem('hbm-ui'));if(u)UI={...UI,...u}}catch{}
+const askLang=!UI.lang&&!['hbm-ui','hbm-presets','hbm-cal','hbm-pin'].some(k=>localStorage.getItem(k)); // jen úplně první spuštění, dosavadním uživatelům zůstane čeština
 const paneSize=k=>UI.size[k]??PANES[k][2];
 function applyUI(){
   document.documentElement.classList.toggle('dark',!!UI.dark);
@@ -1565,7 +1612,7 @@ function setPane(k,px){const [,,,min,max]=PANES[k];UI.size[k]=Math.round(Math.mi
 const optBox=(k,l,on)=>`<label class="check"><input type="checkbox" data-opt="${k}" ${on?'checked':''}><div><b>${l}</b></div></label>`;
 $('#btnSet').onclick=ev=>{ev.stopPropagation();
   const p=$('#popSet'),o=!p.classList.contains('open');closePop();if(!o)return;
-  p.innerHTML=`<div class="ph">Vzhled</div><label class="check sw"><b>Noční režim</b><input type="checkbox" data-dark ${UI.dark?'checked':''}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z"/></svg></label><hr><div class="ph">Zobrazit</div><label class="check"><input type="checkbox" data-promode ${pro()?'checked':''}><div><b>Profesionální režim${I('Ukáže technické hodnoty a nastavení, třeba RF. Vypnutý nechá jen to hlavní a popíše to běžnými slovy.')}</b></div></label>`
+  p.innerHTML=`<div class="ph">Vzhled</div><label class="check sw"><b>Noční režim</b><input type="checkbox" data-dark ${UI.dark?'checked':''}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.8A5.8 5.8 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z"/></svg></label><div class="langs"><b>Jazyk</b><div translate="no">${seg('lang',LANGS,en()?'en':'cs')}</div></div><hr><div class="ph">Zobrazit</div><label class="check"><input type="checkbox" data-promode ${pro()?'checked':''}><div><b>Profesionální režim${I('Ukáže technické hodnoty a nastavení, třeba RF. Vypnutý nechá jen to hlavní a popíše to běžnými slovy.')}</b></div></label>`
     +Object.keys(SHOW).map(k=>`<label class="check"><input type="checkbox" data-show="${k}" ${UI.hide[k]?'':'checked'}><div><b>${SHOW[k]}</b></div></label>`).join('')
     +`<hr><div class="ph">Kódování${I('Fronta bývá hotová o 10 až 20 % dřív. Počítač má při tom víc práce a zabere to víc paměti, takže když se seká, vypni to. V profesionálním režimu jde nastavit i 3 nebo 4: na notebooku s 8 jádry už to nic nepřidalo, pomoct může silnější procesor. Každé video ve Full HD si vezme asi 1,2 GB paměti. Týká se jen videí v H.265 (x265) se stálou kvalitou do Full HD, ostatní jdou vždy po jednom.')}</div><div class="many"><label class="check"><input type="checkbox" data-pair ${UI.pair===false?'':'checked'}><div><b><span class="lay">Dvě videa</span><span class="pro">Videí</span> najednou</b></div></label>${seg('many',[2,3,4],UI.many||2)}</div>`
     +optBox('note','Oznámení po dokončení',UI.note!==false)
@@ -1578,15 +1625,23 @@ $('#btnSet').onclick=ev=>{ev.stopPropagation();
   p.classList.add('open');$('#btnSet').setAttribute('aria-expanded','true');
   $('#resetUI').onclick=()=>{ease();UI.size={};applyUI();saveUI()};
 };
+const LANGS=[['cs','Čeština'],['en','English']];
+// celé okno se prolne najednou, jinak by tlačítka chvíli svítila bíle ve tmě
+function fade(change){
+  if(!document.startViewTransition||calm.matches){change();return}
+  const c=document.documentElement.classList;c.add('swap');
+  document.startViewTransition(change).finished.finally(()=>c.remove('swap'))}
+function setLang(v,b){
+  UI.lang=v;saveUI();
+  if(b)for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);
+  fade(()=>{applyLang();render();renderQueue()})}
+$('#first').addEventListener('cancel',ev=>ev.preventDefault());
+document.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{$('#first').close();setLang(b.dataset.first)});
 document.addEventListener('change',ev=>{const t=ev.target,{pane,show,dark,promode,named,pair,opt}=t.dataset;
   if(opt){UI[opt]=t.checked;saveUI();return}
   if(pair!==undefined){UI.pair=t.checked;saveUI();if(S.enc)nextJob();return} // vypnutí nechá běžící videa doběhnout
   if(named!==undefined){UI.named=t.checked;saveUI();render();return}
-  if(dark!==undefined||promode!==undefined){if(promode===undefined)UI.dark=t.checked;else UI.pro=t.checked;saveUI();
-    if(!document.startViewTransition||calm.matches){render();return}
-    // celé okno se prolne najednou, jinak by tlačítka chvíli svítila bíle ve tmě
-    const c=document.documentElement.classList;c.add('swap');
-    document.startViewTransition(render).finished.finally(()=>c.remove('swap'));return}
+  if(dark!==undefined||promode!==undefined){if(promode===undefined)UI.dark=t.checked;else UI.pro=t.checked;saveUI();fade(render);return}
   if(!pane&&!show)return;
   if(pane)UI.on[pane]=t.checked;else UI.hide[show]=!t.checked;applyUI();saveUI()});
 let drag=null;
@@ -1626,11 +1681,11 @@ function applyPre(p,keys){
   webmAudio();
   render();
   document.querySelectorAll('#popPre [data-pre-part]').forEach(b=>b.setAttribute('aria-pressed',isOn(PRE[b.dataset.pre],b.dataset.prePart)));
-  toast(`${p.name}: ${keys.map(k=>PARTS[k].name).join(', ')}`);
+  toast(`${p.name}: ${keys.map(k=>tr(PARTS[k].name)).join(', ')}`);
 }
 function listPre(){
   $('#popPre').innerHTML=`<div class="ph">Presety${I('Klik na název použije celý preset. Klik na část použije jen ji, takže jde vzít audio z jednoho a video z druhého. Tmavě jsou části, které odpovídají současnému nastavení.')}</div>`
-    +PRE.map((p,i)=>`<div class="pre"><div class="pre-h"><button data-pre-all="${i}"><b>${esc(p.name)}</b></button><button class="del" data-pre-del="${i}" aria-label="Smazat ${esc(p.name)}">Smazat</button></div>
+    +PRE.map((p,i)=>`<div class="pre"><div class="pre-h"><button data-pre-all="${i}"><b translate="no">${esc(p.name)}</b></button><button class="del" data-pre-del="${i}" aria-label="Smazat ${esc(p.name)}">Smazat</button></div>
       <div class="chips">${preParts(p).map(k=>`<button class="chip" data-pre="${i}" data-pre-part="${k}" aria-pressed="${isOn(p,k)}">${PARTS[k].name}</button>`).join('')}</div></div>`).join('')
     +'<button data-pre-new><b>Uložit současné nastavení</b></button>';
 }
@@ -1651,7 +1706,7 @@ $('#popPre').addEventListener('click',ev=>{
   if(d.prePart)applyPre(PRE[d.pre],[d.prePart]);
   else if(d.preAll)applyPre(PRE[d.preAll],preParts(PRE[d.preAll]));
   else if('preNew' in d)formPre();
-  else if(d.preDel){if(t.textContent==='Smazat'){t.textContent='Opravdu smazat?';return}PRE.splice(d.preDel,1);savePre();listPre()}
+  else if(d.preDel){if(!d.sure){d.sure=1;t.textContent='Opravdu smazat?';return}PRE.splice(d.preDel,1);savePre();listPre()}
   else if('preSave' in d){
     const name=$('#preName').value.trim(),p={name,parts:structuredClone(Object.fromEntries(keepParts().map(k=>[k,PARTS[k].get()])))},i=PRE.findIndex(x=>x.name===name);
     if(i<0)PRE.push(p);else PRE[i]=p;
@@ -1674,7 +1729,8 @@ $('#scrim').onclick=()=>openQ(false);
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length)api('drop',{},f).then(openPaths).catch(x=>toast(x.message))});
 
-render();
+applyLang();render();
+if(askLang&&host)$('#first').showModal();
 api('hello').then(r=>{PC=r;S.dir=UI.dir||r.dir;if(src())render()}).catch(e=>toast(e.message,6e4));
 </script>
 </body>

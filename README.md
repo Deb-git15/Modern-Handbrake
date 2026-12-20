@@ -1,6 +1,6 @@
 # HandBrake Modern
 
-Jednoduchá aplikace pro Windows na převod videa. Vzhled je vlastní, video převádí oficiální motor [HandBrake](https://handbrake.fr) 1.11.2.
+Moderní, rychlá a jednoduchá aplikace pro Windows na převod videa, v češtině i angličtině. Vzhled je vlastní, video převádí oficiální motor [HandBrake](https://handbrake.fr) 1.11.2.
 
 ## Spuštění
 
@@ -19,6 +19,7 @@ Potřebuje .NET SDK 10. Motor se stáhne sám a ověří se jeho kontrolní sou�
 ## Soubory
 
 - `app.html` – vzhled a nastavení, skládá přepínače pro motor
+- `en.js` – anglické texty, klíčem je české znění z `app.html`
 - `App.cs` – okno, výběr souborů a spouštění motoru
 - `HandBrakeModern.csproj` – sestavení a verze motoru
 

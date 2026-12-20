@@ -13,10 +13,12 @@ UninstallDisplayIcon={app}\HandBrake Modern.exe
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0
 WizardStyle=modern
+ShowLanguageDialog=auto
 OutputDir=bin\vydani
 OutputBaseFilename=HandBrake-Modern-{#Verze}-instalace
 
 [Languages]
+Name: en; MessagesFile: compiler:Default.isl
 Name: cs; MessagesFile: compiler:Languages\Czech.isl
 
 [Tasks]

@@ -70,8 +70,20 @@ class App : Form
         tray.BalloonTipClosed += (_, _) => tray.Visible = !Visible;
         Activated += (_, _) => tray.Visible = false;
         tray.ContextMenuStrip = new();
-        tray.ContextMenuStrip.Items.Add("Otevřít", null, (_, _) => Reveal());
-        tray.ContextMenuStrip.Items.Add("Ukončit", null, (_, _) => AskPage(true));
+        tray.ContextMenuStrip.Items.Add("", null, (_, _) => Reveal());
+        tray.ContextMenuStrip.Items.Add("", null, (_, _) => AskPage(true));
+        Lang(false);
+    }
+
+    // jazyk určuje stránka, tady jsou jen texty, které ukazuje sám Windows
+    bool en;
+    string T(string cs, string english) => en ? english : cs;
+    JsonNode Lang(bool english)
+    {
+        en = english;
+        tray.ContextMenuStrip.Items[0].Text = T("Otevřít", "Open");
+        tray.ContextMenuStrip.Items[1].Text = T("Ukončit", "Quit");
+        return null;
     }
 
     // ---------- zavření, pozadí a oznámení ----------
@@ -92,7 +104,7 @@ class App : Form
         if (answer == "\"hide\"") Background();
         else if (answer == "\"ask\"") Reveal();
         else if (answer == "\"quit\"" || encodes.Count == 0
-            || MessageBox.Show(this, "Video se ještě kóduje. Opravdu zavřít? Rozdělaný soubor se smaže.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Quit();
+            || MessageBox.Show(this, T("Video se ještě kóduje. Opravdu zavřít? Rozdělaný soubor se smaže.", "A video is still encoding. Close anyway? The unfinished file will be deleted."), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Quit();
     }
 
     void Quit() { quitting = true; Close(); }
@@ -104,7 +116,7 @@ class App : Form
         tray.Visible = true;
         if (told) return;
         told = true;
-        tray.ShowBalloonTip(5000, "HandBrake Modern běží dál na pozadí", "Otevřeš ho ikonou vedle hodin, pravým tlačítkem ho ukončíš.", ToolTipIcon.None);
+        tray.ShowBalloonTip(5000, T("HandBrake Modern běží dál na pozadí", "HandBrake Modern is still running"), T("Otevřeš ho ikonou vedle hodin, pravým tlačítkem ho ukončíš.", "Open it from the icon next to the clock, right-click to quit."), ToolTipIcon.None);
     }
 
     void Reveal()
@@ -167,6 +179,7 @@ class App : Form
                 "stop" => await Stop((int)m["run"]),
                 "show" => Show((string)m["path"]),
                 "dark" => Dark((bool)m["on"]),
+                "lang" => Lang((bool)m["en"]),
                 "log" => Log((string)m["text"]),
                 "logfile" => LogFile((string)m["do"]),
                 "notify" => Notify((string)m["title"], (string)m["text"]),
@@ -240,13 +253,13 @@ class App : Form
     // ---------- výběr souborů ----------
     JsonNode PickFiles()
     {
-        using var d = new OpenFileDialog { Multiselect = true, Filter = "Videa|*" + string.Join(";*", VideoExt) + "|Všechny soubory|*.*" };
+        using var d = new OpenFileDialog { Multiselect = true, Filter = T("Videa", "Videos") + "|*" + string.Join(";*", VideoExt) + "|" + T("Všechny soubory", "All files") + "|*.*" };
         return d.ShowDialog(this) == DialogResult.OK ? Strings(d.FileNames) : null;
     }
 
     string PickFolder(string start = null)
     {
-        using var d = new FolderBrowserDialog { UseDescriptionForTitle = true, Description = "Vybrat složku", InitialDirectory = start ?? "" };
+        using var d = new FolderBrowserDialog { UseDescriptionForTitle = true, Description = T("Vybrat složku", "Choose folder"), InitialDirectory = start ?? "" };
         return d.ShowDialog(this) == DialogResult.OK ? d.SelectedPath : null;
     }
 
