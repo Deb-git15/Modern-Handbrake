@@ -32,22 +32,22 @@ Mac, Linux, DVD and Blu-ray are better served by the original for now.
 
 Get the installer or `portable.zip` from [Releases](https://github.com/Deb-git15/Modern-Handbrake/releases/latest). Unpack the ZIP and run `HandBrake Modern.exe`.
 
-It needs Windows 10 or 11 and the .NET 10 Desktop Runtime. If the runtime is missing, Windows offers to download it.
+It needs Windows 10 or 11 with the Microsoft Edge WebView2 Runtime, which Windows 11 and up-to-date Windows 10 already have.
 
 If something goes wrong, the log helps: gear icon → Log. It stays on your computer.
 
 ## Build
 
-Needs .NET SDK 10. The engine is downloaded automatically and its checksum verified.
+Needs Rust and the Visual Studio C++ Build Tools. The engine is downloaded automatically and its checksum verified.
 
-    dotnet publish -c Release
+    ./build.ps1
 
 The result is in the `Aplikace` folder.
 
 - `app.html` – interface and settings, builds the engine arguments
 - `en.js` – English texts, keyed by the Czech wording in `app.html`
-- `App.cs` – window, file dialogs and running the engine
-- `HandBrakeModern.csproj` – build and engine version (`EngineVersion`, `EngineSha256`)
+- `src/` – window, file dialogs, tray icon and running the engine
+- `Cargo.toml`, `build.ps1` – build and engine version (`$engine`, `$sha`)
 
 ## Licence
 
