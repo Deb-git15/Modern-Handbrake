@@ -5,6 +5,27 @@ Newest changes come first.
 
 ---
 
+## 2026-12-20 – Estimates that learn, 43 fixes from a full audit
+Commit: 4a772cd
+
+**What changed**
+- The estimated time and size learn from every finished video on this computer, separately for each codec.
+- Fixed in the resulting video: anamorphic video with side bars cropped was squeezed, an HDR video queued together with an SDR one lost its HDR, Decomb filtered every frame, BT.709 and BT.2020 damaged HDR colours, FLAC cut 24-bit sound to 16 bits, burned subtitles of other queued videos could be in the wrong language, a hand-made crop was carried to the next video.
+- Fixed in the app: the queue stood still while a file dialog was open, the first click after editing a field was lost, the percentage was invisible for the first 20 %, shortcuts did not work with Caps Lock, keyboard focus was lost after each choice, a disc opened from the drive root got an invalid name, folders left after a crash were never deleted.
+- Channel layouts the encoder cannot produce are disabled, and MP4 warns that it will convert MP2 and Vorbis sound.
+- Several missing or wrong English texts. Unused styles, help texts and duplicate code are gone.
+
+**How**
+- 59 encodes of clips of 10 to 15 s, 6 codecs, various presets, qualities and resolutions. Eleven ways of learning were compared on them, always in many random orders.
+- The base formula has measured speeds of presets and sizes per codec, and the size never exceeds the source. A running average per codec corrects it. Weighting by similar settings and a regression were no better, so the simplest one stayed.
+- Videos encoded at the same time or paused do not teach the speed. When the engine reports no average (short videos), the clock is used.
+
+**Result**
+- Average error of the time 92 % → 35 % (median 24 %), of the size 175 % → 37 % (median 23 %), on the measured clips. The constants come from the same clips, so other videos may be less accurate at first.
+- Checked in the running app: crop and pixel shape in 6 combinations with rotation, HDR and SDR in one queue, sound, shortcuts, queue with 1 to 4 videos, pause and stop, queue with an open file dialog, cleaning after a crash, both languages.
+
+---
+
 ## 2026-12-20 – Website in English only
 Commit: 8ea937d
 
