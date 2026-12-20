@@ -6,7 +6,7 @@ Nejnovější změny jsou nahoře.
 ---
 
 ## 2026-12-20 – Webová stránka
-Commit: eb24379
+Commit: f42d938
 
 **Co se změnilo**
 - Přibyla stránka o aplikaci: co to je, proč vznikla, proč ji používat a jak začít.
@@ -20,7 +20,7 @@ Commit: eb24379
 ---
 
 ## 2026-12-20 – Portable a instalační verze
-Commit: 7ad8a7d
+Commit: 37e1839
 
 **Co se změnilo**
 - Když je vedle programu složka `Data`, aplikace ukládá nastavení, presety i log do ní. Složku s programem jde přenést třeba na flashce i s nastavením.
@@ -36,7 +36,7 @@ Commit: 7ad8a7d
 ---
 
 ## 2026-12-20 – Ořez při otočení se zrcadlením
-Commit: c3faacd
+Commit: 184cb33
 
 **Co se změnilo**
 - Otočení o 90° nebo 270° spolu se zrcadlením ořízne správné strany. Dřív ořízlo opačné, a to i u automatického ořezu nestejných pruhů.
@@ -50,7 +50,7 @@ Commit: c3faacd
 ---
 
 ## 2026-12-20 – Verze 0.1: log a opravy chyb
-Commit: 1c8a2b4
+Commit: fe303dc
 
 **Co se změnilo**
 - Aplikace si píše log: co dělala, chyby a základní údaje o otevřených videích. V nastavení jde otevřít, najít a smazat. Zůstává jen v počítači.
@@ -72,7 +72,7 @@ Commit: 1c8a2b4
 ---
 
 ## 2026-12-20 – Zavírání, běh na pozadí a oznámení
-Commit: 1c8a2b4
+Commit: fe303dc
 
 **Co se změnilo**
 - Křížek se při kódování nebo s čekající frontou zeptá: červené Zavřít, šedé Zůstat. Varování jde vypnout v nastavení.
@@ -89,7 +89,7 @@ Commit: 1c8a2b4
 ---
 
 ## 2026-12-20 – Dvě videa z fronty najednou
-Commit: 1c8a2b4
+Commit: fe303dc
 
 **Co se změnilo**
 - Z fronty se kódují dvě videa zároveň. Jde to vypnout v nastavení (Kódování → Dvě videa najednou), výchozí je zapnuto. V profesionálním režimu jde místo dvou zvolit i 3 nebo 4.
@@ -106,7 +106,7 @@ Commit: 1c8a2b4
 ---
 
 ## 2026-12-20 – Zrychlení
-Commit: 1c8a2b4
+Commit: fe303dc
 
 **Co se změnilo**
 - **x265** zpracovává víc snímků najednou a lépe využije procesor. Kodek, kvalita i rychlostní preset zůstaly stejné.
@@ -123,7 +123,7 @@ Commit: 1c8a2b4
 ---
 
 ## 2026-12-20 – Dolní lišta zůstává vidět i s otevřenou frontou
-Commit: 2c36735
+Commit: d317b39
 
 **Co se změnilo**
 - Při kódování (nebo když je připnutá) dolní lišta zůstane nahoře i po otevření fronty. Dřív ji fronta překryla.
@@ -137,7 +137,7 @@ Commit: 2c36735
 ---
 
 ## 2026-12-20 – Funkční aplikace
-Commit: 2613666 (hotový návrh), 417e3c8 (úklid), 53f2e22 (aplikace)
+Commit: d01b874 (hotový návrh), 775a83c (úklid), 2788113 (aplikace)
 
 **Co se změnilo**
 - Z návrhu je skutečná aplikace pro Windows: `Aplikace\HandBrake Modern.exe`. Otevře soubor, složku i přetažené video, ukáže skutečné údaje a obrázky, kóduje frontu, umí pozastavit, zastavit a udělat 15s ukázku.
@@ -159,7 +159,7 @@ Commit: 2613666 (hotový návrh), 417e3c8 (úklid), 53f2e22 (aplikace)
 ---
 
 ## 2026-12-20 – Profesionální režim, kodek v názvu a opravy
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - **Profesionální režim** v nastavení (výchozí zapnutý). Vypnutý schová technické volby a místo RF 24 nebo medium píše Dobrá a Střední. Technická volba zůstane vidět, když už je změněná.
@@ -181,7 +181,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Sluníčko a měsíček
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Noční režim se v nastavení přepíná sluníčkem a měsíčkem místo políčka. „i“ u něj není, je to jasné i bez něj.
@@ -195,7 +195,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Noční režim a změna modelu
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - V nastavení (ozubené kolečko) je přepínač **Noční režim**. Volba se pamatuje.
@@ -211,7 +211,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Mazání ve frontě, čistší záložky
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Ve frontě má každé video tlačítko **Odebrat** a dole je **Smazat celou frontu**. Smazání celé fronty nebo právě kódovaného videa se potvrzuje druhým klikem.
@@ -229,7 +229,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Vysvětlivky pro laika a stažení modelů
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - „i“ mají i jednotlivé volby v přepínačích (třeba Stopa ve videu, Soubor SRT, MP4, 10-bit) a všechny popisky v Titulcích. Texty jsou bez odborných slov a říkají, co vybrat, když nevíš.
@@ -246,7 +246,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Záložka Titulky s přepisem řeči
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Nová záložka **Titulky**: titulky ze zdroje (nepřenášet, přenést, vypálit), přepis řeči, kdo mluví, jazyk a výstup (stopa ve videu, SRT, vypálit).
@@ -266,7 +266,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Zelená čára průběhu s procenty
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Při kódování roste pod filmovým pásem v dolní liště zelená čára. Procenta jsou na jejím konci a posouvají se s ní.
@@ -280,7 +280,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Presety po částech
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - V horní liště je tlačítko **Presety**. Uložit současné nastavení se zeptá na název a na části: Rozměry, Filtry, Video, Audio, Výstup.
@@ -297,7 +297,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Stejný pohyb u všech ovládacích prvků
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Přepínače (třeba Vzorkovací frekvence, Kanály, formát), štítky i dlaždice mají stejný pohyb: zvýraznění přejede z předchozí volby na novou.
@@ -314,7 +314,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Plynulé animace
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Při přepnutí záložky se podtržení posune a obsah jemně najede. Při výběru v levém seznamu se posune zelený proužek a prolne se detail.
@@ -332,7 +332,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Nastavení: velikost částí a vypínání nápovědy
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Úplně vpravo v horní liště je ozubené kolečko s panelem Nastavení.
@@ -351,7 +351,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-20 – Přidat do fronty: první video, všechno, nebo určité
-Commit: 2613666
+Commit: d01b874
 
 **Co se změnilo**
 - Když je u zdroje vybráno víc videí, tlačítko Přidat do fronty otevře nabídku **První video** / **Všechno vybrané** / **Vybrat určité** (seznam k zaškrtnutí). Při jednom videu přidá rovnou.
@@ -367,7 +367,7 @@ Commit: 2613666
 ---
 
 ## 2026-12-19 – 10-bit režim a HDR
-Commit `3e5c024`
+Commit `173d3d6`
 
 **Co se změnilo**
 - V záložce Video přibyla položka **Barevná hloubka**: přepínač 8-bit / 10-bit.
@@ -388,7 +388,7 @@ Commit `3e5c024`
 ---
 
 ## 2026-12-19 – Pryč legenda zátěže
-Commit `be6dad7`
+Commit `80d659a`
 
 **Co se změnilo**
 - Řádek „Zátěž: 1 nízká, 2 střední, 3 vysoká…“ zmizel ze záložek Video a Filtry (v Rozměrech už nebyl). Čárky v dlaždicích zůstaly.
@@ -402,7 +402,7 @@ Commit `be6dad7`
 ---
 
 ## 2026-12-19 – Kodeky podle hardwaru, pryč samozřejmé texty
-Commit `35cba6e`
+Commit `d084473`
 
 **Co se změnilo**
 - V záložce Video se ukazují jen kodeky, které počítač opravdu umí. U skupiny je název procesoru nebo grafiky.
@@ -422,7 +422,7 @@ Commit `35cba6e`
 ---
 
 ## 2026-12-19 – Škálování a odšumění na grafice, bez legendy v Rozměrech
-Commit `c8324de`
+Commit `c9aa046`
 
 **Co se změnilo**
 - V metodě škálování přibyla skupina Grafika: Lanczos (Vulkan), CUDA Lanczos a pro zvětšení EWA Lanczos.
@@ -440,7 +440,7 @@ Commit `c8324de`
 ---
 
 ## 2026-12-19 – Vysvětlení modelů, zátěž CPU/GPU/RAM, bez superfast
-Commit `ece9ae7`
+Commit `74a8b17`
 
 **Co se změnilo**
 - Každý model a kodek má „i“, které vysvětlí, jak funguje (škálování, filtry, kodeky, formáty zvuku).
@@ -458,7 +458,7 @@ Commit `ece9ae7`
 ---
 
 ## 2026-12-19 – Skrývací stavový řádek a nápověda „i“
-Commit `81f0786`
+Commit `fd7f3f1`
 
 **Co se změnilo**
 - Když se nekóduje, stavový řádek je jen tenká čára. Po najetí myší vyjede. Tlačítko Připnout ho nechá otevřený.
@@ -474,7 +474,7 @@ Commit `81f0786`
 ---
 
 ## 2026-12-19 – Rozměry: náčrtek rozlišení dole uprostřed
-Commit `c24a31b`
+Commit `06853af`
 
 **Co se změnilo**
 - Náčrtek „3840 × 2160 → 1920 × 1080“ je vycentrovaný a úplně dole v panelu.
@@ -488,7 +488,7 @@ Commit `c24a31b`
 ---
 
 ## 2026-12-19 – Maketa celé aplikace podle náčrtů
-Commit `6038ca6`
+Commit `c8380b4`
 
 **Co se změnilo**
 - Nový soubor `design/app.html`: lišta (Zdroj, Přidat do fronty, Začít kódovat, Fronta), záložky Základ, Rozměry, Filtry, Video, Audio a stavový řádek.
@@ -504,7 +504,7 @@ Commit `6038ca6`
 ---
 
 ## 2026-12-19 – Tři první HTML návrhy
-Commit `a467544`
+Commit `0cf5161`
 
 **Co se změnilo**
 - Ve složce `design/` přibyly návrhy Paper, Drop a Studio a rozcestník `index.html`.
@@ -518,7 +518,7 @@ Commit `a467544`
 ---
 
 ## 2026-12-19 – Import zdrojového kódu HandBrake
-Commit `f7a86bc`
+Commit `fe480c5`
 
 **Co se změnilo**
 - Do repa se nahrál zdrojový kód HandBrake.
