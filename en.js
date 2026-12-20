@@ -1,7 +1,7 @@
-// Anglické texty. Klíč je přesné české znění z app.html nebo App.cs; když se tam změní, musí se změnit i tady.
-// shortcut: nápověda k přepisu řeči, která zatím není vidět (ASR_READY), tu chybí; doplnit, až přepis pojede
+// English texts. The key is the exact Czech wording from app.html or App.cs; when it changes there, change it here too.
+// shortcut: help for speech to text, which is not visible yet (ASR_READY), is missing here; add it once that works
 const EN={__proto__:null,
-/* lišta, zdroj, fronta */
+/* toolbar, source, queue */
 'Zdroj':'Open','Přidat do fronty':'Add to queue','Začít kódovat':'Start','Presety':'Presets','Fronta':'Queue','Nastavení':'Settings',
 'Otevřít soubor':'Open file','Otevřít složku':'Open folder','DVD nebo Blu-ray':'DVD or Blu-ray','Přetáhni sem video':'Drop a video here',
 'Jedno nebo víc videí. Můžeš je sem i přetáhnout.':'One or more videos. You can also drop them here.',
@@ -16,7 +16,7 @@ const EN={__proto__:null,
 'Čeká':'Waiting','Kóduje se':'Encoding','Hotovo':'Done','Nepovedlo se':'Failed','Odebrat':'Remove','Ukázat ve složce':'Show in folder',
 'Fronta je prázdná. Nastav video a klikni na Přidat do fronty.':'The queue is empty. Set up a video and click Add to queue.',
 'První video':'First video','Vybrat určité':'Choose which','Všechno vybrané':'All selected','Přidat':'Add',
-/* hlášky */
+/* messages */
 'Ve složce není žádné video':'There are no videos in this folder','Smazat':'Delete',
 'Log je smazaný':'Log deleted','Fronta je smazaná':'Queue cleared','Kódování zastaveno':'Encoding stopped','Fronta doběhla':'Queue finished',
 
@@ -31,7 +31,7 @@ const EN={__proto__:null,
 'Přenést metadata':'Keep metadata','Rychlý start na webu':'Fast start on the web','Zachovat kapitoly':'Keep chapters','Uložit jako':'Save as','Vybrat složku':'Choose folder','Kodek v názvu':'Codec in file name',
 'Přidá na konec názvu kodek a kvalitu, třeba video_AV1-35.mp4. Lomítko Windows v názvu nedovolí, proto je tam pomlčka.':'Adds the codec and quality to the end of the name, such as video_AV1-35.mp4. Windows does not allow a slash in file names, so a dash is used.',
 'Pozice v náhledu':'Preview position','Připravuji ukázku…':'Preparing sample…','Ukázka 15 s s tímto nastavením':'15 s sample with these settings',
-/* nápověda */
+/* help */
 'Co udělat s titulky, které už video má. Vypálené jsou součástí obrazu a nejdou vypnout.':'What to do with subtitles the video already has. Burned-in subtitles become part of the picture and cannot be turned off.',
 'Vytvoří titulky z mluveného slova. V počítači to běží bez internetu, model si ale jednou musíš stáhnout.':'Creates subtitles from speech. It runs on your computer without internet, but you have to download a model once.',
 'Rozliší hlasy a označí, kdo co říká. V počítači to dělá model pyannote Community-1. Jména doplníš sám, program je nezná.':'Tells voices apart and marks who says what. On your computer this is done by the pyannote Community-1 model. You add the names yourself.',
@@ -76,7 +76,7 @@ const EN={__proto__:null,
 'Jak moc se video zkomprimuje.':'How much the video is compressed.',
 'Kolik času kodek stráví hledáním úspornější komprese.':'How much time the codec spends looking for better compression.',
 'Technické parametry kodeku. Většinou je nech na automatice.':'Technical codec settings. Usually best left on automatic.',
-/* jak fungují volby */
+/* how the choices work */
 'Non-Local Means: ke každému pixelu hledá v okolí podobně vypadající kousky obrazu a zprůměruje je. Šum zmizí a hrany zůstanou, ale je to nejnáročnější filtr.':'Non-Local Means: for each pixel it finds similar-looking patches nearby and averages them. Noise disappears and edges stay, but it is the most demanding filter.',
 'Prostorově-časový filtr: vyhlazuje sousední pixely a zároveň stejné místo v po sobě jdoucích snímcích. Rychlý, při silném nastavení rozmazává pohyb.':'Smooths neighbouring pixels as well as the same spot across consecutive frames. Fast, but blurs motion at strong settings.',
 'Použije NLMeans jen na barevné složky, jas nechá být. Zmizí barevné skvrny a jemné detaily zůstanou.':'Applies NLMeans to colour only and leaves brightness alone. Colour blotches disappear and fine detail stays.',
@@ -150,7 +150,7 @@ const EN={__proto__:null,
 'Barvy':'Colours','Převod barevného prostoru a černobílý výstup.':'Colour space conversion and black and white output.','Beze změny':'No change','Standard pro HD':'Standard for HD','HDR a široký gamut':'HDR and wide gamut','Černobílé':'Black and white',
 'Otočení':'Rotate','Otočí nebo zrcadlí obraz, například u videa z telefonu natočeného na výšku.':'Rotates or mirrors the picture, for example a phone video shot vertically.','Bez otočení':'No rotation','Bez zrcadlení':'No mirroring','Zrcadlit vodorovně':'Mirror horizontally',
 'Režim':'Mode','Šetrněji':'Gentler','Výrazněji':'Stronger','Před':'Before','Po':'After','Připravuji náhled…':'Preparing preview…','Náhled se nepovedl':'Preview failed','Snímek před filtrem':'Frame before the filter','Snímek po filtru':'Frame after the filter','Porovnání před a po':'Before and after comparison',
-/* rozměry */
+/* dimensions */
 'Ponechat':'Keep','Zmenšit':'Shrink','Zvětšit':'Enlarge','Automaticky':'Automatic','Opatrně':'Careful','Bez ořezu':'No crop','Vlastní':'Custom','Ořez':'Crop','Změna velikosti':'Resize','Limit rozlišení':'Resolution limit','Nepoužije se':'Not used','Poměr stran':'Aspect ratio','Čtvercové pixely':'Square pixels',
 'Zvětšeno':'enlarged','Zmenšeno':'shrunk','S ořezem':'cropped','Nahoře':'Top','Dole':'Bottom','Vlevo':'Left','Vpravo':'Right',
 'Výstup bude stejný jako vstup':'The output matches the input','Na zvolený limit, jen když je zdroj větší':'To the chosen limit, only if the source is larger','Na zvolený limit, jen když je zdroj menší':'To the chosen limit, only if the source is smaller',
@@ -168,10 +168,10 @@ const EN={__proto__:null,
 /* zvuk */
 'Originál bez úprav':'Original','Zkopíruje stopu, žádná ztráta':'Copies the track, no loss','Přehraje všechno':'Plays everywhere','Nejlepší kvalita na kB':'Best quality per kB','Dolby Digital pro TV':'Dolby Digital for TV','Bezztrátové, velké':'Lossless, large','Pro starší přehrávače':'For older players',
 'Zdroj nemá žádný zvuk.':'The source has no audio.','Nezahrnuto':'Not included','Stopa není zahrnutá ve výstupu. Zaškrtni ji vlevo.':'This track is not in the output. Tick it on the left.','FLAC v MP4 nepřehraje každé zařízení.':'Not every device plays FLAC in MP4.','Bezztrátově':'Lossless','Tišeji':'Quieter','Hlasitěji':'Louder','Původní dynamika':'Original dynamics','Vyrovnaná hlasitost':'Even volume','Zvukové stopy':'Audio tracks','Zdroj má jen jednu zvukovou stopu.':'The source has only one audio track.',
-/* titulky */
+/* subtitles */
 'Ze zdroje':'From source','Zdroj titulky nemá':'Source has none','Nepřenášet':'Do not keep','Přenést':'Keep','Vypálit do obrazu':'Burn into picture','Přepis řeči':'Speech to text','Zatím není hotový':'Not ready yet','Kdo mluví':'Who is speaking','Jazyk a výstup':'Language and output','Přepis řeči zatím není hotový.':'Speech to text is not ready yet.','Titulky ze zdroje':'Subtitles from source','Které vypálit':'Which to burn in','Zdroj žádné titulky nemá.':'The source has no subtitles.',
 'WebM titulky neunese. Vyber MKV, nebo je vypal do obrazu.':'WebM cannot hold subtitles. Choose MKV or burn them into the picture.','Obrázkové titulky MP4 neunese. Vyber MKV, nebo je vypal do obrazu.':'MP4 cannot hold image subtitles. Choose MKV or burn them into the picture.',
-/* nastavení */
+/* settings */
 'Jazyk':'Language','Vzhled':'Appearance','Noční režim':'Night mode','Zobrazit':'Show','Profesionální režim':'Professional mode','Ukáže technické hodnoty a nastavení, třeba RF. Vypnutý nechá jen to hlavní a popíše to běžnými slovy.':'Shows technical values and settings such as RF. Turn it off to keep only the essentials, described in plain words.',
 'Nápověda „i“':'Help “i”','Zátěž CPU, GPU a RAM':'CPU, GPU and RAM load','Kódování':'Encoding',
 'Fronta bývá hotová o 10 až 20 % dřív. Počítač má při tom víc práce a zabere to víc paměti, takže když se seká, vypni to. V profesionálním režimu jde nastavit i 3 nebo 4: na notebooku s 8 jádry už to nic nepřidalo, pomoct může silnější procesor. Každé video ve Full HD si vezme asi 1,2 GB paměti. Týká se jen videí v H.265 (x265) se stálou kvalitou do Full HD, ostatní jdou vždy po jednom.':'The queue usually finishes 10 to 20% sooner. The computer works harder and uses more memory, so turn it off if things get sluggish. Professional mode also offers 3 or 4: on an 8-core laptop that brought no gain, but a stronger processor may benefit. Each Full HD video takes about 1.2 GB of memory. Applies only to H.265 (x265) videos with constant quality up to Full HD; others always run one at a time.',
@@ -181,11 +181,11 @@ const EN={__proto__:null,
 'Záznam o tom, co aplikace dělala, jaké chyby nastaly, a základní údaje o otevřených videích. Hodí se, když něco nefunguje. Zůstává jen v tomhle počítači, nikam se neposílá.':'A record of what the app did, any errors, and basic details of the videos you opened. Useful when something goes wrong. It stays on this computer and is never sent anywhere.',
 'Otevřít':'Open','Najít':'Find',
 'Měnit velikost':'Resizable areas','Na okraji zapnuté části se objeví úchyt. Táhni za něj, dvojklik vrátí výchozí velikost. Po vypnutí velikost zůstane, jak je.':'A handle appears on the edge of each enabled area. Drag it to resize, double-click to reset. Turning it off keeps the current size.','Horní lišta':'Top bar','Dolní lišta':'Bottom bar','Levý seznam':'Left list','Obnovit výchozí velikosti':'Reset sizes',
-/* presety */
+/* presets */
 'Klik na název použije celý preset. Klik na část použije jen ji, takže jde vzít audio z jednoho a video z druhého. Tmavě jsou části, které odpovídají současnému nastavení.':'Click a name to use the whole preset. Click a part to use only that part, so you can take audio from one and video from another. Dark parts match the current settings.',
 'Uložit současné nastavení':'Save current settings','Nový preset':'New preset','Název':'Name','Název presetu':'Preset name','Uložit':'Save','Přepsat':'Overwrite','Opravdu smazat?':'Really delete?',
 };
-// věty s proměnnou částí: $1 se jen vloží (názvy souborů), @1 se ještě přeloží
+// sentences with a variable part: $1 is inserted as it is (file names), @1 is translated too
 const EN_RULES=[
   [/^(\d+) vide(?:o|a|í)$/,m=>m[1]+(m[1]==='1'?' video':' videos')],
   [/^(\d+) stop(?:a|y|)$/,m=>m[1]+(m[1]==='1'?' track':' tracks')],

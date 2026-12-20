@@ -3,34 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HandBrake Modern – a simple, fast video converter for Windows</title>
-<meta name="description" content="Free, modern video converter for Windows. Shrink or convert video to MP4, MKV and WebM with the HandBrake engine, with every setting explained in plain words.">
+<title>HandBrake Modern – a modern, fast video converter for Windows</title>
+<meta name="description" content="Free, modern video converter for Windows with AV1, H.265 and HDR. Encodes on your graphics card and runs several videos at once, using the HandBrake engine.">
 <link rel="canonical" href="https://deb-git15.github.io/Modern-Handbrake/">
 <link rel="alternate" hreflang="en" href="https://deb-git15.github.io/Modern-Handbrake/">
 <link rel="alternate" hreflang="cs" href="https://deb-git15.github.io/Modern-Handbrake/cs/">
 <link rel="alternate" hreflang="x-default" href="https://deb-git15.github.io/Modern-Handbrake/">
 <link rel="icon" href="app.ico">
 <meta property="og:type" content="website">
-<meta property="og:title" content="HandBrake Modern – video conversion made simple">
-<meta property="og:description" content="Free, modern and fast video converter for Windows, with every setting explained in plain words.">
+<meta property="og:title" content="HandBrake Modern – modern video conversion, built for speed">
+<meta property="og:description" content="A free Windows app with AV1, H.265, HDR, graphics card encoding and several videos at once.">
 <meta property="og:url" content="https://deb-git15.github.io/Modern-Handbrake/">
-<meta property="og:image" content="https://deb-git15.github.io/Modern-Handbrake/basic-en.webp">
+<meta property="og:image" content="https://deb-git15.github.io/Modern-Handbrake/dark-en.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="dark">
 <header class="w">
   <a class="brand" href="#"><img src="app.ico" alt="">HandBrake Modern</a>
-  <nav><a href="#why">Why it exists</a><a href="#better">What’s better</a><a href="https://github.com/Deb-git15/Modern-Handbrake">GitHub</a><a href="cs/" hreflang="cs" lang="cs">Čeština</a></nav>
+  <nav><a href="#speed">Speed</a><a href="#modern">Formats</a><a href="#better">Compare</a><a href="https://github.com/Deb-git15/Modern-Handbrake">GitHub</a><a href="cs/" hreflang="cs" lang="cs">Čeština</a></nav>
 </header>
+
+<div class="hero w">
+  <h1>Modern video conversion, built for speed</h1>
+  <p>HandBrake Modern is a free Windows app with today’s codecs, graphics card encoding and a queue that works on several videos at once.</p>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>Windows 10 and 11. Free and open source.</span></div>
+  <img class="shot" src="dark-en.webp" width="1600" height="1000" fetchpriority="high" alt="HandBrake Modern converting a video: file details on the left, a preview on the right and a film strip showing progress at the bottom">
+</div>
+</div>
 
 <main>
 <div class="w">
-<div class="hero">
-  <h1>Video conversion made simple</h1>
-  <p>HandBrake Modern is a free Windows app that makes videos smaller and converts them to MP4, MKV or WebM. Modern, fast, and clear even if you have never heard of a codec.</p>
-  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>Windows 10 and 11. Free and open source.</span></div>
-  <picture><source srcset="dark-en.webp" media="(prefers-color-scheme:dark)"><img class="shot" src="basic-en.webp" width="1600" height="1000" fetchpriority="high" alt="HandBrake Modern converting a video: file details on the left, a preview on the right and a film strip showing progress at the bottom"></picture>
-</div>
+<section id="speed">
+  <h2>Faster from the first queue</h2>
+  <p class="lead">Straight after installing, HandBrake Modern encodes two H.265 videos side by side. The original HandBrake does one at a time until you change its preferences. Same engine, same quality, less waiting.</p>
+  <figure class="race">
+    <div><span>One at a time</span><div class="bar slow"></div><b>115 s</b></div>
+    <div><span>Two at once</span><div class="bar"></div><b>90 s</b></div>
+    <figcaption>Four 15-second Full HD videos, H.265 (x265) with the same quality settings, on an 8-core laptop. 115 s was measured once, 90 s is the average of two runs. Expect such queues to finish 10 to 20% sooner. Applies to H.265 on the processor, up to Full HD.</figcaption>
+  </figure>
+  <dl>
+    <div><dt>Graphics card encoding</dt><dd>NVIDIA, Intel and AMD, including AV1 on cards that support it. AMD has not been tested yet.</dd></div>
+    <div><dt>Opens in about 2 seconds</dt><dd>Previews load in the background, so you can start right away. Measured on short videos.</dd></div>
+    <div><dt>Up to four videos at once</dt><dd>For powerful processors, in professional mode.</dd></div>
+  </dl>
+</section>
+
+<section class="two flip" id="modern">
+  <div>
+    <h2>Today’s formats, not yesterday’s</h2>
+    <p class="lead">AV1, H.265 and VP9 with 10-bit colour and HDR, plus H.264 for older devices. Each codec shows how hard it works your processor, graphics card and memory, and only those your computer supports are listed.</p>
+  </div>
+  <img class="shot" src="codecs-en.webp" width="1600" height="1000" loading="lazy" alt="Codec choices AV1, H.265, H.264 and VP9 with load indicators for CPU, GPU and RAM">
+</section>
+
+<section class="two">
+  <div>
+    <h2>See a filter before you commit</h2>
+    <p class="lead">Compare a frame before and after with a slider. You can also make a 15 second sample with all your settings.</p>
+  </div>
+  <img class="shot" src="filters-en.webp" width="1600" height="1000" loading="lazy" alt="Denoise filter with a before and after slider over the video frame">
+</section>
 
 <section id="what">
   <h2>What it is</h2>
@@ -44,7 +77,7 @@
 </div>
 
 <div class="band"><section class="w">
-  <h2>The same setting, in plain words or in numbers</h2>
+  <h2>Modern also means easy</h2>
   <p class="lead">With professional mode off, quality is simply “Good”. Turn it on and you get RF 24, bitrate and everything else.</p>
   <div class="swap">
     <div class="seg" role="radiogroup" aria-label="Wording of the settings"><label><input type="radio" name="mode" value="plain" checked>Plain words</label><label><input type="radio" name="mode" value="pro">Professional</label></div>
@@ -61,28 +94,13 @@
   </div>
 </section>
 
-<section class="two">
-  <div>
-    <h2>See a filter before you commit</h2>
-    <p class="lead">Compare a frame before and after with a slider. You can also make a 15 second sample with all your settings.</p>
-  </div>
-  <img class="shot" src="filters-en.webp" width="1600" height="1000" loading="lazy" alt="Denoise filter with a before and after slider over the video frame">
-</section>
-
-<section class="two flip">
-  <div>
-    <h2>Know what each codec costs you</h2>
-    <p class="lead">Each one says what it is good for and how hard it works your processor, graphics card and memory. Only those your computer supports are listed.</p>
-  </div>
-  <img class="shot" src="codecs-en.webp" width="1600" height="1000" loading="lazy" alt="Codec choices AV1, H.265, H.264 and VP9 with load indicators for CPU, GPU and RAM">
-</section>
-
 <section id="better">
   <h2>What’s better, and what isn’t</h2>
-  <p class="lead">Both use the same engine, so the picture is not better. What changes is how easily you get there.</p>
+  <p class="lead">Both use the same engine, so the picture is not better. What changes is how fast a queue gets done and how it feels to use.</p>
   <table>
     <thead><tr><th scope="col"></th><th scope="col">HandBrake Modern</th><th scope="col">Original HandBrake</th></tr></thead>
     <tbody>
+      <tr><th scope="row">Several videos at once</th><td class="yes">On from the start for H.265, up to four</td><td>One, until you change preferences</td></tr>
       <tr><th scope="row">Settings in plain words</th><td class="yes">Yes, or switch to technical</td><td>Technical terms</td></tr>
       <tr><th scope="row">Judging a filter</th><td class="yes">Before and after slider</td><td>Preview clip</td></tr>
       <tr><th scope="row">CPU, GPU and memory load of each codec</th><td class="yes">Shown as you choose</td><td>Not shown</td></tr>
@@ -96,13 +114,10 @@
 </section>
 
 <section>
-  <h2>Made for everyday use</h2>
+  <h2>Built for today</h2>
   <dl>
-    <div><dt>Fast</dt><dd>Converts on NVIDIA, Intel and AMD graphics cards, or on the processor. AMD has not been tested yet.</dd></div>
     <div><dt>Private</dt><dd>Everything runs on your computer. Your videos are never uploaded.</dd></div>
-    <div><dt>Queue</dt><dd>Add many videos. Each keeps its own crop and size, and suitable ones run up to four at once.</dd></div>
     <div><dt>Runs in the background</dt><dd>Close the window and the queue carries on, if you turn that on in settings.</dd></div>
-    <div><dt>Modern formats</dt><dd>AV1, H.265 and VP9 with HDR, plus H.264 for older devices.</dd></div>
     <div><dt>Night mode, English and Czech</dt><dd>Pick the language on first launch and switch any time.</dd></div>
   </dl>
 </section>

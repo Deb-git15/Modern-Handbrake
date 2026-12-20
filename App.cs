@@ -11,13 +11,13 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 
-// Okno zobrazí app.html a na její žádost spouští HandBrakeCLI.exe. Nastavení kodeků se skládá v app.html.
-// Počítá se i s Linuxem: rozhodování a texty patří do app.html, tady je jen to, co umí pouze systém (okno, výběr souborů, ikona u hodin, oznámení).
+// The window shows app.html and runs HandBrakeCLI.exe at its request. Codec settings are put together in app.html.
+// Linux is planned: decisions and texts belong in app.html, here is only what the system has to do (window, file dialogs, tray icon, notifications).
 class App : Form
 {
     const string Page = "https://app.hbm/", Pictures = "https://img.hbm/";
     static readonly string[] VideoExt = ".mp4 .m4v .mov .mkv .webm .avi .wmv .flv .ts .m2ts .mts .mpg .mpeg .vob .ogv .3gp .mxf .divx .asf".Split(' ');
-    // portable verze má vedle programu složku Data a nastavení i log drží v ní
+    // the portable version has a Data folder next to the program and keeps its settings and log there
     static readonly string Portable = Path.Combine(AppContext.BaseDirectory, "Data");
     static readonly string AppData = Directory.Exists(Portable) ? Portable : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HandBrakeModern");
     static readonly string TempRoot = Path.Combine(Path.GetTempPath(), "HandBrakeModern"), Temp = Path.Combine(TempRoot, Environment.ProcessId.ToString());
@@ -32,7 +32,7 @@ class App : Form
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        // druhé spuštění jen ukáže už běžící okno, třeba schované na pozadí
+        // a second launch only shows the window already running, even when hidden in the background
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset,
             "HandBrakeModern-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToLowerInvariant()))), out var first);
         if (!first) { AllowSetForegroundWindow(-1); show.Set(); return; }
@@ -75,7 +75,7 @@ class App : Form
         Lang(false);
     }
 
-    // jazyk určuje stránka, tady jsou jen texty, které ukazuje sám Windows
+    // the page decides the language, here are only the texts shown by Windows itself
     bool en;
     string T(string cs, string english) => en ? english : cs;
     JsonNode Lang(bool english)
@@ -86,11 +86,11 @@ class App : Form
         return null;
     }
 
-    // ---------- zavření, pozadí a oznámení ----------
+    // ---------- closing, background and notifications ----------
     readonly NotifyIcon tray = new();
     bool quitting, told;
 
-    // O zavření rozhoduje stránka. Když neodpoví, okno jde zavřít i bez ní.
+    // The page decides about closing. If it does not answer, the window can be closed without it.
     async void AskPage(bool force)
     {
         string answer = null;
@@ -108,7 +108,7 @@ class App : Form
     }
 
     void Quit() { quitting = true; Close(); }
-    JsonNode Later(Action what) { BeginInvoke(what); return null; } // až po odpovědi stránce
+    JsonNode Later(Action what) { BeginInvoke(what); return null; } // only after answering the page
 
     void Background()
     {
@@ -122,14 +122,14 @@ class App : Form
     void Reveal()
     {
         Show();
-        if (WindowState == FormWindowState.Minimized) ShowWindow(Handle, 9); // vrátí i maximalizované okno
+        if (WindowState == FormWindowState.Minimized) ShowWindow(Handle, 9); // also restores a maximised window
         Activate();
         tray.Visible = false;
     }
 
     JsonNode Notify(string title, string text)
     {
-        if (ActiveForm != null) return null; // okno je vidět, stačí hláška v něm
+        if (ActiveForm != null) return null; // the window is visible, the message inside is enough
         tray.Visible = true;
         tray.ShowBalloonTip(5000, title, text, ToolTipIcon.None);
         return null;
@@ -138,7 +138,7 @@ class App : Form
     async Task Start()
     {
         StartLog();
-        // složky po předchozím běhu, který skončil pádem
+        // folders left by a previous run that crashed
         if (Directory.Exists(TempRoot))
             foreach (var d in Directory.GetDirectories(TempRoot))
                 if (!int.TryParse(Path.GetFileName(d), out var pid) || !Process.GetProcesses().Any(p => p.Id == pid)) TryDelete(d);
@@ -148,7 +148,7 @@ class App : Form
         var core = web.CoreWebView2;
         core.SetVirtualHostNameToFolderMapping("app.hbm", AppContext.BaseDirectory, CoreWebView2HostResourceAccessKind.Deny);
         core.SetVirtualHostNameToFolderMapping("img.hbm", Temp, CoreWebView2HostResourceAccessKind.DenyCors);
-        core.Settings.AreBrowserAcceleratorKeysEnabled = false; // F5 by smazalo frontu
+        core.Settings.AreBrowserAcceleratorKeysEnabled = false; // F5 would wipe the queue
         core.Settings.AreDefaultContextMenusEnabled = false;
         core.Settings.IsStatusBarEnabled = false;
         core.NavigationStarting += (_, e) => { if (!e.Uri.StartsWith(Page)) e.Cancel = true; };
@@ -200,16 +200,16 @@ class App : Form
 
     static JsonNode Log(string text)
     {
-        // jméno uživatele z cest do logu nepatří, log se může posílat dál
+        // the user name in paths does not belong in the log, which may be shared
         try { File.AppendAllText(LogPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {text.Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "~", StringComparison.OrdinalIgnoreCase)}\r\n"); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // log nesmí nic zastavit
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the log must never stop anything
         return null;
     }
 
     static void StartLog()
     {
         Directory.CreateDirectory(AppData);
-        try { if (new FileInfo(LogPath) is { Exists: true, Length: > 1_000_000 }) File.WriteAllLines(LogPath, File.ReadLines(LogPath).TakeLast(2000).ToArray()); } // ať neroste donekonečna
+        try { if (new FileInfo(LogPath) is { Exists: true, Length: > 1_000_000 }) File.WriteAllLines(LogPath, File.ReadLines(LogPath).TakeLast(2000).ToArray()); } // so it does not grow forever
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         Log($"--- Start, verze {Application.ProductVersion}, {RuntimeInformation.OSDescription}");
     }
@@ -221,7 +221,7 @@ class App : Form
         return null;
     }
 
-    // ---------- počítač ----------
+    // ---------- computer ----------
     async Task<JsonNode> Hello()
     {
         var help = new StringBuilder();
@@ -250,7 +250,7 @@ class App : Form
         return null;
     }
 
-    // ---------- výběr souborů ----------
+    // ---------- file dialogs ----------
     JsonNode PickFiles()
     {
         using var d = new OpenFileDialog { Multiselect = true, Filter = T("Videa", "Videos") + "|*" + string.Join(";*", VideoExt) + "|" + T("Všechny soubory", "All files") + "|*.*" };
@@ -278,8 +278,8 @@ class App : Form
     static bool IsDisc(string p) => Path.GetFileName(p.TrimEnd('\\')).ToUpperInvariant() is "VIDEO_TS" or "BDMV"
         || Directory.Exists(Path.Combine(p, "VIDEO_TS")) || Directory.Exists(Path.Combine(p, "BDMV"));
 
-    // ---------- motor ----------
-    // Spustí HandBrakeCLI. Výstup chodí po řádcích, při chybě vrátí kód a konec protokolu.
+    // ---------- engine ----------
+    // Runs HandBrakeCLI. Output arrives line by line; on failure returns the code and the end of the log.
     async Task<(int code, string log)> Engine(IEnumerable<string> args, Action<string> line = null, string temp = null, Action<Process> started = null)
     {
         var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "HandBrakeCLI.exe"), args)
@@ -291,7 +291,7 @@ class App : Form
         using var p = Process.Start(info);
         running.Add(p);
         started?.Invoke(p);
-        try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } // ať jde počítač při kódování používat
+        try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } // so the computer stays usable while encoding
         var log = new Queue<string>();
         bool badFilter = false;
         async Task Read(StreamReader r, Action<string> use) { while (await r.ReadLineAsync() is { } l) use(l); }
@@ -304,10 +304,10 @@ class App : Form
             }));
         await p.WaitForExitAsync();
         running.Remove(p);
-        return (badFilter ? -1 : p.ExitCode, string.Join("\n", log)); // nefunkční filtr motor jen zapíše a kóduje dál bez něj
+        return (badFilter ? -1 : p.ExitCode, string.Join("\n", log)); // the engine only logs a broken filter and carries on without it
     }
 
-    // Motor píše bloky „Název: {“ až „}“ na začátku řádku.
+    // The engine writes blocks from "Name: {" to "}" at the start of a line.
     static Action<string> Blocks(Action<string, string> use)
     {
         string name = null; var sb = new StringBuilder();
@@ -322,7 +322,7 @@ class App : Form
     async Task<JsonNode> Scan(string path, int previews)
     {
         var dir = Directory.CreateDirectory(Path.Combine(Temp, Guid.NewGuid().ToString("N")));
-        // motor po skončení náhledy smaže, zákaz mazání ve složce mu v tom zabrání
+        // the engine deletes its previews when it finishes, denying deletion in the folder prevents that
         var keep = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User, FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles,
             InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.InheritOnly, AccessControlType.Deny);
         var acl = dir.GetAccessControl();
@@ -343,10 +343,10 @@ class App : Form
     static List<string> Args(JsonNode m, string output) =>
         ["--json", "-i", (string)m["path"], "-t", m["title"].ToString(), "-o", output, .. m["args"].AsArray().Select(a => (string)a)];
 
-    // jeden snímek po použití filtrů: zakóduje desetinu vteřiny a okno z ní ukáže snímek
+    // one frame after filtering: encodes a tenth of a second and the window shows a frame from it
     async Task<JsonNode> Sample(JsonNode m)
     {
-        if ((bool)m["first"]) foreach (var p in samples.ToArray()) { samples.Remove(p); Kill(p); } // starší náhled už nikdo nechce
+        if ((bool)m["first"]) foreach (var p in samples.ToArray()) { samples.Remove(p); Kill(p); } // nobody wants the older preview any more
         var name = Guid.NewGuid().ToString("N") + ".mp4";
         var file = Path.Combine(Temp, name);
         Process mine = null;
@@ -377,13 +377,13 @@ class App : Form
         try { Directory.CreateDirectory(dir); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new IOException("Do složky nejde ukládat: " + dir); }
         var (name, ext) = (Path.GetFileNameWithoutExtension(want), Path.GetExtension(want));
-        string Free() { var f = want; for (int i = 2; File.Exists(f); i++) f = Path.Combine(dir, $"{name} ({i}){ext}"); return f; } // nikdy nepřepsat existující soubor
+        string Free() { var f = want; for (int i = 2; File.Exists(f); i++) f = Path.Combine(dir, $"{name} ({i}){ext}"); return f; } // never overwrite an existing file
         var partial = Path.Combine(dir, $"{name}.{Guid.NewGuid().ToString("N")[..6]}.cast{ext}");
         var run = encodes[id] = new Run { Partial = partial };
         int error = 0;
         try
         {
-            SetThreadExecutionState(0x80000001); // počítač během kódování neusne
+            SetThreadExecutionState(0x80000001); // the computer does not sleep while encoding
             var (code, log) = await Engine(Args(m, partial), Blocks((n, j) =>
             {
                 if (n != "Progress") return;
@@ -394,7 +394,7 @@ class App : Form
             if (run.Stopped) return new JsonObject { ["stopped"] = true };
             if (code != 0 || error != 0 || !File.Exists(partial)) throw Fail(log);
             var final = Free();
-            // antivirus může hotový soubor chvíli držet; když nejde přejmenovat, zůstane pod dočasným jménem, ať se práce neztratí
+            // an antivirus may hold the finished file for a while; if it cannot be renamed it keeps its temporary name, so the work is not lost
             for (int i = 0; ; i++)
                 try { File.Move(partial, final); break; }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -422,14 +422,14 @@ class App : Form
         return null;
     }
 
-    // ---------- drobnosti ----------
+    // ---------- small things ----------
     static InvalidOperationException Fail(string log) { Log("Výpis motoru:\r\n" + log); return new(Reason(log)); }
     static string Reason(string log) => log.Contains("No space left") ? "Na disku není dost místa"
         : log.Contains("Failed to initialize job") ? "Motor toto nastavení nepřijal, zkontroluj hlavně ořez a rozměry"
         : log.Split('\n').LastOrDefault(l => Regex.IsMatch(l, "error|invalid|fail|unsupported", RegexOptions.IgnoreCase)) is { } l ? Regex.Replace(l, @"^\[[\d:]+\]\s*", "") : "Motor skončil s chybou";
     static JsonNode Show(string path) { if (File.Exists(path)) Process.Start("explorer.exe", $"/select,\"{path}\""); return null; }
     static void Open(string what) => Process.Start(new ProcessStartInfo(what) { UseShellExecute = true });
-    static void Kill(Process p) { try { p.Kill(); p.WaitForExit(5000); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } } // už skončil sám
+    static void Kill(Process p) { try { p.Kill(); p.WaitForExit(5000); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } } // already ended by itself
     static void TryDelete(string path) { try { if (Directory.Exists(path)) Directory.Delete(path, true); else File.Delete(path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
     static JsonArray Strings(IEnumerable<string> items) => new([.. items.Select(i => (JsonNode)i)]);
 

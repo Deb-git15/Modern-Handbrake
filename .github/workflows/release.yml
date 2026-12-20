@@ -1,4 +1,4 @@
-# Odeslání značky v* sestaví portable ZIP a instalátor a vydá je v Releases
+# Pushing a v* tag builds the portable ZIP and the installer and publishes them in Releases
 name: Release
 on:
   push:
@@ -19,18 +19,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: choco install innosetup -y --no-progress
-      - run: ./vydat.ps1
+      - run: ./release.ps1
         shell: pwsh
       - run: |
           V=${GITHUB_REF_NAME#v}
-          ls bin/vydani/HandBrake-Modern-$V-portable.zip bin/vydani/HandBrake-Modern-$V-instalace.exe
-          cat > notes.md <<'TXT'
-          Aplikace pro Windows 10 a 11.
-
-          **Portable:** stáhni `portable.zip`, rozbal ho a spusť `HandBrake Modern.exe`. **Instalace:** spusť `instalace.exe`. Není podepsaná, Smart App Control ji proto může zablokovat. Obě potřebují .NET 10 Desktop Runtime, když chybí, Windows nabídne stažení.
-
-          Co je nového, je v souboru `ZMENY.md`. Přepis řeči na titulky zatím není hotový.
-
-          Video převádí nezměněný HandBrakeCLI 1.11.2 (GPL 2), zdrojový kód: https://github.com/HandBrake/HandBrake/releases/tag/1.11.2
-          TXT
-          gh release create "$GITHUB_REF_NAME" bin/vydani/HandBrake-Modern-$V-* --title "HandBrake Modern $V" --notes-file notes.md
+          ls bin/dist/HandBrake-Modern-$V-portable.zip bin/dist/HandBrake-Modern-$V-setup.exe
+          gh release create "$GITHUB_REF_NAME" bin/dist/HandBrake-Modern-$V-* --title "HandBrake Modern $V" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"

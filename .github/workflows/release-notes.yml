@@ -1,0 +1,23 @@
+# Editing a file in release-notes updates the description of that release
+name: Release notes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-notes/**']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in .github/release-notes/v*.md; do
+            t=$(basename "$f" .md)
+            gh release view "$t" >/dev/null 2>&1 || continue # not released yet
+            gh release edit "$t" --notes-file "$f"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$t" --jq '.assets[] | select(.name | endswith("-instalace.exe")) | "\(.id) \(.name)"' |
+              while read -r id name; do gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$id" -f name="${name/-instalace/-setup}" >/dev/null; done
+          done

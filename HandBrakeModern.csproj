@@ -24,11 +24,11 @@
     <Content Include="app.html;en.js;font.woff2;font-ext.woff2;COPYING;LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Compile Remove="Aplikace\**" />
   </ItemGroup>
-  <!-- balíček přidává i verzi pro WPF, kterou aplikace nepoužívá -->
+  <!-- the package also adds a WPF version the app does not use -->
   <Target Name="NoWpf" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
   </Target>
-  <!-- motor se stáhne jednou z oficiálního vydání a ověří se kontrolní součet -->
+  <!-- the engine is downloaded once from the official release and its checksum is verified -->
   <Target Name="Engine" AfterTargets="Publish">
     <PropertyGroup><Zip>$(IntermediateOutputPath)engine-$(EngineVersion).zip</Zip></PropertyGroup>
     <DownloadFile Condition="!Exists('$(Zip)')" SourceUrl="https://github.com/HandBrake/HandBrake/releases/download/$(EngineVersion)/HandBrakeCLI-$(EngineVersion)-win-x86_64.zip" DestinationFolder="$(IntermediateOutputPath)" DestinationFileName="engine-$(EngineVersion).zip" />

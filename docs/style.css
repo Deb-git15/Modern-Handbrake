@@ -9,15 +9,17 @@ body{background:var(--canvas);color:var(--ink);font:17px/1.6 'Instrument Sans',s
 a{color:var(--link)}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
 h1,h2{font-weight:600;text-wrap:balance}
-h1{font-size:clamp(40px,7.2vw,84px);line-height:1;letter-spacing:-.04em;max-width:12ch}
+h1{font-size:clamp(40px,7.4vw,92px);line-height:.98;letter-spacing:-.045em;max-width:13ch}
 h2{font-size:clamp(28px,3.8vw,44px);line-height:1.08;letter-spacing:-.03em;max-width:20ch}
 h3{font-size:18px;font-weight:600;line-height:1.3}
 p{max-width:60ch;text-wrap:pretty}
 img{display:block;width:100%;height:auto}
 .shot{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 
-/* hlavička a úvod */
-header{display:flex;align-items:center;gap:24px;padding-block:20px;font-size:15px}
+/* header and hero */
+.dark{--ink:#E9EDF1;--muted:#A2AEBA;--line:#2A343F;--link:#74D19D;--shadow:0 40px 100px rgba(0,0,0,.55);background:#0B1016;color:var(--ink);overflow:hidden}
+.dark .shot{border-radius:12px 12px 0 0;border-bottom:0;margin-bottom:-1px}
+header.w{display:flex;align-items:center;gap:24px;padding-block:20px;font-size:15px}
 header a{color:var(--muted);text-decoration:none}
 header a:hover{color:var(--ink)}
 header .brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);font-weight:600;font-size:17px}
@@ -37,7 +39,19 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
 .steps li::before{content:counter(s);display:block;color:var(--link);font-weight:700;font-stretch:75%;font-size:30px;line-height:1.2}
 .steps h3{color:var(--ink)}
 
-/* přepínač slovy / čísly */
+/* measured speed */
+.race{margin:24px 0 16px;display:grid;gap:14px}
+.race>div{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:0 20px;position:relative}
+.race span{font-weight:600}
+.bar{height:56px;width:100%;border-radius:8px;background:var(--green);transform-origin:0 50%;width:78.3%}
+.bar.slow{width:100%;background:var(--line)}
+.race b{position:absolute;left:170px;font-size:30px;font-weight:700;font-stretch:75%;color:#fff}
+.race .slow+b{color:var(--ink)}
+figcaption{font-size:15px;color:var(--muted);max-width:78ch;margin-top:6px}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.bar{animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}}
+@keyframes grow{from{transform:scaleX(.06)}}
+
+/* plain words / professional switch */
 .band{background:var(--band);color:#E1E6EB;margin-top:clamp(64px,9vw,120px);padding-block:clamp(56px,8vw,104px)}
 .band section{padding-block:0}
 .band .lead{color:#A9B4BF}
@@ -53,7 +67,6 @@ ol.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-co
 
 .two{grid-template-columns:1fr 1.8fr;gap:56px;align-items:center}
 .two>div{display:grid;gap:16px}
-.two.top{align-items:start}
 .two.flip{grid-template-columns:1.8fr 1fr}
 .two.flip>div{order:1}
 
@@ -84,6 +97,7 @@ footer p{max-width:80ch}
   .two.flip>div{order:0}
   header nav a{display:none}header nav a[hreflang]{display:inline}
   .duo img{aspect-ratio:1/1;object-position:62% 0}
+  .race>div{grid-template-columns:1fr;gap:6px}.race b{left:14px;bottom:5px}
   th,td{font-size:15px;padding-right:12px}
 }
 header nav{display:flex;gap:24px}
