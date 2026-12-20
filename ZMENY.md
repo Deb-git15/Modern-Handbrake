@@ -5,6 +5,22 @@ Nejnovější změny jsou nahoře.
 
 ---
 
+## 2026-12-20 – Nový web, hlavně anglicky
+Commit: cec54b3
+
+**Co se změnilo**
+- Web má nový vzhled: co to je, proč to vzniklo, v čem je lepší a v čem ne. Hlavní stránka je anglicky, česká je na `/cs/`.
+- Přepínač na webu ukazuje stejné nastavení běžnými slovy a odborně. Snímky jsou nové, v obou jazycích, úvodní i v nočním režimu.
+- README je anglicky.
+
+**Jak**
+- Obě stránky sdílejí `docs/style.css`. Text se mění v `docs/index.html` i `docs/cs/index.html`.
+
+**Výsledek**
+- Na šířce počítače i mobilu se vejde bez posouvání do stran, funguje světle i tmavě a bez JavaScriptu.
+
+---
+
 ## 2026-12-20 – Angličtina a verze 0.2
 Commit: a649a8a
 
