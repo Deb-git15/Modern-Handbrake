@@ -5,6 +5,20 @@ Newest changes come first.
 
 ---
 
+## 2026-12-21 – Linux packages in release 0.4, website
+Commit: HASH
+
+**What changed**
+- The Arch and Debian packages are attached to release 0.4. The website, README and release notes describe Linux.
+
+**How**
+- The published Arch package is built for every x86-64 processor (`-C target-cpu=x86-64`; the default of CachyOS is only for the processor of the building computer), without paths and the package list of that computer.
+
+**Result**
+- The published Arch package starts and opens a video. The Debian package is the one tested on clean Debian 12 and 13.
+
+---
+
 ## 2026-12-21 – Linux: Arch, Debian and CasaOS
 Commit: dd7d1c9
 

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HandBrake Modern – a modern, fast video converter for Windows</title>
-<meta name="description" content="Free, modern video converter for Windows with AV1, H.265 and HDR. Encodes on your graphics card and runs several videos at once, using the HandBrake engine.">
+<title>HandBrake Modern – a modern, fast video converter for Windows and Linux</title>
+<meta name="description" content="Free, modern video converter for Windows and Linux with AV1, H.265 and HDR. Encodes on your graphics card and runs several videos at once, using the HandBrake engine.">
 <link rel="canonical" href="https://deb-git15.github.io/Modern-Handbrake/">
 <link rel="icon" href="app.ico">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HandBrake Modern – modern video conversion, built for speed">
-<meta property="og:description" content="A free Windows app with AV1, H.265, HDR, graphics card encoding and several videos at once.">
+<meta property="og:description" content="A free app for Windows and Linux with AV1, H.265, HDR, graphics card encoding and several videos at once.">
 <meta property="og:url" content="https://deb-git15.github.io/Modern-Handbrake/">
 <meta property="og:image" content="https://deb-git15.github.io/Modern-Handbrake/dark-en.webp">
 <link rel="stylesheet" href="style.css">
@@ -23,8 +23,8 @@
 
 <div class="hero w">
   <h1>Modern video conversion, built for speed</h1>
-  <p>HandBrake Modern is a free Windows app with today’s codecs, graphics card encoding and a queue that works on several videos at once.</p>
-  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>Windows 10 and 11. Free, open source, in English and Czech.</span></div>
+  <p>HandBrake Modern is a free app for Windows and Linux with today’s codecs, graphics card encoding and a queue that works on several videos at once.</p>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download</a><span>Windows 10 and 11, Arch Linux, Debian 12 and 13. Free, open source, in English and Czech.</span></div>
   <img class="shot" src="dark-en.webp" width="1600" height="1000" fetchpriority="high" alt="HandBrake Modern converting a video: file details on the left, a preview on the right and a film strip showing progress at the bottom">
 </div>
 </div>
@@ -40,7 +40,7 @@
     <figcaption>Four 15-second Full HD videos, H.265 (x265) with the same quality settings, on an 8-core laptop. 115 s was measured once, 90 s is the average of two runs. Expect such queues to finish 10 to 20% sooner. Applies to H.265 on the processor, up to Full HD.</figcaption>
   </figure>
   <dl>
-    <div><dt>Graphics card encoding</dt><dd>NVIDIA, Intel and AMD, including AV1 on cards that support it. AMD has not been tested yet.</dd></div>
+    <div><dt>Graphics card encoding</dt><dd>NVIDIA, Intel and AMD on Windows, NVIDIA on Linux, including AV1 on cards that support it. AMD has not been tested yet.</dd></div>
     <div><dt>Opens in about 2 seconds</dt><dd>Previews load in the background, so you can start right away. Measured on short videos.</dd></div>
     <div><dt>Up to four videos at once</dt><dd>For powerful processors, in professional mode.</dd></div>
   </dl>
@@ -64,7 +64,7 @@
 
 <section id="what">
   <h2>What it is</h2>
-  <p class="lead">A new window around a proven engine. The conversion itself is done by the official HandBrakeCLI 1.11.2. HandBrake Modern gives it a clean interface that is ready to go the moment you open a video.</p>
+  <p class="lead">A new window around a proven engine. The conversion itself is done by HandBrakeCLI, the engine of the original HandBrake. HandBrake Modern gives it a clean interface that is ready to go the moment you open a video.</p>
   <ol class="steps">
     <li><h3>Drop a video</h3>One file, or a whole folder at once.</li>
     <li><h3>Change what you want</h3>Or nothing. Sensible settings are already chosen.</li>
@@ -102,7 +102,8 @@
       <tr><th scope="row">Judging a filter</th><td class="yes">Before and after slider</td><td>Preview clip</td></tr>
       <tr><th scope="row">CPU, GPU and memory load of each codec</th><td class="yes">Shown as you choose</td><td>Not shown</td></tr>
       <tr><th scope="row">Presets</th><td class="yes">Use a whole one or just its audio, filters…</td><td>Whole preset, many ready-made</td></tr>
-      <tr><th scope="row">Mac and Linux</th><td>Not yet</td><td>Yes</td></tr>
+      <tr><th scope="row">Linux</th><td>Arch and Debian, new</td><td>Yes</td></tr>
+      <tr><th scope="row">Mac</th><td>Not yet</td><td>Yes</td></tr>
       <tr><th scope="row">DVD and Blu-ray</th><td>Not tested yet</td><td>Yes</td></tr>
       <tr><th scope="row">Maturity</th><td>New, version 0.4</td><td>Over twenty years of use</td></tr>
     </tbody>
@@ -121,8 +122,9 @@
 
 <div class="get">
   <h2>Try it on one video</h2>
-  <p>Download the installer, or the portable ZIP that runs without installing. It needs the Microsoft Edge WebView2 Runtime, which Windows 11 and up-to-date Windows 10 already have.</p>
-  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download for Windows</a><span>About 20 to 30 MB</span></div>
+  <p>On Windows, download the installer, or the portable ZIP that runs without installing. It needs the Microsoft Edge WebView2 Runtime, which Windows 11 and up-to-date Windows 10 already have.</p>
+  <p>On Linux, download the package for Arch or Debian. <a href="#linux">How to install it</a></p>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download</a><span>Up to 30 MB</span></div>
 </div>
 
 <section class="faq">
@@ -130,7 +132,9 @@
   <div>
   <details><summary><h3>How do I make a video file smaller?</h3></summary><p>Open the video and keep the H.265 codec. On the Video tab, open Quality and move the slider towards Smaller file. Choosing a lower resolution, such as 1080p instead of 4K, helps a lot too.</p></details>
   <details><summary><h3>How do I convert MKV to MP4?</h3></summary><p>Open the MKV file, choose MP4 on the Basic tab and click Start. If it has to play on an older TV, pick H.264 on the Video tab.</p></details>
-  <details><summary><h3>Is this the official HandBrake?</h3></summary><p>No. It is an independent project, not made or endorsed by the HandBrake team. It uses their unmodified HandBrakeCLI engine.</p></details>
+  <details id="linux" open><summary><h3>How do I install it on Linux?</h3></summary><p>Download the package and open a terminal in its folder. On Arch Linux run <code>sudo pacman -U ./handbrake-modern-*.pkg.tar.zst</code>, on Debian 12 or 13 run <code>sudo apt install ./handbrake-modern_*_amd64.deb</code>. The app then appears in the menu and can be pinned to the dock. AMD and Intel graphics card encoding is not available on Linux yet.</p></details>
+  <details><summary><h3>Can it run on a home server such as CasaOS?</h3></summary><p>There is a Docker setup that shows the app in a browser. It is new and has not been tried on CasaOS itself yet. The <a href="https://github.com/Deb-git15/Modern-Handbrake#linux">steps are on GitHub</a>.</p></details>
+  <details><summary><h3>Is this the official HandBrake?</h3></summary><p>No. It is an independent project, not made or endorsed by the HandBrake team. It uses their unmodified HandBrakeCLI engine. For Debian it is built from their source code, on Arch it comes from the system packages.</p></details>
   <details><summary><h3>Why does Windows warn me about the app?</h3></summary><p>The app does not have a paid digital signature yet, so Windows does not recognise it. Smart App Control may block it, the installer in particular. Do not turn that protection off for this; try the portable version instead.</p></details>
   <details><summary><h3>What does it cost?</h3></summary><p>Nothing. There are no ads and no paid version, and the source code is available under the GPL 2 licence.</p></details>
   </div>

@@ -38,11 +38,11 @@ If something goes wrong, the log helps: gear icon → Log. It stays on your comp
 
 ### Linux
 
-There are no ready packages in Releases yet, build one from this repository:
+Get the package from [Releases](https://github.com/Deb-git15/Modern-Handbrake/releases/latest) and run the command in its folder:
 
-- **Arch Linux:** `cd linux && makepkg -si`. The engine comes from the `handbrake-cli` package.
-- **Debian 12 and newer:** run `linux/build-deb.sh` on Debian 12 (it lists what it needs) and install `bin/dist/handbrake-modern_*_amd64.deb` with `apt`. It contains the engine.
-- **CasaOS and other servers without a desktop:** copy the folder `linux/casaos` with the `.deb` in it to the server and run `docker compose up -d --build` there. The app opens in a browser on port 5800 and works with the videos in `/DATA/Media`. Set `VNC_PASSWORD` in `docker-compose.yml` unless you trust everyone in the network, and do not open the port to the internet.
+- **Arch Linux:** `sudo pacman -U ./handbrake-modern-*.pkg.tar.zst`. The engine comes from the `handbrake-cli` package.
+- **Debian 12 and 13:** `sudo apt install ./handbrake-modern_*_amd64.deb`. It contains the engine.
+- **CasaOS and other servers without a desktop:** copy the folder `linux/casaos` with the `.deb` in it to the server and run `docker compose up -d --build` there. Not tried on CasaOS itself yet. The app opens in a browser on port 5800 and works with the videos in `/DATA/Media`. Set `VNC_PASSWORD` in `docker-compose.yml` unless you trust everyone in the network, and do not open the port to the internet.
 
 On a desktop the app is then in the menu and can be pinned to the dock. When it runs in the background, click its icon to open it; right-click → Quit completely ends it.
 
@@ -53,6 +53,8 @@ On Windows it needs Rust and the Visual Studio C++ Build Tools. The engine is do
     ./build.ps1
 
 The result is in the `Aplikace` folder.
+
+On Linux: `cd linux && makepkg -si` on Arch, `linux/build-deb.sh` on Debian 12 (it lists what it needs, the package is in `bin/dist`).
 
 - `app.html` – interface and settings, builds the engine arguments
 - `en.js` – English texts, keyed by the Czech wording in `app.html`
