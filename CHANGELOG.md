@@ -6,7 +6,7 @@ Newest changes come first.
 ---
 
 ## 2026-12-21 – Linux packages in release 0.4, website
-Commit: HASH
+Commit: f274cd8
 
 **What changed**
 - The Arch and Debian packages are attached to release 0.4. The website, README and release notes describe Linux.
