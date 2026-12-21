@@ -1,0 +1,31 @@
+# On the server, in this folder: docker compose up -d --build
+name: handbrake-modern
+services:
+  handbrake-modern:
+    build: .
+    image: handbrake-modern:local
+    container_name: handbrake-modern
+    restart: unless-stopped
+    ports:
+      - "5800:5800"
+    environment:
+      USER_ID: "1000" # the owner of the videos: id -u
+      GROUP_ID: "1000" # id -g
+      TZ: Europe/Prague
+      # VNC_PASSWORD: "up to 8 characters" # without it anyone in the home network can open the app
+    volumes:
+      - /DATA/AppData/handbrake-modern/config:/config
+      - /DATA/Media:/videos
+    shm_size: 512m
+x-casaos:
+  main: handbrake-modern
+  architectures: [amd64]
+  category: Media
+  title:
+    en_us: HandBrake Modern
+  tagline:
+    en_us: Modern video conversion
+  icon: https://raw.githubusercontent.com/Deb-git15/Modern-Handbrake/main/linux/icon-256.png
+  scheme: http
+  port_map: "5800"
+  index: /

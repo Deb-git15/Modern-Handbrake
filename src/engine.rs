@@ -4,7 +4,6 @@ use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
     io::{BufRead, BufReader, Read},
-    os::windows::{io::AsRawHandle, process::CommandExt},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex},
@@ -12,8 +11,11 @@ use std::{
     time::Duration,
 };
 
-const CREATE_NO_WINDOW: u32 = 0x08000000;
-const BELOW_NORMAL: u32 = 0x00004000; // so the computer stays usable while encoding
+// next to the program, or the one installed in the system
+fn program() -> PathBuf {
+    let own = files::base().join(format!("HandBrakeCLI{}", std::env::consts::EXE_SUFFIX));
+    if own.is_file() { own } else { "HandBrakeCLI".into() }
+}
 
 #[derive(Default)]
 pub struct Job {
@@ -90,7 +92,7 @@ impl Jobs {
     pub fn pause(&self, on: bool) {
         for job in self.matching(|k| matches!(k, Kind::Encode(_))) {
             if let Some(c) = job.child.lock().unwrap().as_ref() {
-                system::suspend(c.as_raw_handle() as _, on);
+                system::suspend(c, on);
             }
         }
     }
@@ -121,8 +123,16 @@ fn lines(from: impl Read, mut each: impl FnMut(&str)) {
 
 // Output arrives line by line; returns the exit code and the end of the log.
 fn run(args: &[String], line: impl FnMut(&str), temp: Option<&Path>, job: &Job) -> Result<(i32, String), String> {
-    let mut command = Command::new(files::base().join("HandBrakeCLI.exe"));
-    command.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL);
+    let mut command = Command::new(program());
+    command.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    system::prepare_engine(&mut command);
+    #[cfg(target_os = "linux")]
+    {
+        command.env("TMPDIR", temp.unwrap_or(&files::temp()));
+        if temp.is_some() {
+            system::deny_delete(&mut command);
+        }
+    }
     if let Some(t) = temp {
         command.env("TEMP", t).env("TMP", t);
     }
@@ -225,25 +235,33 @@ pub fn hello(jobs: &Jobs) -> Result<Value, String> {
         "encoders": list.split_whitespace().collect::<Vec<_>>(),
         "cpu": cpu,
         "gpus": gpus,
-        "dir": format!("{}\\", dirs::video_dir().unwrap_or_default().display()),
+        "dir": format!("{}{}", dirs::video_dir().or_else(dirs::home_dir).unwrap_or_default().display(), std::path::MAIN_SEPARATOR),
+        "open": files::to_open(),
     }))
 }
 
 pub fn scan(jobs: &Jobs, path: &str, previews: u32) -> Result<Value, String> {
+    let job = jobs.add_other();
+    let result = scan_with(path, previews, &job);
+    jobs.remove(&job);
+    result
+}
+
+fn scan_with(path: &str, previews: u32, job: &Job) -> Result<Value, String> {
     let name = files::unique();
     let dir = files::temp().join(&name);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     // the engine deletes its previews when it finishes, denying deletion in the folder prevents that
+    #[cfg(windows)]
     system::deny_delete(&dir, true);
-    let job = jobs.add_other();
     let mut titles = Value::Null;
     let args: Vec<String> = ["--json", "--scan", "-t", "0", "--previews", &format!("{previews}:1"), "-i", path].map(String::from).into();
     let result = run(&args, blocks(|n, j| {
         if n == "JSON Title Set" {
             titles = serde_json::from_str(j).unwrap_or_default();
         }
-    }), Some(&dir), &job);
-    jobs.remove(&job);
+    }), Some(&dir), job);
+    #[cfg(windows)]
     system::deny_delete(&dir, false);
     result?;
     if titles["TitleList"].as_array().is_none_or(|l| l.is_empty()) {
@@ -251,7 +269,7 @@ pub fn scan(jobs: &Jobs, path: &str, previews: u32) -> Result<Value, String> {
         return Err("Soubor nejde otevřít jako video".into());
     }
     let pics = std::fs::read_dir(&dir).ok().and_then(|d| d.flatten().find(|e| e.path().is_dir()))
-        .map(|p| format!("https://img.hbm/{name}/{}/0_", p.file_name().to_string_lossy()));
+        .map(|p| format!("{}/{name}/{}/0_", system::IMAGES, p.file_name().to_string_lossy()));
     let size = std::fs::metadata(path).ok().filter(|m| m.is_file()).map_or(0, |m| m.len());
     Ok(json!({ "titles": titles["TitleList"], "main": titles["MainFeature"], "path": path, "size": size, "pics": pics, "count": previews }))
 }
@@ -277,7 +295,19 @@ pub fn sample(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
         files::remove(&file);
         return Err(fail(&log));
     }
-    Ok(json!(format!("https://img.hbm/{name}#t=0.05")))
+    #[cfg(target_os = "linux")]
+    {
+        let r = scan_with(&file.to_string_lossy(), 1, job); // its only preview is from the middle
+        files::remove(&file);
+        if job.stopped() {
+            return Ok(Value::Null);
+        }
+        let r = r?;
+        let (pics, title) = (r["pics"].as_str().ok_or("Náhled se nepovedl")?, &r["titles"][0]["Index"]);
+        return Ok(json!(format!("{pics}{title}_0.jpg")));
+    }
+    #[cfg(windows)]
+    Ok(json!(format!("{}/{name}#t=0.05", system::IMAGES)))
 }
 
 pub fn clip(m: &Value, job: &Arc<Job>) -> Result<Value, String> {

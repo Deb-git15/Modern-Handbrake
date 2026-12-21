@@ -33,6 +33,7 @@ pub fn clean_temp() {
     for d in all.flatten().map(|d| d.path()).filter(|d| d.is_dir()) {
         let pid = d.file_name().and_then(|n| n.to_str()).and_then(|n| n.parse::<u32>().ok());
         if pid.is_none_or(|p| p == std::process::id() || !system::is_running(p)) {
+            #[cfg(windows)]
             unlock(&d);
             remove(&d);
         }
@@ -40,6 +41,7 @@ pub fn clean_temp() {
 }
 
 // a scan denies deletion in its folders and a killed app leaves that rule behind
+#[cfg(windows)]
 fn unlock(root: &Path) {
     for d in std::fs::read_dir(root).into_iter().flatten().flatten().filter(|d| d.path().is_dir()) {
         system::deny_delete(&d.path(), false);
@@ -115,27 +117,32 @@ pub fn log_file(what: &str) -> Result<(), String> {
 }
 
 // ---------- file dialogs ----------
-fn dialog(hwnd: isize) -> rfd::FileDialog {
-    rfd::FileDialog::new().set_parent(&system::Parent(hwnd))
-}
-
 pub fn pick_files(hwnd: isize, videos_name: &str, all_name: &str) -> Value {
-    let picked = dialog(hwnd).add_filter(videos_name, &VIDEO).add_filter(all_name, &["*"]).pick_files();
-    picked.map_or(Value::Null, |p| json!(p.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>()))
+    json!(system::pick_files(hwnd, videos_name, &VIDEO, all_name))
 }
 
 pub fn pick_folder(hwnd: isize, title: &str, start: &str) -> Option<String> {
-    let mut d = dialog(hwnd).set_title(title);
-    if !start.is_empty() && Path::new(start).is_dir() {
-        d = d.set_directory(start);
-    }
-    d.pick_folder().map(|p| p.to_string_lossy().into_owned())
+    system::pick_folder(hwnd, title, start)
 }
 
 pub fn pick_disc(hwnd: isize, title: &str) -> Value {
     let discs = system::discs();
     let path = if discs.len() == 1 { Some(discs[0].clone()) } else { pick_folder(hwnd, title, "") };
     path.map_or(Value::Null, |p| json!([p]))
+}
+
+// files the app was started with, the page asks for them once it is ready
+#[cfg(target_os = "linux")]
+static LATER: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+#[cfg(target_os = "linux")]
+pub fn open_later(paths: Vec<String>) {
+    *LATER.lock().unwrap() = paths;
+}
+pub fn to_open() -> Vec<String> {
+    #[cfg(target_os = "linux")]
+    return std::mem::take(&mut LATER.lock().unwrap());
+    #[cfg(windows)]
+    Vec::new()
 }
 
 pub fn videos(paths: &[String]) -> Vec<String> {

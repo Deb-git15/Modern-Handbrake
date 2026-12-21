@@ -1,0 +1,27 @@
+# Arch Linux package of this checkout: cd linux && makepkg -si
+pkgname=handbrake-modern
+pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' "${startdir:-.}/../Cargo.toml" 2>/dev/null || echo 0)
+pkgrel=1
+pkgdesc='Modern video conversion with the HandBrake engine'
+arch=(x86_64)
+url='https://github.com/Deb-git15/Modern-Handbrake'
+license=(GPL-2.0-only)
+depends=(webkit2gtk-4.1 gtk3 glib2 glibc libgcc hicolor-icon-theme 'handbrake-cli>=1.11')
+optdepends=('libdvdcss: encrypted DVDs' 'nvidia-utils: encoding on NVIDIA cards')
+makedepends=(cargo)
+options=(!debug !lto)
+
+build() {
+  cd "$startdir/.."
+  cargo build --release --locked
+}
+
+check() {
+  cd "$startdir/.."
+  cargo test --release --locked
+}
+
+package() {
+  "$startdir/install.sh" "$startdir/../target/release/handbrake-modern" "$pkgdir"
+  install -Dm644 "$startdir/../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

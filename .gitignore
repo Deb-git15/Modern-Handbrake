@@ -2,3 +2,7 @@ bin/
 obj/
 Aplikace/
 target/
+linux/pkg/
+linux/src/
+*.pkg.tar.zst
+*.deb

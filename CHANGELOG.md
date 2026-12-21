@@ -5,6 +5,28 @@ Newest changes come first.
 
 ---
 
+## 2026-12-21 – Linux: Arch, Debian and CasaOS
+Commit: not committed yet
+
+**What changed**
+- The app runs on Linux as a normal desktop app: menu and dock icon, "Open with" for videos, file dialogs and notifications of the desktop. Windows stays as it was.
+- Packages: `linux/PKGBUILD` for Arch, `linux/build-deb.sh` for Debian 12 and newer, `linux/casaos` shows the app in a browser on servers without a desktop.
+- There is no tray icon on Linux. A window hidden in the background is opened by clicking the app icon, its menu has "Quit completely".
+
+**How**
+- `linux.rs` and `view_linux.rs` have the same functions as `system.rs` and `view.rs`; the WebView2 code moved from `main.rs` to `view.rs`. The page runs in WebKitGTK.
+- Arch uses its own `handbrake-cli`. The Debian package has HandBrakeCLI 1.11.2 built from the official source, because Debian's is older and there is no official Linux build.
+- The engine deletes its previews when it ends; on Linux, Landlock takes away its right to delete.
+- The frames for comparing filters are pictures made by the engine on Linux, because WebKit showed paused videos unreliably.
+
+**Result**
+- On CachyOS: all six offered codecs including NVENC in two containers each, with the window hidden; three videos at once, pause, stop, existing names, choosing a file, killing the app while encoding. Also started under Wayland (GNOME's compositor).
+- The package installs, starts, encodes and uninstalls on clean Debian 12 and 13. The CasaOS version was run from the unpacked image without Docker.
+- The Windows code passes the compiler check, but was not run on Windows after the split.
+- Not checked: Docker and CasaOS themselves, dragging files into the window, real discs, AMD and Intel encoding (not in the Linux engines used here).
+
+---
+
 ## 2026-12-20 – Version 0.4
 Commit: 00a9fb9
 

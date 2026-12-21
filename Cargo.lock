@@ -808,6 +808,8 @@ name = "handbrake-modern"
 version = "0.4.0"
 dependencies = [
  "dirs",
+ "gtk",
+ "libc",
  "raw-window-handle",
  "rfd",
  "serde_json",

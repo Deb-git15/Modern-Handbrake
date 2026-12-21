@@ -1,41 +1,46 @@
-// The window shows app.html and runs HandBrakeCLI.exe at its request. Codec settings are put together in app.html.
-// Linux is planned: decisions and texts belong in app.html, here is only what the system has to do (window, file dialogs, tray icon, notifications).
+// The window shows app.html and runs HandBrakeCLI at its request. Codec settings are put together in app.html.
+// Decisions and texts belong in app.html, here is only what the system has to do (window, file dialogs, tray icon, notifications).
+// Windows: system.rs and view.rs. Linux: linux.rs and view_linux.rs, with the same functions.
 #![windows_subsystem = "windows"]
 
 mod engine;
 mod files;
+#[cfg_attr(target_os = "linux", path = "linux.rs")]
 mod system;
+#[cfg_attr(target_os = "linux", path = "view_linux.rs")]
+mod view;
 
 use engine::{Job, Jobs};
 use serde_json::{json, Value};
 use std::{path::Path, sync::{atomic::Ordering, Arc, Mutex, OnceLock}, time::Duration};
 use tao::{
-    dpi::{LogicalSize, PhysicalPosition},
+    dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
-    platform::windows::{IconExtWindows, WindowExtWindows},
-    window::{Icon, Window, WindowBuilder},
+    window::{Window, WindowBuilder},
 };
-use webview2_com::{take_pwstr, ExecuteScriptCompletedHandler, Microsoft::Web::WebView2::Win32::*, NewWindowRequestedEventHandler, WebMessageReceivedEventHandler};
-use windows_core::{Interface, HSTRING, PWSTR};
-use wry::{WebContext, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
-
-const PAGE: &str = "https://app.hbm/";
+use view::View;
 
 pub enum Ev {
     Message(Value, Vec<String>), // from the page, with the paths of dropped files
     Post(String),                // to the page
     Reveal,
     Quit,
+    #[cfg(windows)]
     Activated,
+    #[cfg(windows)]
     Tray(u32),
+    #[cfg(windows)]
     Menu(u32),
+    #[cfg(target_os = "linux")]
+    Launch(Vec<String>), // started again: files to open or --quit
     CloseAnswer(u64, String),
 }
 
 static JOBS: OnceLock<Arc<Jobs>> = OnceLock::new();
 
 // Windows is shutting down and may end the process as soon as this returns, so it cannot wait for the event loop.
+#[cfg(windows)]
 pub fn session_end() {
     if let Some(jobs) = JOBS.get() {
         files::log("Konec, vypínání Windows");
@@ -53,25 +58,38 @@ pub fn send(e: Ev) {
 
 struct App {
     window: Window,
-    core: ICoreWebView2,
-    webview: wry::WebView,
+    view: View,
     jobs: Arc<Jobs>,
     en: bool,
     told: bool,
     quitting: bool,
+    closed: bool,
     asked: u64, // the number of the pending "may I close?" question, 0 = none
     asks: u64,
 }
 
 fn main() {
     // a second launch only shows the window already running, even when hidden in the background
+    #[cfg(windows)]
     if !system::first_instance(|| send(Ev::Reveal)) {
         return;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let args = system::launch_args();
+        if !system::first_instance(&args) || args.iter().any(|a| a == "--quit") {
+            return;
+        }
+        files::open_later(files::videos(&args));
+        system::prepare();
     }
     std::panic::set_hook(Box::new(|p| files::log(&format!("PÁD {p}"))));
     if let Err(e) = run() {
         files::log(&format!("CHYBA start: {e}"));
+        #[cfg(windows)]
         system::message(0, &e.to_string(), false);
+        #[cfg(target_os = "linux")]
+        system::start_failed(&e.to_string());
     }
 }
 
@@ -82,36 +100,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let events = EventLoopBuilder::<Ev>::with_user_event().build();
     let _ = PROXY.set(Mutex::new(events.create_proxy()));
-    let icon = Icon::from_resource(1, None).ok();
-    let window = WindowBuilder::new()
+    let window = view::window(&events, WindowBuilder::new()
         .with_title("HandBrake Modern")
         .with_inner_size(LogicalSize::new(1280.0, 800.0))
         .with_min_inner_size(LogicalSize::new(420.0, 480.0))
-        .with_window_icon(icon)
-        .with_visible(false)
-        .build(&events)?;
+        .with_visible(false))?;
+    #[cfg(windows)] // on Linux the desktop places the window
     if let Some(m) = window.current_monitor() {
         let (screen, size, at) = (m.size(), window.outer_size(), m.position());
-        window.set_outer_position(PhysicalPosition::new(
+        window.set_outer_position(tao::dpi::PhysicalPosition::new(
             at.x + (screen.width as i32 - size.width as i32) / 2,
             at.y + (screen.height as i32 - size.height as i32).max(0) / 2,
         ));
     }
-    system::watch(window.hwnd() as _);
-
-    // the same data folder and the same address as before, so settings and learned estimates stay
-    let mut context = WebContext::new(Some(files::app_data()));
-    let webview = WebViewBuilder::new_with_web_context(&mut context)
-        .with_browser_accelerator_keys(false) // F5 would wipe the queue
-        .with_hotkeys_zoom(true) // Ctrl + wheel enlarges the page
-        .with_navigation_handler(|url| url.starts_with(PAGE) || url == "about:blank")
-        .build(&window)?;
-    let core = unsafe { webview.controller().CoreWebView2()? };
-    unsafe { setup(&core)? };
+    let view = View::new(&window)?;
     window.set_visible(true);
-    let _ = webview.focus();
+    view.focus();
 
-    let mut app = App { window, core, webview, jobs: JOBS.get_or_init(Arc::default).clone(), en: false, told: false, quitting: false, asked: 0, asks: 0 };
+    let mut app = App { window, view, jobs: JOBS.get_or_init(Arc::default).clone(), en: false, told: false, quitting: false, closed: false, asked: 0, asks: 0 };
 
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
@@ -121,68 +127,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             _ => {}
         }
         if app.quitting {
-            app.shut_down();
+            if !app.closed {
+                app.closed = true; // more events may still come on Linux
+                app.shut_down();
+            }
             *flow = ControlFlow::Exit;
         }
     })
-}
-
-unsafe fn setup(core: &ICoreWebView2) -> Result<(), Box<dyn std::error::Error>> {
-    let folders: ICoreWebView2_3 = core.cast()?;
-    folders.SetVirtualHostNameToFolderMapping(
-        &HSTRING::from("app.hbm"), &HSTRING::from(files::base().as_os_str()), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY)?;
-    folders.SetVirtualHostNameToFolderMapping(
-        &HSTRING::from("img.hbm"), &HSTRING::from(files::temp().as_os_str()), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS)?;
-    let settings = core.Settings()?;
-    settings.SetAreDefaultContextMenusEnabled(false)?;
-    settings.SetIsStatusBarEnabled(false)?;
-
-    let mut token = 0;
-    core.add_NewWindowRequested(
-        &NewWindowRequestedEventHandler::create(Box::new(|_, args| {
-            if let Some(a) = args {
-                a.SetHandled(true)?;
-                let mut uri = PWSTR::null();
-                a.Uri(&mut uri)?;
-                let uri = take_pwstr(uri);
-                if uri.starts_with("https://") {
-                    system::open(&uri);
-                }
-            }
-            Ok(())
-        })),
-        &mut token,
-    )?;
-    core.add_WebMessageReceived(
-        &WebMessageReceivedEventHandler::create(Box::new(|_, args| {
-            let Some(a) = args else { return Ok(()) };
-            let mut raw = PWSTR::null();
-            a.WebMessageAsJson(&mut raw)?;
-            let Ok(m) = serde_json::from_str::<Value>(&take_pwstr(raw)) else { return Ok(()) };
-            if m["cmd"].is_string() {
-                let dropped = dropped(&a).unwrap_or_default();
-                send(Ev::Message(m, dropped));
-            }
-            Ok(())
-        })),
-        &mut token,
-    )?;
-    core.Navigate(&HSTRING::from(format!("{PAGE}app.html")))?;
-    Ok(())
-}
-
-unsafe fn dropped(a: &ICoreWebView2WebMessageReceivedEventArgs) -> windows_core::Result<Vec<String>> {
-    let objects = a.cast::<ICoreWebView2WebMessageReceivedEventArgs2>()?.AdditionalObjects()?;
-    let mut count = 0;
-    objects.Count(&mut count)?;
-    let mut out = Vec::new();
-    for i in 0..count {
-        let file: ICoreWebView2File = objects.GetValueAtIndex(i)?.cast()?;
-        let mut path = PWSTR::null();
-        file.Path(&mut path)?;
-        out.push(take_pwstr(path));
-    }
-    Ok(out)
 }
 
 impl App {
@@ -191,28 +142,41 @@ impl App {
     }
 
     fn post(&self, text: &str) {
-        let _ = unsafe { self.core.PostWebMessageAsJson(&HSTRING::from(text)) };
+        self.view.post(text);
     }
 
     fn on(&mut self, e: Ev) {
-        let hwnd = self.window.hwnd() as isize;
+        #[cfg(windows)]
+        let hwnd = view::handle(&self.window);
         match e {
             Ev::Message(m, dropped) => self.command(m, dropped),
             Ev::Post(text) => self.post(&text),
             Ev::Reveal => self.reveal(),
             Ev::Quit => self.quitting = true,
+            #[cfg(target_os = "linux")]
+            Ev::Launch(args) if args.iter().any(|a| a == "--quit") => self.ask_page(true),
+            #[cfg(target_os = "linux")]
+            Ev::Launch(args) => {
+                self.reveal();
+                self.post(&json!({ "open": files::videos(&args) }).to_string());
+            }
+            #[cfg(windows)]
             Ev::Activated => {
                 system::tray_remove(hwnd);
-                let _ = self.webview.focus();
+                self.view.focus();
             }
+            #[cfg(windows)]
             Ev::Tray(event) => match event {
                 system::CLICK | system::BALLOON_CLICK => self.reveal(),
                 system::BALLOON_END if self.window.is_visible() => system::tray_remove(hwnd),
                 system::RIGHT_CLICK => system::tray_menu(hwnd, [self.t("Otevřít", "Open"), self.t("Ukončit", "Quit")]),
                 _ => {}
             },
+            #[cfg(windows)]
             Ev::Menu(1) => self.reveal(),
+            #[cfg(windows)]
             Ev::Menu(2) => self.ask_page(true),
+            #[cfg(windows)]
             Ev::Menu(_) => {}
             Ev::CloseAnswer(n, answer) => {
                 if n == self.asked {
@@ -229,14 +193,7 @@ impl App {
         self.asks += 1;
         let n = self.asks;
         self.asked = n;
-        let done = ExecuteScriptCompletedHandler::create(Box::new(move |_, answer| {
-            send(Ev::CloseAnswer(n, answer));
-            Ok(())
-        }));
-        let script = HSTRING::from(format!("closeAsked({force})"));
-        if unsafe { self.core.ExecuteScript(&script, &done) }.is_err() {
-            send(Ev::CloseAnswer(n, String::new()));
-        }
+        self.view.ask(&format!("closeAsked({force})"), n);
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_secs(3));
             send(Ev::CloseAnswer(n, String::new()));
@@ -250,7 +207,7 @@ impl App {
             "\"quit\"" => self.quitting = true,
             _ if self.jobs.encoding() == 0 => self.quitting = true,
             _ => {
-                let hwnd = self.window.hwnd() as isize;
+                let hwnd = view::handle(&self.window);
                 let question = self.t("Video se ještě kóduje. Opravdu zavřít? Rozdělaný soubor se smaže.", "A video is still encoding. Close anyway? The unfinished file will be deleted.").to_string();
                 std::thread::spawn(move || {
                     if system::message(hwnd, &question, true) {
@@ -262,27 +219,27 @@ impl App {
     }
 
     fn background(&mut self) {
-        let hwnd = self.window.hwnd() as isize;
+        let hwnd = view::handle(&self.window);
         self.window.set_visible(false);
         system::tray_add(hwnd);
         if !self.told {
             self.told = true;
             system::balloon(hwnd,
                 self.t("HandBrake Modern běží dál na pozadí", "HandBrake Modern is still running"),
-                self.t("Otevřeš ho ikonou vedle hodin, pravým tlačítkem ho ukončíš.", "Open it from the icon next to the clock, right-click to quit."));
+                self.t(system::HIDDEN[0], system::HIDDEN[1]));
         }
     }
 
     fn reveal(&mut self) {
         self.window.set_visible(true);
-        system::restore(self.window.hwnd() as isize);
+        system::restore(view::handle(&self.window));
         self.window.set_focus();
-        let _ = self.webview.focus();
-        system::tray_remove(self.window.hwnd() as isize);
+        self.view.focus();
+        system::tray_remove(view::handle(&self.window));
     }
 
     fn shut_down(&mut self) {
-        system::tray_remove(self.window.hwnd() as isize);
+        system::tray_remove(view::handle(&self.window));
         let n = self.jobs.encoding();
         files::log(&if n > 0 { format!("Konec, nedokončená kódování: {n}") } else { "Konec".into() });
         self.jobs.kill_all();
@@ -293,7 +250,7 @@ impl App {
     fn command(&mut self, m: Value, dropped: Vec<String>) {
         let id = m["id"].clone();
         let cmd = m["cmd"].as_str().unwrap_or_default().to_string();
-        let hwnd = self.window.hwnd() as isize;
+        let hwnd = view::handle(&self.window);
         let en = self.en;
         // quick things answer here, everything that can take long gets its own thread
         let quick: Option<Result<Value, String>> = match cmd.as_str() {
@@ -319,6 +276,11 @@ impl App {
                     system::tray_add(hwnd);
                     system::balloon(hwnd, m["title"].as_str().unwrap_or_default(), m["text"].as_str().unwrap_or_default());
                 }
+                Some(Ok(Value::Null))
+            }
+            #[cfg(target_os = "linux")]
+            "zoom" => {
+                self.view.zoom(m["to"].as_f64().unwrap_or(1.0));
                 Some(Ok(Value::Null))
             }
             "show" => {

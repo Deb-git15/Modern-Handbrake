@@ -1,6 +1,6 @@
 # HandBrake Modern
 
-Modern video conversion for Windows, built for speed. AV1, H.265, VP9 and HDR, encoding on your graphics card, and a queue that works on several videos at once. Free, in English and Czech.
+Modern video conversion for Windows and Linux, built for speed. AV1, H.265, VP9 and HDR, encoding on your graphics card, and a queue that works on several videos at once. Free, in English and Czech.
 
 **[Website](https://deb-git15.github.io/Modern-Handbrake/) · [Download](https://github.com/Deb-git15/Modern-Handbrake/releases/latest)**
 
@@ -26,7 +26,7 @@ Modern video conversion for Windows, built for speed. AV1, H.265, VP9 and HDR, e
 
 - settings in plain words, or technical values in professional mode
 
-Mac, Linux, DVD and Blu-ray are better served by the original for now.
+Mac, DVD and Blu-ray are better served by the original for now.
 
 ## Install
 
@@ -36,9 +36,19 @@ It needs Windows 10 or 11 with the Microsoft Edge WebView2 Runtime, which Window
 
 If something goes wrong, the log helps: gear icon → Log. It stays on your computer.
 
+### Linux
+
+There are no ready packages in Releases yet, build one from this repository:
+
+- **Arch Linux:** `cd linux && makepkg -si`. The engine comes from the `handbrake-cli` package.
+- **Debian 12 and newer:** run `linux/build-deb.sh` on Debian 12 (it lists what it needs) and install `bin/dist/handbrake-modern_*_amd64.deb` with `apt`. It contains the engine.
+- **CasaOS and other servers without a desktop:** copy the folder `linux/casaos` with the `.deb` in it to the server and run `docker compose up -d --build` there. The app opens in a browser on port 5800 and works with the videos in `/DATA/Media`. Set `VNC_PASSWORD` in `docker-compose.yml` unless you trust everyone in the network, and do not open the port to the internet.
+
+On a desktop the app is then in the menu and can be pinned to the dock. When it runs in the background, click its icon to open it; right-click → Quit completely ends it.
+
 ## Build
 
-Needs Rust and the Visual Studio C++ Build Tools. The engine is downloaded automatically and its checksum verified.
+On Windows it needs Rust and the Visual Studio C++ Build Tools. The engine is downloaded automatically and its checksum verified.
 
     ./build.ps1
 
@@ -46,7 +56,8 @@ The result is in the `Aplikace` folder.
 
 - `app.html` – interface and settings, builds the engine arguments
 - `en.js` – English texts, keyed by the Czech wording in `app.html`
-- `src/` – window, file dialogs, tray icon and running the engine
+- `src/` – window, file dialogs, tray icon and running the engine; `system.rs` and `view.rs` are for Windows, `linux.rs` and `view_linux.rs` for Linux
+- `linux/` – packages for Arch and Debian
 - `Cargo.toml`, `build.ps1` – build and engine version (`$engine`, `$sha`)
 
 ## Licence

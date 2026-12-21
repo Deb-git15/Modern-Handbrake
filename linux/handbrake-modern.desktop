@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=HandBrake Modern
+GenericName=Video converter
+GenericName[cs]=Převod videí
+Comment=Convert videos to AV1, H.265, VP9 and more
+Comment[cs]=Převod videí do AV1, H.265, VP9 a dalších
+Exec=handbrake-modern %F
+Icon=handbrake-modern
+StartupWMClass=handbrake-modern
+StartupNotify=true
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;convert;encode;transcode;handbrake;převod;
+MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/vnd.avi;video/mp2t;video/mpeg;video/x-ms-wmv;video/x-flv;video/ogg;video/3gpp;application/mxf;
+Actions=quit;
+
+[Desktop Action quit]
+Name=Quit completely
+Name[cs]=Úplně ukončit
+Exec=handbrake-modern --quit

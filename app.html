@@ -204,8 +204,8 @@ input[type=range]:disabled{opacity:.4}
 .chapters i{position:absolute;top:2px;width:1px;height:8px;background:var(--faint)}
 .scrub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .compare{position:relative;aspect-ratio:16/9;border-radius:var(--r-ctl);overflow:hidden;background:#0E1319;max-width:640px}
-.compare video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0E1319}
-.compare video[hidden],.compare.busy :is(.line,.lab,input){display:none}
+.compare :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0E1319}
+.compare :is(video,img)[hidden],.compare.busy :is(.line,.lab,input){display:none}
 .compare .busy-t{display:none;color:#fff;height:100%;place-items:center}
 .compare.busy .busy-t{display:grid}
 .compare .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--c))}
@@ -514,8 +514,8 @@ function applyLang(){
 /* ---------- data ---------- */
 let SOURCES=[]; // open videos, filled by openPaths()
 
-/* ---------- connection to the window (App.cs) ---------- */
-const host=window.chrome?.webview,waiting={};
+/* ---------- connection to the window (src/view.rs) ---------- */
+const host=window.chrome?.webview,waiting={},LINUX=!!host?.linux,SEP=LINUX?'/':'\\';
 const api=(cmd,o={},files)=>new Promise((ok,no)=>{
   if(!host){no(Error('Stránku otevírá aplikace HandBrake Modern'));return}
   const id=++api.n,m={id,cmd,...o};waiting[id]=[ok,no];
@@ -526,6 +526,7 @@ addEventListener('error',e=>log(`CHYBA stránky: ${e.message} (řádek ${e.linen
 addEventListener('unhandledrejection',e=>log('CHYBA stránky: '+(e.reason?.stack||e.reason)));
 host?.addEventListener('message',({data:m})=>{
   if(m.progress){onProgress(m.run,m.progress);return}
+  if(m.open){openPaths(m.open);return} // from the file manager or dropped (Linux)
   const [ok,no]=waiting[m.id];delete waiting[m.id];m.error?no(Error(m.error)):ok(m.data)});
 
 const VNAME={h264:'H.264',hevc:'H.265',av1:'AV1',libdav1d:'AV1',vp9:'VP9',vp8:'VP8',mpeg2video:'MPEG-2',mpeg1video:'MPEG-1',mpeg4:'MPEG-4',vc1:'VC-1',prores:'ProRes',theora:'Theora',ffv1:'FFV1',mjpeg:'MJPEG',wmv3:'WMV'};
@@ -922,12 +923,13 @@ function cmpArgs(id){
   const s=src(),base=['-e','x264','--encoder-preset','ultrafast','-q','10','-a','none','-s','none','--crop','0:0:0:0','--non-anamorphic','--previews','1:0','--start-at','pts:'+Math.round(Math.max(0,Math.min(S.scrubT,s.dur-1))*9e4),'--stop-at','pts:9000'];
   return [base,[...base,...f]].map(args=>({args,key:[s.path,s.title,...args].join(' ')}));
 }
+const FRAME=LINUX?'img':'video'; // on Linux the engine makes a picture of the frame, WebKit would show a paused video unreliably
 async function loadCmp(){
   const run=++loadCmp.n,two=$('#view .compare')&&cmpArgs(S.sel.filters),s=src();if(!two)return;
   try{await Promise.all(two.filter(x=>!CMP[x.key]).map(async({args,key},i)=>{CMP[key]=await api('sample',{path:s.path,title:s.title,args,first:!i})}))}
   catch(e){if(run===loadCmp.n&&$('#view .compare'))$('#view .busy-t').textContent='Náhled se nepovedl';return}
   const el=$('#view .compare');if(run!==loadCmp.n||!el)return;
-  el.querySelectorAll('video').forEach((im,i)=>{im.src=CMP[two[i].key];im.hidden=false});
+  el.querySelectorAll(FRAME).forEach((im,i)=>{im.src=CMP[two[i].key];im.hidden=false});
   el.classList.remove('busy');
 }
 loadCmp.n=0;
@@ -1001,9 +1003,9 @@ const setDir=d=>{S.dir=UI.dir=d;saveUI()};
 function setPath(v){ // the extension and codec are added automatically, so they are removed from a typed path
   const i=Math.max(v.lastIndexOf('/'),v.lastIndexOf('\\'))+1;let n=v.slice(i).trim().replace(/\.(mp4|mkv|webm)$/i,'');
   if(suffix()&&n.endsWith(suffix()))n=n.slice(0,-suffix().length);
-  if(i&&/^([a-z]:|\\\\)/i.test(v))setDir(v.slice(0,i));S.names2[S.src]=n.replace(/[<>:"|?*]/g,'')}
+  if(i&&(LINUX?/^\//:/^([a-z]:|\\\\)/i).test(v))setDir(v.slice(0,i));S.names2[S.src]=n.replace(/[<>:"|?*]/g,'')}
 async function pickDir(){
-  const d=await api('dir',{dir:S.dir});if(d){setDir(d.replace(/\\$/,'')+'\\');render()} // closing the dialog without a choice changes nothing
+  const d=await api('dir',{dir:S.dir});if(d){setDir(d.replace(/[\\/]$/,'')+SEP);render()} // closing the dialog without a choice changes nothing
 }
 function viewBasic(){
   const s=src();
@@ -1034,7 +1036,7 @@ function viewBasic(){
         <label class="check ${!s.chapters.length?'dis':''}"><input type="checkbox" data-chk="chap" ${S.chap&&s.chapters.length?'checked':''} ${!s.chapters.length?'disabled':''}><div><b>Zachovat kapitoly${I('Zachovat kapitoly')}</b></div></label>
         <div class="block" style="margin-top:14px"><label for="outpath">Uložit jako</label>
           <div class="field"><input class="input" id="outpath" style="flex:1" value="${esc(S.dir+outName())}"><button class="tb ico" id="btnDir" aria-label="Vybrat složku" title="Vybrat složku"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 4.5V12a1 1 0 001 1h10a1 1 0 001-1V6a1 1 0 00-1-1H8L6.5 3H3a1 1 0 00-1 1.5z"/></svg></button></div>
-          <label class="check" style="margin-top:6px"><input type="checkbox" data-named ${UI.named?'checked':''}><div><b>Kodek v názvu${I('Přidá na konec názvu kodek a kvalitu, třeba video_AV1-35.mp4. Lomítko Windows v názvu nedovolí, proto je tam pomlčka.')}</b></div></label></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" data-named ${UI.named?'checked':''}><div><b>Kodek v názvu${I('Přidá na konec názvu kodek a kvalitu, třeba video_AV1-35.mp4. Lomítko v názvu být nemůže, proto je tam pomlčka.')}</b></div></label></div>
       </div></section>
   </div>
   <section class="panel preview">
@@ -1107,7 +1109,7 @@ function viewFilters(){
   const rows=simple(FILTERS.map(f=>({id:f.id,pro:S.f[f.id].model==='off'&&['detect','detelecine','chroma','color'].includes(f.id),tip:f.help,label:f.label,value:filterSummary(f),off:S.f[f.id].model==='off'&&!(f.id==='rotate'&&S.f.rotate.tune)})),'filters');
   const f=FILTERS.find(x=>x.id===S.sel.filters),st=S.f[f.id],s=src(),pair=cmpArgs(f.id);
   const tunes=f.tunes&&f.tunes[st.model];
-  const pic=(k,alt)=>`<video muted preload="auto" ${CMP[k]?`src="${CMP[k]}"`:'hidden'} aria-label="${alt}"></video>`;
+  const pic=(k,alt)=>`<${FRAME} muted preload="auto" ${CMP[k]?`src="${CMP[k]}"`:'hidden'} aria-label="${alt}">${LINUX?'':'</video>'}`;
   const cmp=pair?`<div class="compare ${pair.every(x=>CMP[x.key])?'':'busy'}" style="margin-top:20px;--c:${S.cmp}%">${pic(pair[0].key,'Snímek před filtrem')}<div class="after">${pic(pair[1].key,'Snímek po filtru')}</div><span class="busy-t">Připravuji náhled…</span><input type="range" id="cmp" min="0" max="100" value="${S.cmp}" aria-label="Porovnání před a po"><div class="line"></div><span class="lab" style="left:10px">Před</span><span class="lab" style="right:10px">Po</span></div>`:'';
   const det=`<h2>${f.label}</h2>
   <div class="block"><span class="lbl">${f.id==='denoise'?'Model':'Režim'}</span><div class="tiles">${f.models.map(([v,l,n])=>`<button class="tile" data-filt="model" data-val="${v}" aria-pressed="${st.model===v}" ${v.startsWith('bt')&&srcHDR()?'disabled':''}><b>${modelName(l,n)}${tileX('f:'+f.id+':'+v).i}</b>${n&&modelName(l,n)===l?`<span>${n}</span>`:''}${tileX('f:'+f.id+':'+v).l}</button>`).join('')}</div></div>
@@ -1622,7 +1624,7 @@ $('#btnSet').onclick=ev=>{ev.stopPropagation();
     +Object.keys(SHOW).map(k=>`<label class="check"><input type="checkbox" data-show="${k}" ${UI.hide[k]?'':'checked'}><div><b>${SHOW[k]}</b></div></label>`).join('')
     +`<hr><div class="ph">Kódování${I('Fronta bývá hotová o 10 až 20 % dřív. Počítač má při tom víc práce a zabere to víc paměti, takže když se seká, vypni to. V profesionálním režimu jde nastavit i 3 nebo 4: na notebooku s 8 jádry už to nic nepřidalo, pomoct může silnější procesor. Každé video ve Full HD si vezme asi 1,2 GB paměti. Týká se jen videí v H.265 (x265) se stálou kvalitou do Full HD, ostatní jdou vždy po jednom.')}</div><div class="many"><label class="check"><input type="checkbox" data-pair ${UI.pair===false?'':'checked'}><div><b><span class="lay">Dvě videa</span><span class="pro">Videí</span> najednou</b></div></label>${seg('many',[2,3,4],UI.many||2)}</div>`
     +optBox('note','Oznámení po dokončení',UI.note!==false)
-    +`<hr><div class="ph">Po kliknutí na křížek${I('Na pozadí znamená, že okno zmizí, ale kódování a fronta jedou dál. Aplikaci najdeš jako ikonu vedle hodin: kliknutím ji otevřeš, pravým tlačítkem úplně ukončíš. Varování se ukáže, jen když se něco kóduje nebo čeká ve frontě.')}</div>`
+    +`<hr><div class="ph">Po kliknutí na křížek${I(LINUX?'Na pozadí znamená, že okno zmizí, ale kódování a fronta jedou dál. Znovu ji otevřeš kliknutím na ikonu aplikace, pravým tlačítkem na ikoně ji úplně ukončíš. Varování se ukáže, jen když se něco kóduje nebo čeká ve frontě.':'Na pozadí znamená, že okno zmizí, ale kódování a fronta jedou dál. Aplikaci najdeš jako ikonu vedle hodin: kliknutím ji otevřeš, pravým tlačítkem úplně ukončíš. Varování se ukáže, jen když se něco kóduje nebo čeká ve frontě.')}</div>`
     +optBox('bg','Nechat běžet na pozadí',!!UI.bg)+optBox('warn','Varovat před zavřením',UI.warn!==false)
     +`<hr><div class="ph">Log${I('Záznam o tom, co aplikace dělala, jaké chyby nastaly, a základní údaje o otevřených videích. Hodí se, když něco nefunguje. Zůstává jen v tomhle počítači, nikam se neposílá.')}</div><div class="logs"><button class="tb" data-log="open">Otevřít</button><button class="tb" data-log="find">Najít</button><button class="tb" data-log="delete">Smazat</button></div>`
     +`<hr><div class="ph">Měnit velikost${I('Na okraji zapnuté části se objeví úchyt. Táhni za něj, dvojklik vrátí výchozí velikost. Po vypnutí velikost zůstane, jak je.')}</div>`
@@ -1737,7 +1739,7 @@ document.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransf
 
 applyLang();render();
 if(askLang&&host)$('#first').showModal();
-api('hello').then(r=>{PC=r;S.dir=UI.dir||r.dir;if(src())render()}).catch(e=>toast(e.message,6e4));
+api('hello').then(r=>{PC=r;S.dir=UI.dir||r.dir;if(src())render();openPaths(r.open)}).catch(e=>toast(e.message,6e4));
 </script>
 </body>
 </html>

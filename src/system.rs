@@ -1,4 +1,4 @@
-// Everything that talks to Windows directly.
+// Everything that talks to Windows directly. Its counterpart is linux.rs.
 use crate::{send, Ev};
 use std::{cmp::Ordering, path::Path, ptr::{null, null_mut}};
 use windows_sys::Win32::{
@@ -10,6 +10,9 @@ use windows_sys::Win32::{
     System::{Power::*, SystemInformation::GetLocalTime, Threading::*},
     UI::{Shell::*, WindowsAndMessaging::*},
 };
+
+pub const IMAGES: &str = "https://img.hbm"; // the address of files::temp() for the page
+pub const HIDDEN: [&str; 2] = ["Otevřeš ho ikonou vedle hodin, pravým tlačítkem ho ukončíš.", "Open it from the icon next to the clock, right-click to quit."];
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
@@ -65,8 +68,30 @@ pub fn is_active() -> bool {
     }
 }
 
+// ---------- file dialogs ----------
+fn dialog(hwnd: isize) -> rfd::FileDialog {
+    rfd::FileDialog::new().set_parent(&Parent(hwnd))
+}
+
+fn text(p: std::path::PathBuf) -> String {
+    p.to_string_lossy().into_owned()
+}
+
+pub fn pick_files(hwnd: isize, videos_name: &str, extensions: &[&str], all_name: &str) -> Option<Vec<String>> {
+    let picked = dialog(hwnd).add_filter(videos_name, extensions).add_filter(all_name, &["*"]).pick_files()?;
+    Some(picked.into_iter().map(text).collect())
+}
+
+pub fn pick_folder(hwnd: isize, title: &str, start: &str) -> Option<String> {
+    let mut d = dialog(hwnd).set_title(title);
+    if !start.is_empty() && Path::new(start).is_dir() {
+        d = d.set_directory(start);
+    }
+    d.pick_folder().map(text)
+}
+
 // lets the dialogs know their owner window
-pub struct Parent(pub isize);
+struct Parent(pub isize);
 impl raw_window_handle::HasWindowHandle for Parent {
     fn window_handle(&self) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
         let h = raw_window_handle::Win32WindowHandle::new(std::num::NonZeroIsize::new(self.0).ok_or(raw_window_handle::HandleError::Unavailable)?);
@@ -193,7 +218,14 @@ pub fn tray_menu(hwnd: isize, items: [&str; 2]) {
 }
 
 // ---------- processes, power, time ----------
-pub fn suspend(process: HANDLE, on: bool) {
+pub fn prepare_engine(command: &mut std::process::Command) {
+    use std::os::windows::process::CommandExt;
+    command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS); // so the computer stays usable while encoding
+}
+
+pub fn suspend(child: &std::process::Child, on: bool) {
+    use std::os::windows::io::AsRawHandle;
+    let process = child.as_raw_handle() as HANDLE;
     #[link(name = "ntdll")]
     extern "system" {
         fn NtSuspendProcess(process: HANDLE) -> i32;
