@@ -6,7 +6,7 @@ Newest changes come first.
 ---
 
 ## 2026-12-21 – Linux: Arch, Debian and CasaOS
-Commit: not committed yet
+Commit: dd7d1c9
 
 **What changed**
 - The app runs on Linux as a normal desktop app: menu and dock icon, "Open with" for videos, file dialogs and notifications of the desktop. Windows stays as it was.
