@@ -24,7 +24,7 @@
 <div class="hero w">
   <h1>Modern video conversion, built for speed</h1>
   <p>HandBrake Modern is a free app for Windows and Linux with today’s codecs, graphics card encoding and a queue that works on several videos at once.</p>
-  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download</a><span>Windows 10 and 11, Arch Linux, Debian 12 and 13. Free, open source, in English and Czech.</span></div>
+  <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download</a><span>Windows 10 and 11, Arch Linux, <a href="https://github.com/Deb-git15/Modern-Handbrake/releases/tag/v0.4">Debian 12 and 13</a>. Free, open source, in English and Czech.</span></div>
   <img class="shot" src="dark-en.webp" width="1600" height="1000" fetchpriority="high" alt="HandBrake Modern converting a video: file details on the left, a preview on the right and a film strip showing progress at the bottom">
 </div>
 </div>
@@ -105,7 +105,7 @@
       <tr><th scope="row">Linux</th><td>Arch and Debian, new</td><td>Yes</td></tr>
       <tr><th scope="row">Mac</th><td>Not yet</td><td>Yes</td></tr>
       <tr><th scope="row">DVD and Blu-ray</th><td>Not tested yet</td><td>Yes</td></tr>
-      <tr><th scope="row">Maturity</th><td>New, version 0.4</td><td>Over twenty years of use</td></tr>
+      <tr><th scope="row">Maturity</th><td>New, version 0.4.1</td><td>Over twenty years of use</td></tr>
     </tbody>
   </table>
   <p class="small">If the last three rows matter to you, get the <a href="https://handbrake.fr">original HandBrake</a>.</p>
@@ -123,7 +123,7 @@
 <div class="get">
   <h2>Try it on one video</h2>
   <p>On Windows, download the installer, or the portable ZIP that runs without installing. It needs the Microsoft Edge WebView2 Runtime, which Windows 11 and up-to-date Windows 10 already have.</p>
-  <p>On Linux, download the package for Arch or Debian. <a href="#linux">How to install it</a></p>
+  <p>On Arch Linux, download the package. For Debian there is <a href="https://github.com/Deb-git15/Modern-Handbrake/releases/tag/v0.4">version 0.4</a>. <a href="#linux">How to install it</a></p>
   <div class="act"><a class="btn" href="https://github.com/Deb-git15/Modern-Handbrake/releases/latest">Download</a><span>Up to 30 MB</span></div>
 </div>
 
@@ -132,7 +132,7 @@
   <div>
   <details><summary><h3>How do I make a video file smaller?</h3></summary><p>Open the video and keep the H.265 codec. On the Video tab, open Quality and move the slider towards Smaller file. Choosing a lower resolution, such as 1080p instead of 4K, helps a lot too.</p></details>
   <details><summary><h3>How do I convert MKV to MP4?</h3></summary><p>Open the MKV file, choose MP4 on the Basic tab and click Start. If it has to play on an older TV, pick H.264 on the Video tab.</p></details>
-  <details id="linux" open><summary><h3>How do I install it on Linux?</h3></summary><p>Download the package and open a terminal in its folder. On Arch Linux run <code>sudo pacman -U ./handbrake-modern-*.pkg.tar.zst</code>, on Debian 12 or 13 run <code>sudo apt install ./handbrake-modern_*_amd64.deb</code>. The app then appears in the menu and can be pinned to the dock. AMD and Intel graphics card encoding is not available on Linux yet.</p></details>
+  <details id="linux" open><summary><h3>How do I install it on Linux?</h3></summary><p>Download the package and open a terminal in its folder. On Arch Linux run <code>sudo pacman -U ./handbrake-modern-*.pkg.tar.zst</code>, on Debian 12 or 13 get the package from <a href="https://github.com/Deb-git15/Modern-Handbrake/releases/tag/v0.4">release 0.4</a> and run <code>sudo apt install ./handbrake-modern_*_amd64.deb</code>. The app then appears in the menu and can be pinned to the dock. AMD and Intel graphics card encoding is not available on Linux yet.</p></details>
   <details><summary><h3>Can it run on a home server such as CasaOS?</h3></summary><p>There is a Docker setup that shows the app in a browser. It is new and has not been tried on CasaOS itself yet. The <a href="https://github.com/Deb-git15/Modern-Handbrake#linux">steps are on GitHub</a>.</p></details>
   <details><summary><h3>Is this the official HandBrake?</h3></summary><p>No. It is an independent project, not made or endorsed by the HandBrake team. It uses their unmodified HandBrakeCLI engine. For Debian it is built from their source code, on Arch it comes from the system packages.</p></details>
   <details><summary><h3>Why does Windows warn me about the app?</h3></summary><p>The app does not have a paid digital signature yet, so Windows does not recognise it. Smart App Control may block it, the installer in particular. Do not turn that protection off for this; try the portable version instead.</p></details>

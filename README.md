@@ -41,7 +41,7 @@ If something goes wrong, the log helps: gear icon → Log. It stays on your comp
 Get the package from [Releases](https://github.com/Deb-git15/Modern-Handbrake/releases/latest) and run the command in its folder:
 
 - **Arch Linux:** `sudo pacman -U ./handbrake-modern-*.pkg.tar.zst`. The engine comes from the `handbrake-cli` package.
-- **Debian 12 and 13:** `sudo apt install ./handbrake-modern_*_amd64.deb`. It contains the engine.
+- **Debian 12 and 13:** version 0.4 from [its release](https://github.com/Deb-git15/Modern-Handbrake/releases/tag/v0.4), `sudo apt install ./handbrake-modern_*_amd64.deb`. It contains the engine.
 - **CasaOS and other servers without a desktop:** copy the folder `linux/casaos` with the `.deb` in it to the server and run `docker compose up -d --build` there. Not tried on CasaOS itself yet. The app opens in a browser on port 5800 and works with the videos in `/DATA/Media`. Set `VNC_PASSWORD` in `docker-compose.yml` unless you trust everyone in the network, and do not open the port to the internet.
 
 On a desktop the app is then in the menu and can be pinned to the dock. When it runs in the background, click its icon to open it; right-click → Quit completely ends it.

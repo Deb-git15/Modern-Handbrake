@@ -263,7 +263,10 @@ fn scan_with(path: &str, previews: u32, job: &Job) -> Result<Value, String> {
     }), Some(&dir), job);
     #[cfg(windows)]
     system::deny_delete(&dir, false);
-    result?;
+    if let Err(e) = result {
+        files::remove(&dir);
+        return Err(e);
+    }
     if titles["TitleList"].as_array().is_none_or(|l| l.is_empty()) {
         files::remove(&dir);
         return Err("Soubor nejde otevřít jako video".into());
@@ -300,6 +303,7 @@ pub fn sample(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
         let r = scan_with(&file.to_string_lossy(), 1, job); // its only preview is from the middle
         files::remove(&file);
         if job.stopped() {
+            files::forget(r.as_ref().ok().and_then(|r| r["pics"].as_str()).unwrap_or_default());
             return Ok(Value::Null);
         }
         let r = r?;

@@ -5,6 +5,22 @@ Newest changes come first.
 
 ---
 
+## 2026-12-21 – 0.4.1: smaller program, temporary previews cleaned up
+Commit: not committed yet
+
+**What changed**
+- The program is optimized for size (`opt-level = "s"`): 1.27 MB -> 1.08 MB on Linux.
+- Filter comparisons keep only the newest previews; the engine files of older ones are deleted. The preview pictures of videos that are no longer open (and not in the queue) are deleted when other videos are opened. A failed or stopped scan removes its folder.
+- Progress is not drawn while the page is hidden; it is drawn when the window comes back.
+
+**How**
+- New page command `forget`: the window deletes only files named by `unique()` in its temporary folder.
+
+**Result**
+- `cargo test --release` passes (8 tests, one new). Linux, on a virtual display: opening two videos and ten previews deleted the folders of the first video and of the trimmed preview. The Arch package builds. Windows was not built or run.
+
+---
+
 ## 2026-12-21 – Linux packages in release 0.4, website
 Commit: f274cd8
 

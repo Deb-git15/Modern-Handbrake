@@ -1,24 +1,72 @@
-# Pushing a v* tag builds the portable ZIP and the installer and publishes them in Releases
+# Pushing a v* tag builds the Windows and Arch Linux files, tries them and publishes them in Releases.
+# Pushing a build-* branch does the same without publishing, the files are in the run's artifacts.
 name: Release
 on:
   push:
     tags: ['v*']
+    branches: ['build-*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
+    timeout-minutes: 40
     defaults:
       run:
-        shell: bash
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: choco install innosetup ffmpeg -y --no-progress
+      - run: ./release.ps1
+      - run: cargo test --release --locked
+      - name: Try the installer and the portable version
+        run: |
+          $setup = (Get-Item bin/dist/*-setup.exe).FullName
+          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "Installer: $($p.ExitCode)" }
+          Expand-Archive (Get-Item bin/dist/*-portable.zip) "$env:RUNNER_TEMP/portable"
+          # opens the page to the trial; an elevated WebView2 takes this only from the registry
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          Set-ItemProperty $key 'HandBrake Modern.exe' '--remote-debugging-port=9333'
+          foreach ($app in "$env:LOCALAPPDATA\Programs\HandBrake Modern", "$env:RUNNER_TEMP\portable\HandBrake Modern") {
+            node .github/try-windows.mjs $app
+            if ($LASTEXITCODE) { throw "Failed: $app" }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: 'shot-*.png', if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: bin/dist/HandBrake-Modern-*, if-no-files-found: error }
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 30
+    steps:
+      - run: pacman -Syu --noconfirm --needed git rust webkit2gtk-4.1 gtk3 handbrake-cli
+      - uses: actions/checkout@v4
+      - run: | # makepkg refuses to run as root
+          useradd -m builder
+          chown -R builder .
+          cd linux
+          sudo -u builder makepkg PKGDEST="$PWD"
+          pacman -U --noconfirm ./handbrake-modern-*.pkg.tar.zst
+          ! ldd /usr/lib/handbrake-modern/handbrake-modern | grep 'not found'
+      - uses: actions/upload-artifact@v4
+        with: { name: arch, path: 'linux/handbrake-modern-*.pkg.tar.zst', if-no-files-found: error }
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [windows, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: choco install innosetup -y --no-progress
-      - run: ./release.ps1
-        shell: pwsh
-      - run: |
-          V=${GITHUB_REF_NAME#v}
-          ls bin/dist/HandBrake-Modern-$V-portable.zip bin/dist/HandBrake-Modern-$V-setup.exe
-          gh release create "$GITHUB_REF_NAME" bin/dist/HandBrake-Modern-$V-* --title "HandBrake Modern $V" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"
+      - uses: actions/download-artifact@v4
+        with: { path: files }
+      - run: gh release create "$GITHUB_REF_NAME" files/{windows,arch}/* --title "HandBrake Modern ${GITHUB_REF_NAME#v}" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"

@@ -52,6 +52,15 @@ pub fn remove(path: &Path) {
     let _ = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
 }
 
+// deletes a picture, a preview or a folder of pictures by its address in the page
+pub fn forget(url: &str) {
+    let name = url.strip_prefix(system::IMAGES).unwrap_or_default().trim_start_matches('/').split(['/', '#']).next().unwrap_or_default();
+    let id = name.trim_end_matches(".mp4");
+    if id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        remove(&temp().join(name)); // only what unique() named
+    }
+}
+
 // a name that no other file made by the app has
 pub fn unique() -> String {
     static N: AtomicU64 = AtomicU64::new(0);
@@ -175,5 +184,21 @@ mod tests {
         let home = r"C:\Users\Jan";
         assert_eq!(super::hide_home(r"a c:\users\jan\v.mp4 Č C:\Users\Jan\x", home), r"a ~\v.mp4 Č ~\x");
         assert_eq!(super::hide_home("nothing", home), "nothing");
+    }
+
+    #[test]
+    fn forgets_only_its_own_files() {
+        let t = super::temp();
+        std::fs::create_dir_all(t.join("0123456789abcdef/x")).unwrap();
+        std::fs::write(t.join("fedcba9876543210.mp4"), b"").unwrap();
+        std::fs::write(t.join("keep.mp4"), b"").unwrap();
+        let img = crate::system::IMAGES;
+        super::forget(&format!("{img}/0123456789abcdef/x/0_1_"));
+        super::forget(&format!("{img}/fedcba9876543210.mp4#t=0.05"));
+        super::forget(&format!("{img}/keep.mp4"));
+        super::forget(&format!("{img}/../0123456789abcdef"));
+        super::forget("");
+        assert!(!t.join("0123456789abcdef").exists() && !t.join("fedcba9876543210.mp4").exists() && t.join("keep.mp4").exists());
+        super::remove(&t);
     }
 }

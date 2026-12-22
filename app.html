@@ -545,6 +545,8 @@ function toSource(t,r){
     subs:t.SubtitleList.map(x=>({n:x.TrackNumber,get lang(){return langName(x.LanguageCode)+(x.Name?` (${x.Name})`:'')},kind:x.SourceName}))};
 }
 const picture=(s,t)=>s.pics?`${s.pics}${Math.min(s.count-1,Math.max(0,Math.round(t/s.dur*(s.count+1))-1))}.jpg`:'';
+const picDir=s=>s.pics&&s.pics.slice(0,s.pics.lastIndexOf('/')); // titles of one disc share it
+function dropPics(dirs){const used=new Set([...SOURCES,...S.q.map(j=>j.s)].map(picDir));for(const d of new Set(dirs))if(!used.has(d))forget(d)}
 async function openPaths(paths){
   if(!paths?.length)return;
   const run=++openPaths.n,bad=[];let first=true;
@@ -555,7 +557,7 @@ async function openPaths(paths){
     const r=await load(i);
     if(openPaths.ok>run)return; // something else was opened in the meantime
     if(!r){bad.push(path.split(/[\\/]/).filter(Boolean).pop());continue}
-    if(first){openPaths.ok=run;closePop();SOURCES=[];S.picked=[];S.names2={}}
+    if(first){openPaths.ok=run;closePop();const old=SOURCES.map(picDir);SOURCES=[];dropPics(old);S.picked=[];S.names2={}}
     const at=SOURCES.length,list=r.titles.map(t=>toSource(t,r)),main=list.findIndex(x=>x.title===r.main);
     SOURCES.push(...list);
     const x=list[Math.max(main,0)];
@@ -571,7 +573,8 @@ openPaths.n=openPaths.ok=0;
 async function morePics(s){
   if(s.count>=30||s.more)return;s.more=true;
   const r=await api('scan',{path:s.path}).catch(()=>null);if(!r?.pics)return;
-  s.pics=r.pics+s.title+'_';s.count=r.count;
+  const old=picDir(s);s.pics=r.pics+s.title+'_';s.count=r.count;
+  if(!S.enc)dropPics([old,picDir(s)]); // a new one is dropped when its video is no longer open
   if(src()!==s)return;
   if($('#pimg'))$('#pimg').src=picture(s,S.scrubT);
   if(!S.enc)buildStrip();
@@ -917,7 +920,9 @@ function jobArgs(){
   return a;
 }
 // a frame before and after the filter; finished ones are cached
-const CMP={};
+const CMP={},forget=url=>url&&api('forget',{url}).catch(()=>{}); // forget: the window deletes the files behind a picture
+// only the newest previews stay, on Linux the temporary folder may be in memory
+function trimCmp(keep){for(const k of Object.keys(CMP).filter(k=>!keep.includes(k)).slice(0,-8)){forget(CMP[k]);delete CMP[k]}}
 function cmpArgs(id){
   const f=filterArgs(id);if(!f.length||['detect','detelecine'].includes(id))return;
   const s=src(),base=['-e','x264','--encoder-preset','ultrafast','-q','10','-a','none','-s','none','--crop','0:0:0:0','--non-anamorphic','--previews','1:0','--start-at','pts:'+Math.round(Math.max(0,Math.min(S.scrubT,s.dur-1))*9e4),'--stop-at','pts:9000'];
@@ -931,6 +936,7 @@ async function loadCmp(){
   const el=$('#view .compare');if(run!==loadCmp.n||!el)return;
   el.querySelectorAll(FRAME).forEach((im,i)=>{im.src=CMP[two[i].key];im.hidden=false});
   el.classList.remove('busy');
+  trimCmp(two.map(x=>x.key));
 }
 loadCmp.n=0;
 function filterSummary(f){
@@ -1439,9 +1445,11 @@ function onProgress(run,w){
   else if(w.Seconds>=0&&w.RateAvg)en.left=w.ETASeconds;
   en.job.p=(en.pass-1+w.Progress)/en.passes*100;
   // do not redraw the whole list, a click on Remove would be lost
+  if(document.hidden)return; // nobody sees it, it is drawn when the window comes back
   if(en===S.enc)renderStatus();
   const bar=$('#qlist').children[S.q.indexOf(en.job)]?.querySelector('.qbar div');if(bar)bar.style.width=en.job.p+'%';
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderStatus();renderQueue()}});
 let stopping; // a new encode waits until the engine has really stopped
 const nextJob=()=>{const j=S.q.find(j=>j.status==='wait');if(j&&(!S.enc||!S.enc.paused&&S.runs.length<(UI.pair===false?1:pro()&&UI.many||2)&&[j,S.enc.job].every(x=>x.pair)))startEncode()};
 function stopEncode(list=S.runs){if(!list.length)return;

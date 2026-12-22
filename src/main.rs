@@ -354,6 +354,10 @@ fn work(cmd: &str, m: &Value, dropped: Vec<String>, jobs: &Jobs, job: Option<&Ar
         "sample" => engine::sample(m, job.ok_or("sample")?)?,
         "clip" => engine::clip(m, job.ok_or("clip")?)?,
         "encode" => engine::encode(m, job.ok_or("encode")?)?,
+        "forget" => {
+            files::forget(text("url"));
+            Value::Null
+        }
         "stop" => {
             jobs.stop(m["run"].as_i64().unwrap_or_default());
             Value::Null
