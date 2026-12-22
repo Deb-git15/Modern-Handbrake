@@ -5,19 +5,22 @@ Newest changes come first.
 
 ---
 
-## 2026-12-21 – 0.4.1: smaller program, temporary previews cleaned up
-Commit: not committed yet
+## 2026-12-22 – 0.4.1: smaller program, temporary previews cleaned up
+Commit: ea62116
 
 **What changed**
-- The program is optimized for size (`opt-level = "s"`): 1.27 MB -> 1.08 MB on Linux.
+- The program is optimized for size (`opt-level = "s"`): 1.27 MB -> 1.06 MB in the Arch package.
 - Filter comparisons keep only the newest previews; the engine files of older ones are deleted. The preview pictures of videos that are no longer open (and not in the queue) are deleted when other videos are opened. A failed or stopped scan removes its folder.
 - Progress is not drawn while the page is hidden; it is drawn when the window comes back.
 
 **How**
 - New page command `forget`: the window deletes only files named by `unique()` in its temporary folder.
+- A `v*` tag now builds the Windows files and the Arch package on GitHub and publishes them only after `.github/try-windows.mjs` passed. A `build-*` branch does the same without publishing.
 
 **Result**
-- `cargo test --release` passes (8 tests, one new). Linux, on a virtual display: opening two videos and ten previews deleted the folders of the first video and of the trimmed preview. The Arch package builds. Windows was not built or run.
+- `cargo test --release` passes (8 tests, one new). Linux, on a virtual display: opening two videos and ten previews deleted the folders of the first video and of the trimmed preview. The Arch package installs and starts.
+- Windows, first run since the Linux version was added: the installed and the portable app opened a video with accents in its name, encoded it to H.264 and H.265, deleted its temporary files and closed. Encoding on a graphics card was not tried.
+- There is no Debian package of 0.4.1, the website and README link to the one of 0.4.
 
 ---
 
