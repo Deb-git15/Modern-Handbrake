@@ -9,9 +9,11 @@ $sha = '80bfe8d5f5d11cc3ef76b834add3ed4e82dee6523ffeb435c283f88b1a21f09d'
 $cargo = if (Test-Path "$HOME\.cargo\bin\cargo.exe") { "$HOME\.cargo\bin\cargo.exe" } else { 'cargo' }
 & $cargo build --release --locked
 if ($LASTEXITCODE) { throw 'Build failed' }
-New-Item -ItemType Directory -Force $Out | Out-Null
-Copy-Item target\release\handbrake-modern.exe "$Out\HandBrake Modern.exe" -Force
-Copy-Item app.html, en.js, font.woff2, font-ext.woff2, COPYING, LICENSE $Out -Force
+New-Item -ItemType Directory -Force "$Out\Data" | Out-Null # portable: its own settings and log, separate from the released app
+# programs and models for photos, prepared by hand for now (tools\photo-model.py makes the models)
+if ((Test-Path target\photo) -and -not (Test-Path "$Out\Data\photo")) { Copy-Item target\photo "$Out\Data\photo" -Recurse }
+Copy-Item target\release\handbrake-modern.exe "$Out\HandBrake Modern Experiment.exe" -Force
+Copy-Item app.html, en.js, photo.js, lenses.json, font.woff2, font-ext.woff2, COPYING, LICENSE $Out -Force
 
 # the engine is downloaded once from the official release and its checksum is verified
 $zip = "$PSScriptRoot\target\engine-$engine.zip"

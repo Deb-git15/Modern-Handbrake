@@ -19,6 +19,15 @@ pub fn app_data() -> PathBuf {
     if portable.is_dir() { portable } else { dirs::data_local_dir().unwrap_or_default().join("HandBrakeModern") }
 }
 
+// downloaded when stabilization or speech to text is first used
+pub fn ffmpeg() -> PathBuf {
+    app_data().join("ffmpeg.exe")
+}
+
+pub fn speech() -> PathBuf {
+    app_data().join("speech")
+}
+
 fn temp_root() -> PathBuf {
     std::env::temp_dir().join("HandBrakeModern")
 }
@@ -29,6 +38,10 @@ pub fn temp() -> PathBuf {
 
 // folders left by a previous run that crashed
 pub fn clean_temp() {
+    // only one instance uses the data folder of an installation
+    for d in std::fs::read_dir(speech()).into_iter().flatten().flatten().filter(|d| d.file_name().to_string_lossy().starts_with("work-")) {
+        remove(&d.path());
+    }
     let Ok(all) = std::fs::read_dir(temp_root()) else { return };
     for d in all.flatten().map(|d| d.path()).filter(|d| d.is_dir()) {
         let pid = d.file_name().and_then(|n| n.to_str()).and_then(|n| n.parse::<u32>().ok());
@@ -119,9 +132,13 @@ fn dialog(hwnd: isize) -> rfd::FileDialog {
     rfd::FileDialog::new().set_parent(&system::Parent(hwnd))
 }
 
+pub fn pick(hwnd: isize, name: &str, kinds: &[&str], all_name: &str) -> Option<Vec<String>> {
+    let picked = dialog(hwnd).add_filter(name, kinds).add_filter(all_name, &["*"]).pick_files()?;
+    Some(picked.iter().map(|p| p.to_string_lossy().into_owned()).collect())
+}
+
 pub fn pick_files(hwnd: isize, videos_name: &str, all_name: &str) -> Value {
-    let picked = dialog(hwnd).add_filter(videos_name, &VIDEO).add_filter(all_name, &["*"]).pick_files();
-    picked.map_or(Value::Null, |p| json!(p.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>()))
+    pick(hwnd, videos_name, &VIDEO, all_name).map_or(Value::Null, |p| videos(&p))
 }
 
 pub fn pick_folder(hwnd: isize, title: &str, start: &str) -> Option<String> {
@@ -135,25 +152,60 @@ pub fn pick_folder(hwnd: isize, title: &str, start: &str) -> Option<String> {
 pub fn pick_disc(hwnd: isize, title: &str) -> Value {
     let discs = system::discs();
     let path = if discs.len() == 1 { Some(discs[0].clone()) } else { pick_folder(hwnd, title, "") };
-    path.map_or(Value::Null, |p| json!([p]))
+    path.map_or(Value::Null, |p| videos(&[p]))
 }
 
-pub fn videos(paths: &[String]) -> Vec<String> {
+pub fn videos(paths: &[String]) -> Value {
+    tree(paths, &VIDEO, false)
+}
+
+// Everything in the folders and their subfolders: { root, name, files }. The part of a path after the root is kept when the results are saved into "Upraveno (name)".
+pub fn tree(paths: &[String], kinds: &[&str], photos: bool) -> Value {
     let mut out = Vec::new();
     for p in paths {
         let path = Path::new(p);
-        if !path.is_dir() || is_disc(path) {
-            out.push(p.clone());
+        if path.is_dir() && (photos || !is_disc(path)) { walk(path, kinds, photos, &mut out) } else if !photos || of_kind(path, kinds) { out.push(p.clone()) }
+    }
+    let root = match paths {
+        [one] if Path::new(one).is_dir() => PathBuf::from(one),
+        _ => common(paths),
+    };
+    // the root of a drive has no name, its letter is used
+    let name = root.file_name().map_or_else(|| root.to_string_lossy().chars().filter(|c| c.is_alphanumeric()).collect(), |n| n.to_string_lossy().into_owned());
+    json!({ "root": root.to_string_lossy(), "name": name, "files": out.iter().map(|p| json!({ "path": p, "size": std::fs::metadata(p).map_or(0, |m| m.len()) })).collect::<Vec<_>>() })
+}
+
+fn of_kind(f: &Path, kinds: &[&str]) -> bool {
+    f.extension().is_some_and(|e| kinds.iter().any(|k| e.eq_ignore_ascii_case(k)))
+}
+
+fn walk(dir: &Path, kinds: &[&str], photos: bool, out: &mut Vec<String>) {
+    let mut all: Vec<std::fs::DirEntry> = std::fs::read_dir(dir).into_iter().flatten().flatten().collect();
+    all.sort_by(|a, b| system::compare(&a.file_name().to_string_lossy(), &b.file_name().to_string_lossy()));
+    let is_dir = |e: &std::fs::DirEntry| e.file_type().is_ok_and(|t| t.is_dir()); // links to other folders are not followed
+    out.extend(all.iter().filter(|e| !is_dir(e) && of_kind(&e.path(), kinds)).map(|e| e.path().to_string_lossy().into_owned()));
+    for e in all.iter().filter(|e| is_dir(e)) {
+        let name = e.file_name().to_string_lossy().into_owned();
+        // results of the app, system folders, and small pictures that Sony cameras keep for their videos
+        if name.starts_with("Upraveno (") || name.starts_with("Edited (") || name.starts_with(['$', '.']) || photos && name.eq_ignore_ascii_case("THMBNL") {
             continue;
         }
-        let mut found: Vec<String> = std::fs::read_dir(path).into_iter().flatten().flatten().map(|e| e.path())
-            .filter(|f| f.is_file() && f.extension().is_some_and(|e| VIDEO.iter().any(|v| e.eq_ignore_ascii_case(v))))
-            .map(|f| f.to_string_lossy().into_owned())
-            .collect();
-        found.sort_by(|a, b| system::compare(a, b));
-        out.extend(found);
+        if !photos && is_disc(&e.path()) { out.push(e.path().to_string_lossy().into_owned()) } else { walk(&e.path(), kinds, photos, out) }
     }
-    out
+}
+
+// the deepest folder that holds all of them
+fn common(paths: &[String]) -> PathBuf {
+    let mut all = paths.iter().map(|p| Path::new(p).parent().unwrap_or(Path::new("")));
+    let mut root = all.next().unwrap_or(Path::new("")).to_path_buf();
+    for p in all {
+        while !p.starts_with(&root) {
+            if !root.pop() {
+                return PathBuf::new(); // on different drives
+            }
+        }
+    }
+    root
 }
 
 fn is_disc(p: &Path) -> bool {
@@ -163,6 +215,30 @@ fn is_disc(p: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn walks_a_memory_card() {
+        let card = std::env::temp_dir().join(format!("hbm-tree-{}", std::process::id())).join("Výlet");
+        for f in ["100MSDCF/a.ARW", "100MSDCF/a.jpg", "100MSDCF 2. card/b.jpg", "M4ROOT/CLIP/C0001.MP4", "M4ROOT/THMBNL/C0001T01.JPG", "Upraveno (Výlet)/100MSDCF/a.jpg", "note.txt"] {
+            let f = card.join(f);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, "x").unwrap();
+        }
+        let text = card.to_string_lossy().into_owned();
+        let names = |v: &serde_json::Value| v["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap()[text.len() + 1..].replace('\\', "/")).collect::<Vec<_>>();
+        let photos = super::tree(&[text.clone()], &["jpg", "arw"], true);
+        let videos = super::videos(&[text.clone()]);
+        let two = super::tree(&["100MSDCF", "M4ROOT"].map(|d| card.join(d).to_string_lossy().into_owned()), &["jpg"], true);
+        let one = super::tree(&[card.join("100MSDCF").join("a.jpg").to_string_lossy().into_owned()], &["jpg"], true);
+        std::fs::remove_dir_all(card.parent().unwrap()).unwrap();
+        let mut got = names(&photos);
+        got.sort();
+        assert_eq!(got, ["100MSDCF 2. card/b.jpg", "100MSDCF/a.ARW", "100MSDCF/a.jpg"]);
+        assert_eq!(names(&videos), ["M4ROOT/CLIP/C0001.MP4"]);
+        assert_eq!([&photos["name"], &videos["name"], &two["name"], &one["name"]], ["Výlet", "Výlet", "Výlet", "100MSDCF"]);
+        assert_eq!(super::common(&["E:\\a.jpg".into(), "D:\\b.jpg".into()]).to_string_lossy(), "");
+        assert_eq!(super::tree(&["Q:\\a.jpg".into()], &["jpg"], true)["name"], "Q");
+    }
+
     #[test]
     fn hides_the_user_name() {
         let home = r"C:\Users\Jan";

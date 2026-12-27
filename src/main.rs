@@ -2,8 +2,12 @@
 // Linux is planned: decisions and texts belong in app.html, here is only what the system has to do (window, file dialogs, tray icon, notifications).
 #![windows_subsystem = "windows"]
 
+mod ai;
 mod engine;
 mod files;
+mod heif;
+mod lens;
+mod photo;
 mod system;
 
 use engine::{Job, Jobs};
@@ -64,6 +68,10 @@ struct App {
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "--ai") {
+        std::process::exit(ai::main(&args[1..]));
+    }
     // a second launch only shows the window already running, even when hidden in the background
     if !system::first_instance(|| send(Ev::Reveal)) {
         return;
@@ -84,7 +92,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let _ = PROXY.set(Mutex::new(events.create_proxy()));
     let icon = Icon::from_resource(1, None).ok();
     let window = WindowBuilder::new()
-        .with_title("HandBrake Modern")
+        .with_title("HandBrake Modern Experiment")
         .with_inner_size(LogicalSize::new(1280.0, 800.0))
         .with_min_inner_size(LogicalSize::new(420.0, 480.0))
         .with_window_icon(icon)
@@ -286,6 +294,7 @@ impl App {
         let n = self.jobs.encoding();
         files::log(&if n > 0 { format!("Konec, nedokončená kódování: {n}") } else { "Konec".into() });
         self.jobs.kill_all();
+        photo::forget_all();
         files::remove(&files::temp());
     }
 
@@ -339,14 +348,19 @@ impl App {
         // registered right away, so that a stop arriving next already finds it
         let jobs = self.jobs.clone();
         let job: Option<Arc<Job>> = match cmd.as_str() {
-            "encode" => Some(jobs.add_encode(m["run"].as_i64().unwrap_or_default())),
+            "download" => Some(jobs.add_download()),
+            "encode" | "tool" | "photo" => Some(jobs.add_encode(m["run"].as_i64().unwrap_or_default())),
             "sample" => {
                 if m["first"].as_bool() == Some(true) {
                     jobs.kill_samples(); // nobody wants the older preview any more
                 }
                 Some(jobs.add_sample())
             }
-            "clip" => Some(jobs.add_other()),
+            "photoview" => {
+                jobs.kill_samples();
+                Some(jobs.add_sample())
+            }
+            "clip" | "photoinfo" | "photothumb" => Some(jobs.add_other()),
             _ => None,
         };
         std::thread::spawn(move || {
@@ -380,14 +394,31 @@ fn work(cmd: &str, m: &Value, dropped: Vec<String>, jobs: &Jobs, job: Option<&Ar
     let text = |key: &str| m[key].as_str().unwrap_or_default();
     Ok(match cmd {
         "hello" => engine::hello(jobs)?,
+        "have" => engine::have(m),
+        "forget" => engine::forget(m)?,
+        "download" => engine::download(m, job.ok_or("download")?)?,
+        "tool" => engine::tool(m, job.ok_or("tool")?)?,
+        "subtitles" => engine::subtitles(m)?,
+        "clean" => engine::clean(m),
+        "stopdownload" => {
+            jobs.kill_downloads();
+            Value::Null
+        }
         "files" => files::pick_files(hwnd, t("Videa", "Videos"), t("Všechny soubory", "All files")),
         "folder" => match files::pick_folder(hwnd, t("Vybrat složku", "Choose folder"), "") {
-            Some(d) => json!(files::videos(&[d])),
+            Some(d) => files::videos(&[d]),
             None => Value::Null,
         },
         "disc" => files::pick_disc(hwnd, t("Vybrat složku", "Choose folder")),
         "dir" => json!(files::pick_folder(hwnd, t("Vybrat složku", "Choose folder"), text("dir"))),
-        "drop" => json!(files::videos(&dropped)),
+        "drop" => files::videos(&dropped),
+        "photofiles" => photo::pick(hwnd, t("Fotky", "Photos"), t("Všechny soubory", "All files")),
+        "photofolder" => files::pick_folder(hwnd, t("Vybrat složku", "Choose folder"), "").map_or(Value::Null, |d| photo::list(&[d])),
+        "photodrop" => photo::list(&dropped),
+        "photoinfo" => photo::info(m, job.ok_or("photoinfo")?)?,
+        "photothumb" => photo::thumb(m, job.ok_or("photothumb")?)?,
+        "photoview" => photo::view(m, job.ok_or("photoview")?)?,
+        "photo" => photo::convert(m, job.ok_or("photo")?)?,
         "scan" => engine::scan(jobs, text("path"), if !m["few"].is_null() && Path::new(text("path")).is_file() { 10 } else { 30 })?,
         "sample" => engine::sample(m, job.ok_or("sample")?)?,
         "clip" => engine::clip(m, job.ok_or("clip")?)?,

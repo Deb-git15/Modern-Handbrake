@@ -38,7 +38,7 @@ pub fn first_instance(on_second: fn()) -> bool {
 
 pub fn message(hwnd: isize, text: &str, yes_no: bool) -> bool {
     let style = if yes_no { MB_YESNO | MB_ICONQUESTION } else { MB_OK | MB_ICONERROR };
-    unsafe { MessageBoxW(hwnd as _, wide(text).as_ptr(), wide("HandBrake Modern").as_ptr(), style) == IDYES }
+    unsafe { MessageBoxW(hwnd as _, wide(text).as_ptr(), wide("HandBrake Modern Experiment").as_ptr(), style) == IDYES }
 }
 
 // ---------- window ----------
@@ -157,7 +157,7 @@ pub fn tray_add(hwnd: isize) {
     if d.hIcon.is_null() {
         unsafe { d.hIcon = LoadIconW(windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(null()), 1 as *const u16) };
     }
-    fill(&mut d.szTip, "HandBrake Modern");
+    fill(&mut d.szTip, "HandBrake Modern Experiment");
     unsafe { Shell_NotifyIconW(NIM_ADD, &d) };
 }
 

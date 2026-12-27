@@ -5,6 +5,146 @@ Newest changes come first.
 
 ---
 
+## 2026-12-27 – Enlarging videos with AI
+Commit: not committed yet, branch `fotky`.
+
+**What changed**
+- Size > Resize > Enlarge has a new choice: ordinary, or with AI, with a strength of 0 to 100 % (default 70 %). It works in the 15 s sample, the queue and presets.
+- Needs an NVIDIA RTX graphics card. HDR, discs and deinterlaced videos are enlarged the ordinary way and the app says why.
+- Esc and "No" in the download question now cancel a download started there.
+
+**How**
+- NVIDIA RTX Video Super Resolution runs in NVEncC 9.45, a separate program downloaded after a click (290 MB, checksum verified, unpacked by the tar of Windows 11). No NVIDIA code is part of the app.
+- Like stabilization, it writes a temporary copy that the engine then reads. Both share one list of steps (`beforeJob` in `app.html`, `prepare` in `engine.rs`).
+- NVEncC gets the colours the engine found, otherwise untagged SD video would shift. It cannot jump to an exact time, so the engine cuts the sample out first. It refuses uncompressed surround sound without a channel layout, so that is turned into FLAC first.
+- Program output is also split at a lone carriage return, which NVEncC uses for its progress.
+
+**Result**
+- `cargo test`: 14 passed. Clips of 2 to 20 s converted: crop, non-square pixels, rotation, stabilization, 10-bit, AVI, several audio and subtitle tracks, uncompressed 5.1, MP4 and MKV, the steps of the sample, pause, stop and cancelled download.
+- 640 × 480 to 1440 × 1080 runs at about 180 fps on an RTX 4060 Laptop. Not tested: whole films, other graphics cards, Windows 10.
+
+---
+
+## 2026-12-27 – Photo presets, filters for one photo, author and copyright, a file size limit, straightening
+Commit: not committed yet, branch `fotky`.
+
+**What changed**
+- Presets for photos, saved and applied whole or by part (Size, Filters, Format). The author and copyright stay out of them.
+- Filters > "This one only": a photo can have filters of its own, copied to the checked photos with one click. Previous and next photo in Filters.
+- The author and copyright are read from the photo and shown. For a whole folder they can be left, filled in where missing or overwritten.
+- "File size" next to "Quality" for photos and videos: the user sets the most MB, the app finds the quality.
+- Size > Rotate: straightening by up to 15° in steps of 0.1°, with a slider or a line drawn along the horizon. No automatic detection.
+- Fixed older bugs: Opus or Vorbis copied into WebM gave a video without sound; portrait HEIC, AVIF and JPEG XL could have width and height swapped; the last button of the queue was half under the pinned bar; a broken photo said "Loading" for ever; photo job names stayed Czech in English.
+
+**How**
+- Own filters are kept on the photo (`x.own`) and copied into the queue. Straightening keeps the largest rectangle of the same shape and renders straight into it.
+- ExifTool gets its arguments in a UTF-8 file, so any text in the author arrives as typed.
+- Photos: the picture is developed once, only saving is repeated until the best quality that fits is found, camera data included. Videos: the bitrate comes from the length and the audio, in two passes where the encoder can. Graphics cards get a 5 % margin, NVENC also a maximum bitrate. When the file is still over, one more attempt with a lower bitrate follows.
+
+**Result**
+- `cargo test`: 13 passed. A joint test of all the features, 4 photos in all 8 formats: 32 files with the right size, limit, author, copyright and no location.
+- Photo limit: 99 limits in 5 formats compared with every quality level, none over, always the best level. Straightening: 60 random jobs with the right size, 24 drawn lines exact to 0.1°.
+- Video limit: usually 85–99 % of it. SVT-AV1 at small targets uses only 61–74 %. An encoder cannot go below its own minimum (SVT-AV1 1080p60, 0.2 MB for 10 s: 1.28×); the queue then says that the file did not fit.
+- With none of the new options used, the arguments are the same as before except: the character set of IPTC and removed comments (photos), Opus and Vorbis into WebM (videos).
+- Not checked: Lightroom, a real iPhone HEIC, AMD encoders, films of real length, copied PGS and VOBSUB subtitles with a limit.
+
+## 2026-12-27 – Photos can be saved as DNG
+Commit: not committed yet, branch `fotky`.
+
+**What changed**
+- DNG next to 16-bit TIFF, for Lightroom. ARW cannot be written, it holds data straight from Sony's sensor.
+
+**How**
+- ImageMagick writes a 16-bit TIFF with linear light in sRGB colours, ExifTool adds the tags that make it a linear DNG. The list of tags is in `photo.js`.
+
+**Result**
+- Pixels equal to the TIFF (difference about 0.00001) for RAW, JPEG, portrait, grey, CMYK and transparent photos. Camera data carried over, location removed when asked. A 24 Mpx photo has 145 MB.
+- Windows opens the files, but shows them with a slightly different brightness than the TIFF, because its RAW decoder adjusts it by itself. So does this app when it opens such a DNG again.
+- Not checked: Lightroom and Photoshop.
+
+## 2026-12-27 – Photo list in line with the camera data, bottom bar easier to notice
+Commit: not committed yet, branch `fotky`.
+
+**What changed**
+- In Photos > Basic the list and the camera data end at the same height, right above the bottom bar. The photo takes the space that is left.
+- The hidden bottom bar shows 22 px instead of 5 px, with a light handle. The same in video mode.
+
+**How**
+- The two columns fill the height of the page instead of each computing its own. The camera data keep their height while the next photo loads, so the photo does not jump.
+
+**Result**
+- Both edges within 0.01 px at 1280x800, 1800x1000 and 1100x560, with 3 and 24 photos and with the bar pinned. Below 900 px the parts stay under each other. Light and dark mode checked.
+
+## 2026-12-27 – Photo mode (experimental version)
+Commit: not committed yet, branch `fotky` in a separate copy of the project. The released app is unchanged.
+
+**What changed**
+- A Video / Photos switch. Photos have the same layout as videos: Basic (list and camera data), Size, Filters, Format, and one shared queue.
+- Opens JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, BMP and RAW, also whole folders with subfolders. Saves JPEG, HEIC, AVIF, WebP, JPEG XL, PNG and 16-bit TIFF.
+- Size: shrink or enlarge by resolution, percent or aspect ratio, a crop frame moved with the mouse, rotation. Enlarging by Lanczos, bicubic, without smoothing, or AI.
+- Filters with a real before and after: AI denoise, sharpening, light, saturation, and lens correction (curves, dark corners, coloured edges).
+- Lens correction uses the data a Sony camera stores in its RAW, otherwise the Lensfun database with 1,580 lenses, automatically or chosen by hand. JPEGs are left alone in the automatic mode, because cameras correct them.
+- "Keep subfolders" saves into `Edited (name of the folder)` with the same subfolders. Videos have it too.
+- Camera data are carried over, the location can be removed.
+
+**How**
+- ImageMagick reads, edits and writes, ExifTool carries the camera data, ONNX Runtime runs SCUNet and Real-ESRGAN on the graphics card in small pieces. The app starts itself again for the AI part, so it can be stopped, paused, and cannot take the window down.
+- HEIC: ImageMagick cannot write it, so FFmpeg encodes the picture and `src/heif.rs` puts it into the container.
+- `src/lens.rs` moves the pixels, all numbers for a lens are prepared in `photo.js`. `tools/lenses.py` makes `lenses.json`, `tools/photo-model.py` prepares the models.
+- The location is deleted after copying the camera data. Leaving it out of the copy did not work.
+
+**Result**
+- Three 24 Mpx photos (one RAW, two JPEG) with AI denoise into JPEG: 77 s on an RTX 4060 Laptop.
+- A RAW from an a6400 with the 16-50 at 16 mm against the camera's own JPEG: details 24 px away without the correction, 9 px with the camera data and 9 px with the database (medians, photo 6,000 px wide).
+- Checked on copies of the photos: all seven formats with camera data, without the location and without any data; transparency, grey, CMYK, rotated, tiny and broken files; RAW + JPEG of the same name; pause and stop; English; video encoding.
+- Not checked: other graphics cards, RAW from cameras other than Sony, large batches. The models have no public download yet, the build copies them from `target/photo`.
+
+---
+
+## 2026-12-26 – Speech to text
+Commit: not committed yet
+
+**What changed**
+- Speech to text works. On the computer: Parakeet v3 (fastest, 25 languages), CzechSpeech (most accurate in Czech), Whisper turbo and Whisper large-v3 (99 languages). Online: OpenAI gpt-transcribe and Whisper with the user's own key. Each has a description with accuracy, speed and memory.
+- The result is a track in the video, an SRT file next to it, or text burned into the picture.
+- Models are downloaded by a button, can be cancelled, continue after an interruption, and can be deleted.
+- The time estimate learns the real speed of each speech model and of stabilization, as it already did for codecs, and the remaining time of a transcription follows its real progress.
+- Speaker recognition and the other online services are hidden.
+
+**How**
+- whisper.cpp does the recognition. Its official build has no small version for graphics cards, so the Vulkan part comes from the llama.cpp release with the same source. It works with NVIDIA, AMD and Intel; when it fails, the processor takes over.
+- FFmpeg extracts the first enabled audio track and Silero finds the speech. For Parakeet, CzechSpeech and gpt-transcribe the sound is cut in the pauses.
+- Whisper runs without the text of the previous part (`-mc 0`), because large-v3 otherwise left out whole sentences.
+- One general download replaced the one for FFmpeg only: fixed releases, SHA-256 checked before use.
+- The key stays in memory and goes to curl through its input, so it is in no log and no list of processes.
+
+**Result**
+- 5 minutes of Czech read by different people (FLEURS, 470 words), RTX 4060 Laptop, whole path in the app: Parakeet 5 s and 14.0% wrong words, CzechSpeech 12 s and 10.4%, Whisper turbo 14 s and 12.8%, large-v3 30 s and 11.9%. About 0.9 GB of graphics memory, large-v3 2.1 GB. The accuracy shown in the app is the published one (CzechSpeech model card).
+- Checked: all outputs in MP4, MKV and WebM, silence, a sample from the middle, pause, stop, cancelled and resumed download, a failing graphics card, a wrong key, no internet.
+- OpenAI was checked only against a local stand-in, not the real service. Processor speed was measured on 30 s only, for turbo with another program running. Not checked: AMD, long films, real recordings with noise.
+
+---
+
+## 2026-12-26 – Stabilization
+Commit: not committed yet
+
+**What changed**
+- New filter Stabilization (gentle, medium, strong) for shaky handheld footage. It only shifts, rotates and zooms the picture and never warps it. Uncovered edges are cropped away.
+- It needs FFmpeg, which is not part of the app. The first time the filter is turned on, the app asks whether to download it (120 MB).
+
+**How**
+- FFmpeg with vid.stab measures the shake and writes a steady copy of the video into the temporary folder with all tracks in the same order. The engine then encodes that copy as usual.
+- The download comes from a fixed release, is checked against its SHA-256 and unpacked with the curl, certutil and tar that Windows has. It is stored in the data folder of the app.
+- Cropping is done before stabilizing, so black bars do not move into the picture. The time estimate includes stabilization, and these videos encode one at a time.
+- Left out for 10-bit video, discs, and together with deinterlacing or detelecine; the filter says so.
+
+**Result**
+- Synthetic shake on a still picture: the change between frames fell from 14.9 to 5.2 (gentle) and 0.4 (medium, strong). No empty edges, also with sudden jolts.
+- Checked in the app: download, all strengths, stop in each pass, pause, a 3 s sample, 8-bit HLG, recording date, a file with 2 audio and 8 subtitle tracks, custom crop, a preset saved before this change. The older tests t1 and q8 give the same results.
+- Not checked: real camera footage, long videos.
+
+---
+
 ## 2026-12-20 – Version 0.4
 Commit: 00a9fb9
 
