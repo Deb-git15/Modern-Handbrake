@@ -6,7 +6,7 @@ Newest changes come first.
 ---
 
 ## 2026-12-27 – Enlarging videos with AI
-Commit: not committed yet, branch `fotky`.
+Commit: `a6596e1`, branch `experimental`.
 
 **What changed**
 - Size > Resize > Enlarge has a new choice: ordinary, or with AI, with a strength of 0 to 100 % (default 70 %). It works in the 15 s sample, the queue and presets.
@@ -26,7 +26,7 @@ Commit: not committed yet, branch `fotky`.
 ---
 
 ## 2026-12-27 – Photo presets, filters for one photo, author and copyright, a file size limit, straightening
-Commit: not committed yet, branch `fotky`.
+Commit: `a6596e1`, branch `experimental`.
 
 **What changed**
 - Presets for photos, saved and applied whole or by part (Size, Filters, Format). The author and copyright stay out of them.
@@ -49,7 +49,7 @@ Commit: not committed yet, branch `fotky`.
 - Not checked: Lightroom, a real iPhone HEIC, AMD encoders, films of real length, copied PGS and VOBSUB subtitles with a limit.
 
 ## 2026-12-27 – Photos can be saved as DNG
-Commit: not committed yet, branch `fotky`.
+Commit: `a6596e1`, branch `experimental`.
 
 **What changed**
 - DNG next to 16-bit TIFF, for Lightroom. ARW cannot be written, it holds data straight from Sony's sensor.
@@ -63,7 +63,7 @@ Commit: not committed yet, branch `fotky`.
 - Not checked: Lightroom and Photoshop.
 
 ## 2026-12-27 – Photo list in line with the camera data, bottom bar easier to notice
-Commit: not committed yet, branch `fotky`.
+Commit: `a6596e1`, branch `experimental`.
 
 **What changed**
 - In Photos > Basic the list and the camera data end at the same height, right above the bottom bar. The photo takes the space that is left.
@@ -76,7 +76,7 @@ Commit: not committed yet, branch `fotky`.
 - Both edges within 0.01 px at 1280x800, 1800x1000 and 1100x560, with 3 and 24 photos and with the bar pinned. Below 900 px the parts stay under each other. Light and dark mode checked.
 
 ## 2026-12-27 – Photo mode (experimental version)
-Commit: not committed yet, branch `fotky` in a separate copy of the project. The released app is unchanged.
+Commit: `a6596e1`, branch `experimental` in a separate copy of the project. The released app is unchanged.
 
 **What changed**
 - A Video / Photos switch. Photos have the same layout as videos: Basic (list and camera data), Size, Filters, Format, and one shared queue.
@@ -102,7 +102,7 @@ Commit: not committed yet, branch `fotky` in a separate copy of the project. The
 ---
 
 ## 2026-12-26 – Speech to text
-Commit: not committed yet
+Commit: `a6596e1`, branch `experimental`
 
 **What changed**
 - Speech to text works. On the computer: Parakeet v3 (fastest, 25 languages), CzechSpeech (most accurate in Czech), Whisper turbo and Whisper large-v3 (99 languages). Online: OpenAI gpt-transcribe and Whisper with the user's own key. Each has a description with accuracy, speed and memory.
@@ -126,7 +126,7 @@ Commit: not committed yet
 ---
 
 ## 2026-12-26 – Stabilization
-Commit: not committed yet
+Commit: `a6596e1`, branch `experimental`
 
 **What changed**
 - New filter Stabilization (gentle, medium, strong) for shaky handheld footage. It only shifts, rotates and zooms the picture and never warps it. Uncovered edges are cropped away.
