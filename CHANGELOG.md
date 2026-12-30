@@ -6,7 +6,7 @@ Newest changes come first.
 ---
 
 ## 2026-12-30 – 0.5: fixes before the release, .deb and a CasaOS image built on GitHub
-Commit: @HASH@
+Commit: bbdff79
 
 **What changed**
 - Fixed: when the first video had mono sound, every other video in the queue was converted to mono too. Each video now keeps stereo when it has it.
