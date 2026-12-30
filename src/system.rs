@@ -7,7 +7,7 @@ use windows_sys::Win32::{
     Graphics::Dwm::DwmSetWindowAttribute,
     Security::{Authorization::*, *},
     Storage::FileSystem::*,
-    System::{Power::*, SystemInformation::GetLocalTime, Threading::*},
+    System::{Power::*, SystemInformation::{GetLocalTime, GetLogicalProcessorInformation, RelationProcessorCore, SYSTEM_LOGICAL_PROCESSOR_INFORMATION}, Threading::*},
     UI::{Shell::*, WindowsAndMessaging::*},
 };
 
@@ -234,6 +234,28 @@ pub fn suspend(child: &std::process::Child, on: bool) {
     unsafe { if on { NtSuspendProcess(process) } else { NtResumeProcess(process) } };
 }
 
+// the processors of each core, on computers with more than 64 only those of one group
+pub fn cores() -> Vec<Vec<usize>> {
+    let one = size_of::<SYSTEM_LOGICAL_PROCESSOR_INFORMATION>();
+    let mut bytes = 0;
+    unsafe { GetLogicalProcessorInformation(null_mut(), &mut bytes) };
+    let mut all: Vec<SYSTEM_LOGICAL_PROCESSOR_INFORMATION> = vec![unsafe { std::mem::zeroed() }; bytes as usize / one];
+    if all.is_empty() || unsafe { GetLogicalProcessorInformation(all.as_mut_ptr(), &mut bytes) } == 0 {
+        return (0..std::thread::available_parallelism().map_or(1, |n| n.get())).map(|n| vec![n]).collect();
+    }
+    let mut cores: Vec<Vec<usize>> = all.iter().filter(|i| i.Relationship == RelationProcessorCore)
+        .map(|i| (0..usize::BITS as usize).filter(|n| i.ProcessorMask >> n & 1 == 1).collect()).collect();
+    cores.sort();
+    cores
+}
+
+// lets the engine run only on these processors, also when it is already running
+pub fn limit(child: &std::process::Child, cpus: &[usize]) {
+    use std::os::windows::io::AsRawHandle;
+    let mask = cpus.iter().filter(|n| **n < usize::BITS as usize).fold(0usize, |m, n| m | 1 << n);
+    unsafe { SetProcessAffinityMask(child.as_raw_handle() as HANDLE, mask) };
+}
+
 pub fn keep_awake(on: bool) {
     // the flag holds only while its thread lives, so one thread sets it all
     static TO: std::sync::OnceLock<std::sync::Mutex<std::sync::mpsc::Sender<bool>>> = std::sync::OnceLock::new();
@@ -314,6 +336,12 @@ pub fn compare(a: &str, b: &str) -> Ordering {
 }
 
 // ---------- files ----------
+// also the recycle bin of a drive, which holds deleted videos
+pub fn hidden(e: &std::fs::DirEntry) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    e.file_name().to_string_lossy().starts_with('.') || e.metadata().is_ok_and(|m| m.file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0)
+}
+
 pub fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
     // unlike std::fs::rename this never replaces an existing file
     let (from, to) = (wide(&from.to_string_lossy()), wide(&to.to_string_lossy()));
@@ -360,8 +388,9 @@ pub fn deny_delete(dir: &Path, on: bool) {
 }
 
 // ---------- open in other programs ----------
-pub fn open(what: &str) {
-    unsafe { ShellExecuteW(null_mut(), wide("open").as_ptr(), wide(what).as_ptr(), null(), null(), SW_SHOWNORMAL) };
+// false when there is no program for it
+pub fn open(what: &str) -> bool {
+    unsafe { ShellExecuteW(null_mut(), wide("open").as_ptr(), wide(what).as_ptr(), null(), null(), SW_SHOWNORMAL) as usize > 32 }
 }
 
 pub fn show(path: &str) {

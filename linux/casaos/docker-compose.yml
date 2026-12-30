@@ -1,9 +1,8 @@
-# On the server, in this folder: docker compose up -d --build
+# CasaOS: App Store > Custom Install > Import, paste this file. Other servers: docker compose up -d
 name: handbrake-modern
 services:
   handbrake-modern:
-    build: .
-    image: handbrake-modern:local
+    image: ghcr.io/deb-git15/handbrake-modern:latest
     container_name: handbrake-modern
     restart: unless-stopped
     ports:

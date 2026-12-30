@@ -20,11 +20,23 @@ pub fn app_data() -> PathBuf {
 }
 
 fn temp_root() -> PathBuf {
+    // on Linux all users share one temporary folder and only the owner may write to what is in it
+    #[cfg(target_os = "linux")]
+    return std::env::temp_dir().join(format!("HandBrakeModern-{}", unsafe { libc::getuid() }));
+    #[cfg(windows)]
     std::env::temp_dir().join("HandBrakeModern")
 }
 
 pub fn temp() -> PathBuf {
     temp_root().join(std::process::id().to_string())
+}
+
+pub fn make_temp() -> std::io::Result<()> {
+    std::fs::create_dir_all(temp())?;
+    // previews of the videos are nobody else's business
+    #[cfg(target_os = "linux")]
+    std::fs::set_permissions(temp(), std::os::unix::fs::PermissionsExt::from_mode(0o700))?;
+    Ok(())
 }
 
 // folders left by a previous run that crashed
@@ -118,7 +130,11 @@ pub fn log_file(what: &str) -> Result<(), String> {
         return Err("Log je prázdný".into());
     }
     match what {
-        "open" => system::open(&path.to_string_lossy()),
+        "open" => {
+            if !system::open(&path.to_string_lossy()) {
+                return Err("Log nejde otevřít".into());
+            }
+        }
         "find" => system::show(&path.to_string_lossy()),
         _ => std::fs::remove_file(path).map_err(|e| e.to_string())?,
     }
@@ -147,29 +163,84 @@ static LATER: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 pub fn open_later(paths: Vec<String>) {
     *LATER.lock().unwrap() = paths;
 }
-pub fn to_open() -> Vec<String> {
+pub fn to_open() -> Vec<Value> {
     #[cfg(target_os = "linux")]
-    return std::mem::take(&mut LATER.lock().unwrap());
+    return videos(&std::mem::take(&mut *LATER.lock().unwrap()));
     #[cfg(windows)]
     Vec::new()
 }
 
-pub fn videos(paths: &[String]) -> Vec<String> {
+// files stay as they are, a video found in a folder comes with that folder and the place for its converted copy, so that the page can keep the subfolders
+pub fn videos(paths: &[String]) -> Vec<Value> {
     let mut out = Vec::new();
     for p in paths {
         let path = Path::new(p);
         if !path.is_dir() || is_disc(path) {
-            out.push(p.clone());
-            continue;
+            out.push(json!(p));
+        } else {
+            let mut found = Vec::new();
+            let to = place(path);
+            // a copy made inside the folder must not be converted again with it
+            search(path, &|d| to == path && is_copy(d, path), &mut found);
+            let to = to.join("").to_string_lossy().into_owned(); // ends with a separator
+            out.extend(found.into_iter().map(|f| json!({ "path": f, "root": p, "to": to })));
         }
-        let mut found: Vec<String> = std::fs::read_dir(path).into_iter().flatten().flatten().map(|e| e.path())
-            .filter(|f| f.is_file() && f.extension().is_some_and(|e| VIDEO.iter().any(|v| e.eq_ignore_ascii_case(v))))
-            .map(|f| f.to_string_lossy().into_owned())
-            .collect();
-        found.sort_by(|a, b| system::compare(a, b));
-        out.extend(found);
     }
     out
+}
+
+// The converted copy goes next to the folder. A whole drive or a volume of a container has nothing next to it
+// (or another disk, where the copy would be lost with the container), so there the copy goes inside.
+fn place(folder: &Path) -> PathBuf {
+    let beside = folder.parent().filter(|p| {
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let disk = |p: &Path| p.metadata().map(|m| m.dev()).ok();
+            if disk(p) != disk(folder) {
+                return false;
+            }
+        }
+        let trial = p.join(format!(".{}", unique()));
+        std::fs::create_dir(&trial).and_then(|_| std::fs::remove_dir(&trial)).is_ok()
+    });
+    beside.unwrap_or(folder).to_path_buf()
+}
+
+// a folder named by treeOut in app.html, such as "Videos AV1-30" or "Videos H265-4000k"
+fn is_copy(dir: &Path, folder: &Path) -> bool {
+    let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let (dir, folder) = (name(dir), name(folder));
+    let Some((codec, quality)) = dir.strip_prefix(&folder).and_then(|r| r.trim_start().split_once('-')) else { return false };
+    let quality = quality.strip_suffix('k').unwrap_or(quality);
+    ["AV1", "H265", "H264", "VP9"].contains(&codec) && !quality.is_empty() && quality.bytes().all(|b| b.is_ascii_digit())
+}
+
+// the videos of a folder first, then its subfolders; hidden ones, unfinished copies and links to folders are left out
+fn search(dir: &Path, skip: &dyn Fn(&Path) -> bool, out: &mut Vec<String>) {
+    let (mut files, mut dirs) = (Vec::new(), Vec::new());
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let (path, link) = (e.path(), e.file_type().is_ok_and(|t| t.is_symlink()));
+        let name = path.to_string_lossy().into_owned();
+        if system::hidden(&e) || path.file_stem().is_some_and(|n| n.to_string_lossy().ends_with(".cast")) {
+            continue;
+        }
+        if path.is_dir() {
+            if is_disc(&path) {
+                files.push(name);
+            } else if !link && !skip(&path) {
+                dirs.push(name);
+            }
+        } else if path.is_file() && path.extension().is_some_and(|e| VIDEO.iter().any(|v| e.eq_ignore_ascii_case(v))) {
+            files.push(name);
+        }
+    }
+    files.sort_by(|a, b| system::compare(a, b));
+    dirs.sort_by(|a, b| system::compare(a, b));
+    out.append(&mut files);
+    for d in dirs {
+        search(Path::new(&d), &|_| false, out);
+    }
 }
 
 fn is_disc(p: &Path) -> bool {
@@ -184,6 +255,37 @@ mod tests {
         let home = r"C:\Users\Jan";
         assert_eq!(super::hide_home(r"a c:\users\jan\v.mp4 Č C:\Users\Jan\x", home), r"a ~\v.mp4 Č ~\x");
         assert_eq!(super::hide_home("nothing", home), "nothing");
+    }
+
+    #[test]
+    fn finds_videos_in_subfolders() {
+        let t = std::env::temp_dir().join(format!("hbm-find-{}", std::process::id()));
+        for f in ["b.mp4", "a.MKV", "note.txt", "Lan/x.mp4", "Lan/deep/y.mov", ".hidden/z.mp4", ".part.mp4", "empty/n.txt", "disc/VIDEO_TS/v.vob", "b.1a2b3c.cast.mp4"] {
+            std::fs::create_dir_all(t.join(f).parent().unwrap()).unwrap();
+            std::fs::write(t.join(f), b"").unwrap();
+        }
+        // the recycle bin of a drive is only marked as hidden
+        #[cfg(windows)]
+        {
+            std::fs::create_dir(t.join("$BIN")).unwrap();
+            std::fs::write(t.join("$BIN/deleted.mp4"), b"").unwrap();
+            assert!(std::process::Command::new("attrib").arg("+h").arg(t.join("$BIN")).status().unwrap().success());
+        }
+        let root = t.to_string_lossy().into_owned();
+        let one = t.join("b.mp4").to_string_lossy().into_owned();
+        let got = super::videos(&[root.clone(), one.clone()]);
+        super::remove(&t);
+        let want: Vec<_> = ["a.MKV", "b.mp4", "disc", "Lan/x.mp4", "Lan/deep/y.mov"].iter()
+            .map(|f| serde_json::json!({ "path": f.split('/').fold(t.clone(), |p, s| p.join(s)).to_string_lossy(), "root": root, "to": std::env::temp_dir().join("").to_string_lossy() }))
+            .chain([serde_json::json!(one)]).collect();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn knows_its_own_copies() {
+        let is = |d: &str, f: &str| super::is_copy(std::path::Path::new(d), std::path::Path::new(f));
+        assert!(is("/v/v AV1-30", "/v") && is("/v/v H265-4000k", "/v") && is("/AV1-30", "/"));
+        assert!(!is("/v/v 2024-05", "/v") && !is("/v/AV1", "/v") && !is("/v/v AV1-", "/v") && !is("/v/other AV1-30", "/v"));
     }
 
     #[test]

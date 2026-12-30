@@ -251,11 +251,14 @@ fn uri(path: &str) -> String {
     gio::File::for_path(path).uri().into()
 }
 
-pub fn open(what: &str) {
+// false when there is no program for it, for example in a container
+pub fn open(what: &str) -> bool {
     let to = if what.starts_with("https://") { what.to_string() } else { uri(what) };
-    if let Err(e) = gio::AppInfo::launch_default_for_uri(&to, gio::AppLaunchContext::NONE) {
+    let opened = gio::AppInfo::launch_default_for_uri(&to, gio::AppLaunchContext::NONE);
+    if let Err(e) = &opened {
         crate::files::log(&format!("Nejde otevřít: {e}"));
     }
+    opened.is_ok()
 }
 
 pub fn show(path: &str) {
@@ -313,6 +316,39 @@ pub fn suspend(child: &Child, on: bool) {
     unsafe { libc::kill(child.id() as i32, if on { libc::SIGSTOP } else { libc::SIGCONT }) };
 }
 
+// the processors of each core that the app may use
+pub fn cores() -> Vec<Vec<usize>> {
+    let mut set: libc::cpu_set_t = unsafe { std::mem::zeroed() };
+    unsafe { libc::sched_getaffinity(0, size_of_val(&set), &mut set) };
+    let mut cores = std::collections::BTreeMap::<String, Vec<usize>>::new();
+    for n in (0..libc::CPU_SETSIZE as usize).filter(|n| unsafe { libc::CPU_ISSET(*n, &set) }) {
+        let same = std::fs::read_to_string(format!("/sys/devices/system/cpu/cpu{n}/topology/thread_siblings_list"));
+        cores.entry(same.unwrap_or_else(|_| n.to_string())).or_default().push(n);
+    }
+    let mut cores: Vec<_> = cores.into_values().collect();
+    cores.sort();
+    cores
+}
+
+// lets the engine run only on these processors, also when it is already running
+pub fn limit(child: &Child, cpus: &[usize]) {
+    let mut set: libc::cpu_set_t = unsafe { std::mem::zeroed() };
+    cpus.iter().for_each(|n| unsafe { libc::CPU_SET(*n, &mut set) });
+    // every thread has its own setting; new ones take it from the thread that starts them, so go on until there are no more
+    let mut done = std::collections::HashSet::new();
+    loop {
+        let all = std::fs::read_dir(format!("/proc/{}/task", child.id())).into_iter().flatten().flatten();
+        let new: Vec<i32> = all.filter_map(|t| t.file_name().to_str()?.parse().ok()).filter(|t| !done.contains(t)).collect();
+        if new.is_empty() {
+            break;
+        }
+        for t in new {
+            unsafe { libc::sched_setaffinity(t, size_of_val(&set), &set) };
+            done.insert(t);
+        }
+    }
+}
+
 pub fn is_running(pid: u32) -> bool {
     // the number may belong to somebody else by now, then the folder is ours to delete
     std::fs::read_link(format!("/proc/{pid}/exe")).is_ok_and(|e| e.to_string_lossy().contains(APP))
@@ -368,6 +404,10 @@ pub fn compare(a: &str, b: &str) -> Ordering {
 }
 
 // ---------- files ----------
+pub fn hidden(e: &std::fs::DirEntry) -> bool {
+    e.file_name().as_bytes().starts_with(b".")
+}
+
 // unlike std::fs::rename this never replaces an existing file
 pub fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
     let c = |p: &Path| CString::new(p.as_os_str().as_bytes()).map_err(std::io::Error::other);

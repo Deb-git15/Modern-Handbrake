@@ -1,7 +1,7 @@
 // Starts the built app, opens a video, encodes it and closes the app: node try-windows.mjs FOLDER
 // The page has to listen on port 9333, release.yml sets it in the registry.
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 
@@ -47,6 +47,21 @@ try {
     console.log(j);
     check(codec + ' encoded', j.status === 'done' && existsSync(j.out) && statSync(j.out).size > 1000);
   }
+  // a folder with a subfolder, a comment in the result and one processor core, changed while it runs
+  const root = join(work, 'Videa'), inside = join(root, 'den 1', 'b.mp4');
+  mkdirSync(join(root, 'den 1'), { recursive: true });
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:d=20', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', inside]);
+  await run(`await openPaths([${JSON.stringify({ path: inside, root, to: work + '\\' })}]);S.v.codec='svt_av1';S.v.rf=30;S.v.speed=5;S.q=[];render();startEncode()`);
+  await wait(1500);
+  await run(`await api('limit',{cores:1})`);
+  const cpus = execFileSync('powershell', ['-Command', "'{0:X}/{1}' -f [int64](Get-Process HandBrakeCLI).ProcessorAffinity,$env:NUMBER_OF_PROCESSORS"], { encoding: 'utf8' }).trim();
+  console.log('processors of the engine', cpus);
+  check('processor limit', ['1', '3'].includes(cpus.split('/')[0]) && +cpus.split('/')[1] > 2);
+  const t = await run(`await api('limit',{pct:100});while(S.enc)await new Promise(r=>setTimeout(r,200));return S.q.map(j=>j.err||j.out)[0]`);
+  console.log(t);
+  check('subfolder kept', t === join(work, 'Videa AV1-30', 'den 1', 'b.mp4') && existsSync(t));
+  const note = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags=comment', '-of', 'csv=p=0', t], { encoding: 'utf8' }).trim();
+  check('comment: ' + note, note.includes('HandBrake Modern, AV1 (SVT-AV1), RF 30, preset 5'));
   const f = await run(`const u=src().pics;await api('forget',{url:u});return await ${pic.replace('picture(src(),1)', "picture(src(),1)+'?again'")}`);
   check('forgotten pictures are gone', f === 0);
   const shot = await send('Page.captureScreenshot', { format: 'png' });

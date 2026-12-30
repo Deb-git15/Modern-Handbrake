@@ -5,6 +5,95 @@ Newest changes come first.
 
 ---
 
+## 2026-12-30 – 0.5: fixes before the release, .deb and a CasaOS image built on GitHub
+Commit: @HASH@
+
+**What changed**
+- Fixed: when the first video had mono sound, every other video in the queue was converted to mono too. Each video now keeps stereo when it has it.
+- Fixed: videos with very long names (about 240 bytes on Linux) could not be converted.
+- Fixed: a whole drive or a container volume opened as a folder (`/videos` on CasaOS, a USB drive) has no place next to it for the converted copy. The copy is made inside it and is left out when the folder is opened again.
+- Fixed: opening a drive on Windows also took deleted videos from its recycle bin. Hidden folders are left out there as well.
+- Fixed: on Linux a second user of the same computer could not start the app, because the temporary folder belonged to the first one. The folder with previews is now readable only by its owner.
+- Fixed: the comment of the source was not visible in MKV, players show only one. Both are in one comment now, as in MP4.
+- Fixed: a pause clicked while the previous encode was still ending did nothing. A processor limit changed while encoding no longer spoils the estimate of speed.
+- Only the first 20 open videos keep their preview pictures, the others get theirs while they encode. Hundreds of 4K videos could fill the temporary folder, which is often in memory.
+- "All selected" clicked while a folder is loading also remembers the name and comment settings of that moment. Dropping a folder without videos says so. When no program can play the sample or open the log, the app says so.
+- CasaOS: a ready image `ghcr.io/deb-git15/handbrake-modern`, installed by importing `docker-compose.yml`. The `.deb` is back in the release.
+
+**How**
+- `files::place` tries to create a folder next to the opened one (on Linux it also has to be the same disk) and sends the place to the page as `to`; `is_copy` knows the names made by `treeOut`.
+- `release.yml` builds the engine and the `.deb` on Debian 12, installs it on Debian 12 and 13, builds the container and converts a folder with subfolders in each of them and on Arch (`.github/try-linux.sh`). The Windows trial also covers a subfolder, the comment and the processor limit.
+
+**Result**
+- `cargo test --release` passes on Windows (12 tests), Arch and Debian (14), two are new.
+- GitHub, a folder with a subfolder converted to AV1 MP4 with the right channels and comment: the installer and the portable version on Windows, the packages on Arch, Debian 12 and 13, the container (its page opens, the copy is made inside `/videos` and belongs to the user). On Windows the engine kept to one core of two when limited while running.
+- Linux (CachyOS): a file name of 248 bytes, a folder on its own mount, 30 videos added while loading, a pause during a stop, quitting while encoding, MKV and WebM, a camera video on NVENC; 318 clicks through all settings gave no broken switch.
+- Not tried: CasaOS itself, folders in the recycle bin of a real Windows drive (only a hidden folder), a second user on one computer.
+
+---
+
+## 2026-12-29 – "All selected" adds the whole folder even while it is loading
+Released in 0.5.
+
+**What changed**
+- Fixed: adding all videos to the queue took only those already loaded, 254 of 511 in a large folder. The rest now follows by itself as it loads, with the settings from the moment of the click. The menu and the message show the full number.
+
+**How**
+- `S.left` counts the videos still loading, `S.rest` keeps the settings and `addRest` adds each new video. Clearing the queue or opening something else cancels it; if the queue runs out first, encoding goes on with the next video.
+
+**Result**
+- Linux: "All selected" clicked with 4 of 80 clips loaded, settings changed afterwards: 80 jobs, all with the original settings. Clearing and stopping while loading also tried.
+
+---
+
+## 2026-12-29 – Bit depth chosen by each video
+Released in 0.5.
+
+**What changed**
+- Video > Colour depth has a new default "Match video": 10-bit for HDR and for videos that already have 10 bits, 8-bit for the rest. In the queue it is decided for each video, before that the first video decided for most of them. H.264 stays 8-bit, few devices play it in 10.
+- A depth chosen by hand now applies to every video. With 8-bit, HDR is converted to SDR.
+
+**How**
+- `S.v.bits` (`auto`, 8 or 10) replaces `S.v.depth`; presets saved earlier use `auto`.
+
+**Result**
+- Linux, six clips converted to AV1 in one queue: SDR H.265 and H.264 gave 8-bit, HLG (10-bit and 8-bit source), HDR10 and 10-bit SDR gave 10-bit, HDR stayed HDR. The queue is the same whether an SDR or an HDR video is first.
+
+---
+
+## 2026-12-29 – Choice of what goes to metadata, processor limit
+Released in 0.5.
+
+**What changed**
+- "Note the conversion in metadata" has buttons for its parts (app, codec, quality, preset), a field for the user's own text and a preview, for example `HandBrake Modern, AV1 (SVT-AV1), RF 30, preset 6, my text`. The choice is remembered.
+- Video > Encoding speed has "Processor limit", in cores or percent. It is remembered, applies to codecs that run on the processor and to the 15 s sample, and can be changed while encoding.
+
+**How**
+- The engine may run only on chosen processors: `sched_setaffinity` for each of its threads on Linux, `SetProcessAffinityMask` on Windows. Cores are taken whole with both their threads, percent is rounded to threads. The estimated time counts with the limit.
+
+**Result**
+- `cargo test --release` passes (12 tests, one new). Linux, Ryzen 5 7600X (6 cores, 12 threads), AV1 in Full HD, load of the engine: 2 cores about 390 %, 50 % about 570 %, 4 cores about 750 %, no limit about 900 to 1000 %; each change took effect on the running video.
+
+---
+
+## 2026-12-29 – Whole folders with subfolders, a note about the conversion in metadata
+Released in 0.5.
+
+**What changed**
+- Opening or dropping a folder also finds the videos in its subfolders. Hidden files and folders and links to folders are left out.
+- Basic > Output has a new choice "Keep folders", on by default for a folder: `Videos` is converted to `Videos AV1-30` next to it (codec and quality), with the same subfolders. The folder button chooses another place for it.
+- Basic > Output has a new choice "Note the conversion in metadata", on by default: the comment of the video says how it was converted. The comment of the source stays above it.
+
+**How**
+- `files::videos` returns the opened folder with every video found in it, `treeOut` in `app.html` makes the output folder from it.
+- HandBrakeCLI cannot write its own comment, so the new `src/tag.rs` adds it to the finished file in place, before it gets its final name: `©cmt` in MP4 (the video data moves when the header is first), a `Tags` element linked from the `SeekHead` in MKV and WebM. A file with an unexpected structure is left as it is.
+
+**Result**
+- `cargo test --release` passes (11 tests, three new). Linux, on a virtual display: a folder with subfolders and AV1, H.265 and H.264 MP4 clips was converted to AV1 MP4; all files decode without errors, can be seeked and have the comment. MKV and WebM were tried with one clip each.
+- A folder with 512 videos opens at about 160 videos a minute. Not tried: Windows, discs inside a folder, files over 4 GB.
+
+---
+
 ## 2026-12-22 – 0.4.1: smaller program, temporary previews cleaned up
 Commit: ea62116
 

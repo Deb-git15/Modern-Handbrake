@@ -1,5 +1,5 @@
 // Runs HandBrakeCLI and keeps track of what is running.
-use crate::{files, system, Ev};
+use crate::{files, system, tag, Ev};
 use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
@@ -24,6 +24,7 @@ pub struct Job {
     pub done: AtomicBool,
     partial: Mutex<Option<PathBuf>>,
     kind: Kind,
+    on_cpu: bool, // encodes on the processor, so the limit applies
 }
 
 #[derive(Default, PartialEq, Clone, Copy)]
@@ -46,23 +47,40 @@ impl Job {
     }
 }
 
+// the processors that encoding may use, None = all
+static CPUS: Mutex<Option<Vec<usize>>> = Mutex::new(None);
+
+// "cores": whole cores, "pct": percent of all processors, rounded, at least one
+fn choose(cores: &[Vec<usize>], m: &Value) -> Option<Vec<usize>> {
+    let all: Vec<usize> = cores.concat();
+    let n = if let Some(n) = m["cores"].as_u64() {
+        cores.iter().take((n as usize).max(1)).map(Vec::len).sum()
+    } else {
+        ((all.len() as f64 * m["pct"].as_f64()? / 100.0).round() as usize).max(1)
+    };
+    (n < all.len()).then(|| all[..n].to_vec())
+}
+
 #[derive(Default)]
 pub struct Jobs(Mutex<Vec<Arc<Job>>>);
 
 impl Jobs {
-    fn add(&self, kind: Kind) -> Arc<Job> {
-        let job = Arc::new(Job { kind, ..Default::default() });
+    fn add(&self, kind: Kind, on_cpu: bool) -> Arc<Job> {
+        let job = Arc::new(Job { kind, on_cpu, ..Default::default() });
         self.0.lock().unwrap().push(job.clone());
         job
     }
-    pub fn add_encode(&self, run: i64) -> Arc<Job> {
-        self.add(Kind::Encode(run))
+    pub fn add_encode(&self, run: i64, on_cpu: bool) -> Arc<Job> {
+        self.add(Kind::Encode(run), on_cpu)
     }
     pub fn add_sample(&self) -> Arc<Job> {
-        self.add(Kind::Sample)
+        self.add(Kind::Sample, false)
     }
     pub fn add_other(&self) -> Arc<Job> {
-        self.add(Kind::Other)
+        self.add(Kind::Other, false)
+    }
+    pub fn add_clip(&self, on_cpu: bool) -> Arc<Job> {
+        self.add(Kind::Other, on_cpu)
     }
     pub fn remove(&self, job: &Arc<Job>) {
         let mut all = self.0.lock().unwrap();
@@ -86,6 +104,17 @@ impl Jobs {
             job.kill();
             while !job.done.load(Ordering::SeqCst) {
                 sleep(Duration::from_millis(20));
+            }
+        }
+    }
+    pub fn limit(&self, m: &Value) {
+        let cores = system::cores();
+        let mut cpus = CPUS.lock().unwrap(); // held until the end, so that a job starting now does not miss it
+        *cpus = choose(&cores, m);
+        let now = cpus.clone().unwrap_or_else(|| cores.concat());
+        for job in self.matching(|_| true).iter().filter(|j| j.on_cpu) {
+            if let Some(c) = job.child.lock().unwrap().as_ref() {
+                system::limit(c, &now);
             }
         }
     }
@@ -141,7 +170,13 @@ fn run(args: &[String], line: impl FnMut(&str), temp: Option<&Path>, job: &Job) 
         "Motor nejde spustit"
     })?;
     let (out, err) = (child.stdout.take().unwrap(), child.stderr.take().unwrap());
-    *job.child.lock().unwrap() = Some(child);
+    {
+        let cpus = CPUS.lock().unwrap();
+        if let Some(cpus) = cpus.as_ref().filter(|_| job.on_cpu) {
+            system::limit(&child, cpus);
+        }
+        *job.child.lock().unwrap() = Some(child);
+    }
     if job.stopped() {
         job.kill(); // the stop came before the engine started
     }
@@ -235,6 +270,7 @@ pub fn hello(jobs: &Jobs) -> Result<Value, String> {
         "encoders": list.split_whitespace().collect::<Vec<_>>(),
         "cpu": cpu,
         "gpus": gpus,
+        "cores": system::cores().len(),
         "dir": format!("{}{}", dirs::video_dir().or_else(dirs::home_dir).unwrap_or_default().display(), std::path::MAIN_SEPARATOR),
         "open": files::to_open(),
     }))
@@ -320,8 +356,20 @@ pub fn clip(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
     if code != 0 || !file.is_file() {
         return Err(fail(&log));
     }
-    system::open(&file.to_string_lossy());
+    if !system::open(&file.to_string_lossy()) {
+        return Err("V systému není program, který by video přehrál".into());
+    }
     Ok(Value::Null)
+}
+
+// A name may have 255 bytes, on Windows 255 characters. This leaves room for what is added to it.
+fn cut(name: &str, room: usize) -> &str {
+    let mut left = 255usize.saturating_sub(room);
+    let end = name.char_indices().find(|(_, c)| {
+        let n = if cfg!(windows) { c.len_utf16() } else { c.len_utf8() };
+        left.checked_sub(n).map(|l| left = l).is_none()
+    });
+    name[..end.map_or(name.len(), |(i, _)| i)].trim_end()
 }
 
 pub fn encode(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
@@ -329,9 +377,11 @@ pub fn encode(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
     let want = std::path::absolute(m["out"].as_str().unwrap_or_default()).map_err(|e| e.to_string())?;
     let dir = want.parent().unwrap_or(Path::new("")).to_path_buf();
     std::fs::create_dir_all(&dir).map_err(|_| format!("Do složky nejde ukládat: {}", dir.display()))?;
-    let name = want.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let ext = want.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-    let partial = dir.join(format!("{name}.{}.cast{ext}", &files::unique()[..6]));
+    let name = want.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    let name = if cut(&name, ext.len()) == name { name } else { cut(&name, ext.len() + 6).to_string() }; // 6: " (999)"
+    let want = dir.join(format!("{name}{ext}"));
+    let partial = dir.join(format!("{}.{}.cast{ext}", cut(&name, ext.len() + 12), &files::unique()[..6]));
     *job.partial.lock().unwrap() = Some(partial.clone());
 
     system::keep_awake(true); // the computer does not sleep while encoding
@@ -357,12 +407,21 @@ pub fn encode(m: &Value, job: &Arc<Job>) -> Result<Value, String> {
         if code != 0 || error != 0 || !partial.is_file() {
             return Err(fail(&log));
         }
+        if let Some(text) = m["tag"].as_str() {
+            match tag::write(&partial, text, || job.stopped()) {
+                Ok(true) => {}
+                Ok(false) => files::log("Zápis do metadat vynechán, soubor má neznámou stavbu"),
+                Err(_) if job.stopped() => return Ok(json!({ "stopped": true })),
+                Err(e) if e.kind() == std::io::ErrorKind::StorageFull => return Err("Na disku není dost místa".into()),
+                Err(e) => return Err(e.to_string()),
+            }
+        }
         // never overwrite an existing file
         let free = || {
             let mut f = want.clone();
             let mut i = 2;
             while f.exists() {
-                f = dir.join(format!("{name} ({i}){ext}"));
+                f = dir.join(format!("{} ({i}){ext}", cut(&name, ext.len() + 6)));
                 i += 1;
             }
             f
@@ -409,6 +468,24 @@ mod tests {
         }
         drop(read);
         assert_eq!(got, [("Progress".into(), "{  \"A\": {  }}".into())]);
+    }
+
+    #[test]
+    fn chooses_processors() {
+        let cores = [vec![0, 4], vec![1, 5], vec![2, 6], vec![3, 7]];
+        let get = |m| choose(&cores, &m);
+        assert_eq!(get(json!({ "cores": 2 })), Some(vec![0, 4, 1, 5]));
+        assert_eq!(get(json!({ "pct": 40 })), Some(vec![0, 4, 1]));
+        assert_eq!(get(json!({ "pct": 1 })), Some(vec![0]));
+        assert_eq!((get(json!({ "cores": 4 })), get(json!({ "pct": 100 })), get(json!({}))), (None, None, None));
+    }
+
+    #[test]
+    fn cuts_long_names() {
+        let long = "ř".repeat(300);
+        assert_eq!(cut("short", 4), "short");
+        assert_eq!(cut(&long, 4).chars().count(), if cfg!(windows) { 251 } else { 125 });
+        assert_eq!(cut("a b", 253), "a"); // no space at the end
     }
 
     #[test]

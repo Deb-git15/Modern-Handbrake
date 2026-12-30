@@ -5,6 +5,7 @@
 
 mod engine;
 mod files;
+mod tag;
 #[cfg_attr(target_os = "linux", path = "linux.rs")]
 mod system;
 #[cfg_attr(target_os = "linux", path = "view_linux.rs")]
@@ -80,7 +81,7 @@ fn main() {
         if !system::first_instance(&args) || args.iter().any(|a| a == "--quit") {
             return;
         }
-        files::open_later(files::videos(&args));
+        files::open_later(args);
         system::prepare();
     }
     std::panic::set_hook(Box::new(|p| files::log(&format!("PÁD {p}"))));
@@ -96,7 +97,7 @@ fn main() {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     files::start_log();
     files::clean_temp();
-    std::fs::create_dir_all(files::temp())?;
+    files::make_temp()?;
 
     let events = EventLoopBuilder::<Ev>::with_user_event().build();
     let _ = PROXY.set(Mutex::new(events.create_proxy()));
@@ -158,7 +159,11 @@ impl App {
             #[cfg(target_os = "linux")]
             Ev::Launch(args) => {
                 self.reveal();
-                self.post(&json!({ "open": files::videos(&args) }).to_string());
+                // going through a large folder takes a while
+                std::thread::spawn(move || {
+                    let found = files::videos(&args);
+                    send(Ev::Post(json!({ "open": found, "none": found.is_empty() && !args.is_empty() }).to_string()));
+                });
             }
             #[cfg(windows)]
             Ev::Activated => {
@@ -258,6 +263,10 @@ impl App {
                 self.jobs.pause(m["on"].as_bool() == Some(true));
                 Some(Ok(Value::Null))
             }
+            "limit" => {
+                self.jobs.limit(&m);
+                Some(Ok(Value::Null))
+            }
             "dark" => {
                 system::dark(hwnd, m["on"].as_bool() == Some(true));
                 Some(Ok(Value::Null))
@@ -301,14 +310,14 @@ impl App {
         // registered right away, so that a stop arriving next already finds it
         let jobs = self.jobs.clone();
         let job: Option<Arc<Job>> = match cmd.as_str() {
-            "encode" => Some(jobs.add_encode(m["run"].as_i64().unwrap_or_default())),
+            "encode" => Some(jobs.add_encode(m["run"].as_i64().unwrap_or_default(), m["cpu"] == true)),
             "sample" => {
                 if m["first"].as_bool() == Some(true) {
                     jobs.kill_samples(); // nobody wants the older preview any more
                 }
                 Some(jobs.add_sample())
             }
-            "clip" => Some(jobs.add_other()),
+            "clip" => Some(jobs.add_clip(m["cpu"] == true)),
             _ => None,
         };
         std::thread::spawn(move || {

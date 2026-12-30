@@ -1,4 +1,4 @@
-# Pushing a v* tag builds the Windows and Arch Linux files, tries them and publishes them in Releases.
+# Pushing a v* tag builds the files for Windows, Arch Linux and Debian and the container for CasaOS, tries them and publishes them.
 # Pushing a build-* branch does the same without publishing, the files are in the run's artifacts.
 name: Release
 on:
@@ -56,10 +56,75 @@ jobs:
           ! ldd /usr/lib/handbrake-modern/handbrake-modern | grep 'not found'
       - uses: actions/upload-artifact@v4
         with: { name: arch, path: 'linux/handbrake-modern-*.pkg.tar.zst', if-no-files-found: error }
+      - run: pacman -S --noconfirm --needed xorg-server-xvfb ffmpeg ttf-dejavu
+      - run: .github/try-linux.sh
+
+  debian:
+    runs-on: ubuntu-latest
+    container: debian:12
+    timeout-minutes: 120
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config curl ca-certificates zstd libwebkit2gtk-4.1-dev libgtk-3-dev \
+            autoconf automake libtool libtool-bin cmake meson nasm ninja-build patch python3 git m4 clang libass-dev libbz2-dev libfontconfig-dev \
+            libfreetype-dev libfribidi-dev libharfbuzz-dev libjansson-dev liblzma-dev libmp3lame-dev libnuma-dev libogg-dev libopus-dev libspeex-dev \
+            libtheora-dev libturbojpeg0-dev libvorbis-dev libx264-dev libxml2-dev libvpx-dev zlib1g-dev libva-dev libdrm-dev
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4 # the engine takes most of the time and changes only with its version
+        with: { path: 'target/engine/HandBrake-*/build/HandBrakeCLI', key: "engine-${{ hashFiles('linux/build-deb.sh') }}" }
+      - run: linux/build-deb.sh
+        shell: bash
+      - run: cargo test --release --locked
+      - uses: actions/upload-artifact@v4
+        with: { name: debian, path: 'bin/dist/*.deb', if-no-files-found: error }
+
+  try-debian:
+    needs: debian
+    strategy:
+      matrix: { version: [12, 13] }
+    runs-on: ubuntu-latest
+    container: debian:${{ matrix.version }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: debian }
+      - run: apt-get update && apt-get install -y ./handbrake-modern_*_amd64.deb xvfb xauth dbus ffmpeg
+      - run: .github/try-linux.sh
+
+  casaos:
+    needs: debian
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/deb-git15/handbrake-modern
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: debian, path: linux/casaos }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: docker build -t "$IMAGE" linux/casaos
+      - run: .github/try-linux.sh "$IMAGE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshot-casaos, path: 'shot-*.png', if-no-files-found: ignore }
+      - if: github.ref_type == 'tag'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE" "$IMAGE:${GITHUB_REF_NAME#v}"
+          docker push --all-tags "$IMAGE"
 
   release:
     if: github.ref_type == 'tag'
-    needs: [windows, arch]
+    needs: [windows, arch, debian, try-debian, casaos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -69,4 +134,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: files }
-      - run: gh release create "$GITHUB_REF_NAME" files/{windows,arch}/* --title "HandBrake Modern ${GITHUB_REF_NAME#v}" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"
+      - run: cp linux/casaos/docker-compose.yml files/casaos-docker-compose.yml
+      - run: gh release create "$GITHUB_REF_NAME" files/{windows,arch,debian}/* files/casaos-docker-compose.yml --title "HandBrake Modern ${GITHUB_REF_NAME#v}" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"
